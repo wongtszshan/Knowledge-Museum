@@ -1,0 +1,534 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>UI 试验室 · Knowledge Museum</title>
+<script>try{const t=localStorage.getItem('km-lab-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<style>
+/*
+VOICE  安静的私人美术馆，克制，只在“进门”的地方给惊喜
+IDEA   展厅：名画挂在墙上，凑近会出现全息纵深，然后化成尘埃
+PICTURE 首屏是 WebGL 粒子名画（CC0 公有领域）
+COLOUR 浅：米白纸 + 墨黑 + 朱红；深：画廊黑 + 暖白 + 朱红
+TYPE   系统衬线（Georgia / 宋体）+ 系统无衬线
+*/
+:root{
+  --bg:#f2efe8;--paper:#fbfaf6;--ink:#171714;--muted:#6f6b63;--line:#d8d3c9;
+  --accent:#c8442b;--block:#ece3d6;--stage:#e7e1d5;--glass:rgba(251,250,246,.72);
+  --serif:Georgia,"Songti SC","Noto Serif SC","Source Han Serif SC",serif;
+  --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif;
+  --body:clamp(17px,1.05vw + 12px,21px);
+  --ease:cubic-bezier(.2,.8,.2,1);
+  color-scheme:light;
+}
+[data-theme=dark]{
+  --bg:#0f0e0d;--paper:#181715;--ink:#eeeae1;--muted:#9c978d;--line:#2d2a26;
+  --accent:#e4623f;--block:#1c1815;--stage:#0a0908;--glass:rgba(24,23,21,.7);
+  color-scheme:dark;
+}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 var(--body)/1.7 var(--sans);overflow-x:clip;transition:background .5s var(--ease),color .5s var(--ease)}
+a{color:inherit}
+button,label.btn{font:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(20px,env(safe-area-inset-left)) 0 max(20px,env(safe-area-inset-right))}
+
+/* ---------- top bar ---------- */
+.bar{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--bg) 84%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
+.bar .wrap{height:64px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{font-family:var(--serif);font-size:18px;letter-spacing:.08em;text-decoration:none;line-height:1.1}
+.brand small{display:block;font-family:var(--sans);font-size:10px;letter-spacing:.24em;color:var(--muted);margin-top:4px}
+.nav{display:flex;gap:6px;align-items:center}
+.nav a{display:none;font-size:14px;color:var(--muted);text-decoration:none;padding:10px 12px;border-radius:99px}
+.nav a:hover{color:var(--ink)}
+@media(min-width:820px){.nav a{display:inline-block}}
+.pill{min-height:44px;display:inline-flex;align-items:center;gap:8px;padding:0 16px;border:1px solid var(--line);border-radius:99px;background:var(--paper);color:var(--ink);cursor:pointer;font-size:14px;text-decoration:none;transition:transform .2s var(--ease),background .3s}
+.pill:hover{transform:translateY(-1px)}
+.pill:focus-visible,.hall:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.pill.solid{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+
+/* ---------- section scaffolding ---------- */
+.sec{padding:clamp(48px,7vw,96px) 0;border-bottom:1px solid var(--line)}
+.kicker{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted);margin-bottom:14px}
+.kicker i{width:8px;height:8px;border-radius:50%;background:var(--accent);flex:none}
+h1,h2{font-family:var(--serif);font-weight:500;letter-spacing:-.02em;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(30px,3.6vw,50px)}
+h2{font-size:clamp(28px,3vw,42px)}
+.lead{color:var(--muted);max-width:40em;margin:16px 0 0}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.tag{font-size:13px;padding:5px 11px;border-radius:99px;background:var(--block);color:var(--ink)}
+.tag.warn{background:color-mix(in srgb,var(--accent) 16%,transparent)}
+
+/* ---------- 1. holographic stage ---------- */
+.hero{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:end;padding-top:clamp(20px,3vw,40px)}
+.stage{position:relative;aspect-ratio:4/3.2;border-radius:22px;overflow:hidden;background:var(--stage);transition:background .5s;touch-action:pan-y;cursor:grab;isolation:isolate}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.stage::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(120% 90% at 50% 40%,transparent 55%,color-mix(in srgb,var(--stage) 70%,transparent));z-index:1}
+.hud{position:absolute;left:14px;right:14px;bottom:14px;display:flex;gap:10px;align-items:flex-end;justify-content:space-between;z-index:2;flex-wrap:wrap}
+.cap{background:var(--glass);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-radius:14px;padding:9px 14px;display:flex;align-items:center;gap:12px;max-width:100%}
+.cap b{display:block;font-family:var(--serif);font-weight:500;font-size:16px;line-height:1.3}
+.cap span{display:block;font-size:12px;color:var(--muted);line-height:1.4}
+.src{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;text-decoration:none;border:1px solid var(--line);background:var(--paper);font-size:16px}
+.ctrl{display:flex;gap:8px;flex-wrap:wrap}
+.ctrl .pill{background:var(--glass);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.ctrl .pill.solid{background:var(--ink);color:var(--bg)}
+.ctrl .pill:disabled{opacity:.4}
+.hint{position:absolute;top:14px;left:14px;z-index:2;font-size:12px;color:var(--muted);background:var(--glass);padding:6px 12px;border-radius:99px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);transition:opacity .6s}
+.status{position:absolute;inset:0;display:grid;place-items:center;z-index:1;font-size:14px;color:var(--muted);pointer-events:none;transition:opacity .5s}
+.hero-text p{margin:14px 0 0;color:var(--muted)}
+
+/* ---------- 2. view transitions ---------- */
+.vt{margin-top:32px;min-height:360px}
+.halls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.hall{all:unset;box-sizing:border-box;cursor:pointer;position:relative;border-radius:18px;padding:22px;min-height:200px;display:flex;flex-direction:column;justify-content:space-between;background:var(--tint);color:#1a1916;overflow:hidden;transition:transform .3s var(--ease)}
+.hall:hover{transform:translateY(-3px)}
+.hall .sym{font-family:var(--serif);font-size:64px;line-height:1;color:var(--acc);opacity:.9}
+.hall .nm,.hall .en{display:block}
+.hall .nm{font-family:var(--serif);font-size:24px;line-height:1.2}
+.hall .en{font-size:12px;letter-spacing:.06em;opacity:.65;margin-top:4px}
+.hall .cnt{position:absolute;top:22px;right:22px;font-size:13px;opacity:.6}
+[data-theme=dark] .hall{background:color-mix(in srgb,var(--acc) 22%,#151412);color:var(--ink)}
+.detail{border-radius:22px;overflow:hidden;border:1px solid var(--line);background:var(--paper)}
+.detail-head{background:var(--tint);color:#1a1916;padding:clamp(22px,4vw,44px);display:flex;gap:clamp(16px,3vw,36px);align-items:flex-end;position:relative}
+[data-theme=dark] .detail-head{background:color-mix(in srgb,var(--acc) 22%,#151412);color:var(--ink)}
+.detail-head .sym{font-family:var(--serif);font-size:clamp(84px,12vw,150px);line-height:.85;color:var(--acc)}
+.detail-head .nm{font-family:var(--serif);font-size:clamp(30px,4vw,48px);line-height:1.1}
+.detail-head .en{font-size:13px;opacity:.65;margin-top:6px}
+.detail-head .pill{position:absolute;top:16px;right:16px;background:rgba(255,255,255,.55);color:#1a1916;border-color:transparent}
+[data-theme=dark] .detail-head .pill{background:rgba(0,0,0,.35);color:var(--ink)}
+.detail ol{list-style:none;margin:0;padding:0 clamp(18px,4vw,44px) 10px;counter-reset:n}
+.detail li{counter-increment:n;display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;padding:18px 0;border-bottom:1px solid var(--line);font-family:var(--serif);font-size:clamp(18px,1.4vw,22px);animation:rise .6s var(--ease) both;animation-delay:calc(var(--i) * 70ms + 250ms)}
+.detail li:last-child{border-bottom:0}
+.detail li::before{content:counter(n,decimal-leading-zero);font-family:var(--sans);font-size:13px;color:var(--muted);padding-top:6px}
+@keyframes rise{from{opacity:0;transform:translateY(14px);filter:blur(4px)}}
+::view-transition-group(*){animation-duration:.6s;animation-timing-function:var(--ease)}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.35s}
+
+/* ---------- 3. mucha / marble ---------- */
+.mucha{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border-radius:22px;overflow:hidden;margin-top:32px;background:var(--paper);border:1px solid var(--line)}
+.marble{position:relative;min-height:340px;background:#e9dcd3}
+[data-theme=dark] .marble{background:#2a2321}
+.marble svg{position:absolute;inset:0;width:100%;height:100%}
+.mucha-text{padding:clamp(26px,4vw,52px);display:flex;flex-direction:column;justify-content:center;background:var(--block)}
+.tall{font-family:var(--serif);font-weight:400;font-size:clamp(40px,5vw,70px);line-height:.9;letter-spacing:-.01em;display:inline-block;transform:scaleY(1.32);transform-origin:left bottom;margin:16px 0 26px}
+.badge{position:absolute;left:50%;top:50%;width:clamp(150px,18vw,210px);aspect-ratio:1;translate:-50% -50%;z-index:2}
+.badge svg{width:100%;height:100%;animation:spin 22s linear infinite}
+.badge text{font:600 10.5px var(--sans);letter-spacing:.32em;fill:var(--accent)}
+.badge a{position:absolute;inset:32%;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;text-decoration:none;font-size:15px;transition:transform .3s var(--ease)}
+.badge a:hover{transform:scale(1.08)}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ---------- 4. reveal + spotlight ---------- */
+.list{margin-top:28px;border-top:1px solid var(--line)}
+.row{position:relative;display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:16px;align-items:center;padding:22px 12px;border-bottom:1px solid var(--line);text-decoration:none;overflow:hidden;border-radius:4px}
+.row::before{content:"";position:absolute;inset:0;background:radial-gradient(240px circle at var(--mx,-300px) var(--my,-300px),color-mix(in srgb,var(--accent) 14%,transparent),transparent 70%);opacity:0;transition:opacity .3s;pointer-events:none}
+.row:hover::before{opacity:1}
+.row .n{font-size:13px;color:var(--muted)}
+.row .t{font-family:var(--serif);font-size:clamp(19px,1.6vw,25px);line-height:1.3}
+.row .m{font-size:13px;color:var(--muted)}
+.row .ar{font-size:22px;color:var(--muted);transition:transform .3s var(--ease),color .3s}
+.row:hover .ar{transform:translateX(5px);color:var(--accent)}
+.reveal{opacity:0;transform:translateY(26px);filter:blur(6px);transition:opacity .9s var(--ease),transform .9s var(--ease),filter .9s var(--ease);transition-delay:calc(var(--i,0) * 80ms)}
+.reveal.in{opacity:1;transform:none;filter:none}
+
+/* ---------- summary + footer ---------- */
+.sumtab{width:100%;border-collapse:collapse;margin-top:26px;font-size:15px}
+.sumtab th,.sumtab td{text-align:left;padding:14px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.sumtab th{font-weight:500;color:var(--muted);font-size:13px}
+.sumtab td:first-child{font-family:var(--serif);font-size:17px}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+footer{padding:36px 0 calc(60px + env(safe-area-inset-bottom));font-size:13px;color:var(--muted)}
+.top{position:fixed;right:max(18px,env(safe-area-inset-right));bottom:calc(18px + env(safe-area-inset-bottom));width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:var(--paper);color:var(--ink);font-size:18px;cursor:pointer;z-index:40;opacity:0;pointer-events:none;transform:translateY(10px);transition:opacity .35s,transform .35s var(--ease);box-shadow:0 8px 24px rgba(0,0,0,.12)}
+.top.on{opacity:1;pointer-events:auto;transform:none}
+
+/* ---------- phones ---------- */
+@media(max-width:820px){
+  .hero{grid-template-columns:minmax(0,1fr)}
+  .stage{aspect-ratio:4/4.6;border-radius:18px}
+  .halls{grid-template-columns:minmax(0,1fr)}
+  .hall{min-height:132px;flex-direction:row;align-items:flex-end;gap:16px;justify-content:flex-start}
+  .hall .sym{font-size:52px}
+  .mucha{grid-template-columns:minmax(0,1fr)}
+  .marble{min-height:260px}
+  .badge{top:130px}
+  .row{grid-template-columns:36px minmax(0,1fr) auto;padding:18px 6px;gap:10px}
+  .sumtab{font-size:14px}
+}
+@media(max-width:600px){
+  .cap b{font-size:15px}
+  .hud{left:10px;right:10px;bottom:10px}
+  .ctrl{width:100%}
+  .ctrl .pill{flex:1;justify-content:center}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .reveal{opacity:1;transform:none;filter:none}
+}
+</style>
+</head>
+<body>
+<header class="bar"><div class="wrap">
+  <a class="brand" href="index.html">KNOWLEDGE MUSEUM<small>UI LAB · 效果试验室</small></a>
+  <nav class="nav">
+    <a href="#holo">全息</a><a href="#vt">转场</a><a href="#mucha">质感</a><a href="#reveal">浮现</a>
+    <button class="pill" id="themeBtn" aria-label="切换深浅色"><span id="themeIco">☾</span><span id="themeTxt">深色</span></button>
+  </nav>
+</div></header>
+
+<main class="wrap">
+  <!-- 1 -->
+  <section class="sec hero" id="holo">
+    <div class="stage" id="stage">
+      <canvas id="gl" aria-label="名画粒子效果"></canvas>
+      <div class="status" id="status">正在从博物馆取画…</div>
+      <div class="hint" id="hint">拖动画面看纵深 · 点一下让它溶解</div>
+      <div class="hud">
+        <div class="cap"><div><b id="capT">—</b><span id="capA">CC0 公有领域</span></div><a class="src" id="capSrc" href="https://www.artic.edu/open-access/open-access-images" target="_blank" rel="noopener" aria-label="打开作品来源">↗</a></div>
+        <div class="ctrl">
+          <button class="pill solid" id="nextBtn">溶解 · 下一幅</button>
+          <label class="pill btn">用自己的图<input type="file" id="file" accept="image/*" hidden></label>
+        </div>
+      </div>
+    </div>
+    <div class="hero-text">
+      <div class="kicker"><i></i>效果一 · WebGL 着色器</div>
+      <h1>全息纵深，<br>溶解成尘</h1>
+      <p>整幅画被拆成约 8 万个小点。每个点按自己的<b>亮度</b>决定离你多远，越亮越靠前，所以一拖动就有立体感。</p>
+      <p>溶解时，每个点沿各自的路线飘走，同时染上光盘、肥皂泡那样的<b>彩虹薄膜色</b>，再在另一边重组成下一幅。</p>
+      <div class="tags"><span class="tag">适合：首页顶部 / 展厅入口</span><span class="tag warn">手机耗电：中等</span></div>
+    </div>
+  </section>
+
+  <!-- 2 -->
+  <section class="sec" id="vt">
+    <div class="kicker"><i></i>效果二 · 页面转场 View Transitions</div>
+    <h2>点进展厅，标题“飞”过去</h2>
+    <p class="lead">现在点进展厅是白屏一闪、整页刷新。用这个技术，卡片上的字母、名字和底色会平滑地长大，变成展厅页的大标题。正式版做成跨页面的，这里先在同一页里演示。</p>
+    <div class="vt" id="vtBox"></div>
+    <div class="tags"><span class="tag">性价比最高</span><span class="tag">几乎不耗电</span><span class="tag">老浏览器会直接跳转，不会坏</span></div>
+  </section>
+
+  <!-- 3 -->
+  <section class="sec" id="mucha">
+    <div class="kicker"><i></i>效果三 · 纹理与旋转文字章</div>
+    <h2>不用图片的“大理石”和“印章”</h2>
+    <p class="lead">这块大理石纹不是图片，是浏览器用一段数学“噪声”现场算出来的，所以文件很小。中间那枚会转的环形文字章，可以替换首页现在那个 “M” 圆圈。</p>
+    <div class="mucha">
+      <div class="marble">
+        <svg viewBox="0 0 400 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <filter id="mb" x="0" y="0" width="100%" height="100%">
+            <feTurbulence type="fractalNoise" baseFrequency=".006 .018" numOctaves="5" seed="7"/>
+            <feColorMatrix type="matrix" values="0 0 0 0 .55  0 0 0 0 .42  0 0 0 0 .40  0 0 -2.6 0 1.55"/>
+          </filter>
+          <filter id="mv" x="0" y="0" width="100%" height="100%">
+            <feTurbulence type="turbulence" baseFrequency=".012 .004" numOctaves="3" seed="3"/>
+            <feColorMatrix type="matrix" values="0 0 0 0 .35  0 0 0 0 .3  0 0 0 0 .3  0 0 -5 0 1.2"/>
+          </filter>
+          <rect width="400" height="400" filter="url(#mb)" opacity=".55"/>
+          <rect width="400" height="400" filter="url(#mv)" opacity=".45"/>
+        </svg>
+      </div>
+      <div class="mucha-text">
+        <div class="kicker"><i></i>Personal Archive</div>
+        <div><span class="tall">知识，自有其<br>收藏的价值</span></div>
+        <p style="margin:0;color:var(--muted)">瘦长的标题是把普通衬线字纵向拉高约 1.3 倍得到的，不需要额外下载字体。</p>
+      </div>
+      <div class="badge">
+        <svg viewBox="0 0 200 200" aria-hidden="true">
+          <defs><path id="circ" d="M100,100 m-78,0 a78,78 0 1,1 156,0 a78,78 0 1,1 -156,0"/></defs>
+          <text><textPath href="#circ">KNOWLEDGE MUSEUM · PERSONAL ARCHIVE · 私人知识博物馆 ·</textPath></text>
+        </svg>
+        <a href="#holo" aria-label="回到顶部效果">↗</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 -->
+  <section class="sec" id="reveal">
+    <div class="kicker"><i></i>效果四 · 滚动浮现 + 跟手光斑</div>
+    <h2>展品依次“显影”</h2>
+    <p class="lead">滚到这里时，每一行会依次从模糊变清晰；鼠标划过（或手指按住）时，会有一团朱红色的微光跟着走。这些都是纯文字，没有图片。</p>
+    <div class="list" id="list"></div>
+  </section>
+
+  <!-- summary -->
+  <section class="sec" id="sum">
+    <div class="kicker"><i></i>汇总</div>
+    <h2>四种效果对比</h2>
+    <div class="scroll"><table class="sumtab">
+      <thead><tr><th>效果</th><th>技术</th><th>耗电</th><th>建议位置</th></tr></thead>
+      <tbody>
+        <tr><td>全息纵深溶解</td><td>WebGL 着色器</td><td>中</td><td>首页顶部，看不见时自动暂停</td></tr>
+        <tr><td>页面转场</td><td>View Transitions</td><td>极低</td><td>首页 → 展厅 → 阅读器</td></tr>
+        <tr><td>大理石 + 文字章</td><td>SVG 噪声 / CSS 动画</td><td>极低</td><td>首页标题区、展厅头图</td></tr>
+        <tr><td>滚动浮现 + 光斑</td><td>CSS + 少量 JS</td><td>极低</td><td>展品列表</td></tr>
+      </tbody>
+    </table></div>
+    <p class="lead">画作来源：芝加哥艺术博物馆开放获取（CC0 公有领域）<a class="pill" style="margin-left:8px" href="https://www.artic.edu/image-licensing" target="_blank" rel="noopener">授权说明 ↗</a></p>
+  </section>
+</main>
+<footer class="wrap">UI 试验室 · 独立页面，不影响知识库正式内容</footer>
+<button class="top" id="topBtn" aria-label="回到顶部">↑</button>
+
+<script>
+{
+/* ================= theme ================= */
+const root=document.documentElement;
+const themeIco=document.getElementById('themeIco'),themeTxt=document.getElementById('themeTxt');
+const syncTheme=()=>{const d=root.dataset.theme==='dark';themeIco.textContent=d?'☀':'☾';themeTxt.textContent=d?'浅色':'深色'};
+syncTheme();
+document.getElementById('themeBtn').addEventListener('click',()=>{
+  const go=()=>{root.dataset.theme=root.dataset.theme==='dark'?'light':'dark';syncTheme();try{localStorage.setItem('km-lab-theme',root.dataset.theme)}catch(e){}};
+  document.startViewTransition?document.startViewTransition(go):go();
+});
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ================= back to top ================= */
+const topBtn=document.getElementById('topBtn');
+addEventListener('scroll',()=>topBtn.classList.toggle('on',scrollY>300),{passive:true});
+topBtn.addEventListener('click',()=>scrollTo({top:0,behavior:reduce?'auto':'smooth'}));
+
+/* ================= 1. holographic particles ================= */
+const stage=document.getElementById('stage'),cv=document.getElementById('gl'),statusEl=document.getElementById('status');
+const capT=document.getElementById('capT'),capA=document.getElementById('capA'),capSrc=document.getElementById('capSrc');
+const ART=[
+  {id:24645,zh:'葛饰北斋《神奈川冲浪里》',k:'Wave'},
+  {id:16568,zh:'莫奈《睡莲》',k:'Water Lilies'},
+  {id:27992,zh:'修拉《大碗岛的星期天下午》',k:'Sunday'},
+  {id:28560,zh:'梵高《卧室》',k:'Bedroom'}
+];
+const gl=cv.getContext('webgl',{antialias:false,premultipliedAlpha:false,alpha:true});
+let ok=!!gl&&gl.getParameter(gl.MAX_VERTEX_TEXTURE_IMAGE_UNITS)>0;
+if(!ok){statusEl.textContent='这台设备不支持 WebGL 顶点纹理，正式版会显示静态图';}
+
+const VS=`
+precision highp float;
+attribute vec2 aUv;attribute float aR;
+uniform sampler2D uA,uB;uniform float uSwap,uProg,uTime,uPS,uCam;
+uniform vec2 uTilt,uPlaneA,uPlaneB,uView;
+varying vec3 vC;varying float vA,vP;
+vec3 pal(float t){return .5+.5*cos(6.2831*(t+vec3(0.,.33,.67)));}
+void main(){
+  vec2 pl=mix(uPlaneA,uPlaneB,uSwap);
+  vec3 c=uSwap<.5?texture2D(uA,aUv).rgb:texture2D(uB,aUv).rgb;
+  float lum=dot(c,vec3(.299,.587,.114));
+  float n=sin(aUv.x*9.+aUv.y*6.+aR*2.)*.5+.5;
+  float d=aUv.x*.55+n*.3+aR*.15;
+  float p=clamp(uProg*2.-d,0.,1.);p=p*p*(3.-2.*p);
+  vec3 pos=vec3((aUv.x-.5)*pl.x,(.5-aUv.y)*pl.y,(lum-.5)*.22);
+  pos.z+=sin(aUv.x*6.+uTime*.8)*sin(aUv.y*5.+uTime*.6)*.015;
+  // liquify
+  pos.x+=sin(aUv.y*18.+uTime*2.)*.05*p*(1.-p)*4.;
+  pos.y+=cos(aUv.x*16.+uTime*1.7)*.04*p*(1.-p)*4.;
+  // dust
+  float a=aR*6.2831+uTime*.35+aUv.y*3.;
+  vec3 dir=vec3(cos(a)*.7,sin(a)*.5+.45,.6+aR*.8);
+  pos+=dir*p*p*(.4+aR*.45);
+  // tilt
+  float cy=cos(uTilt.x),sy=sin(uTilt.x),cx=cos(uTilt.y),sx=sin(uTilt.y);
+  pos.xz=mat2(cy,-sy,sy,cy)*pos.xz;
+  pos.yz=mat2(cx,-sx,sx,cx)*pos.yz;
+  float w=uCam/(uCam-pos.z);
+  vec2 sc=pos.xy*w;
+  gl_Position=vec4(sc.x*uView.x,sc.y*uView.y,0.,1.);
+  float holo=smoothstep(.05,.55,p);
+  float sheen=pow(lum,2.)*clamp(length(uTilt)*2.2,0.,1.)*.35;
+  vec3 h=pal(lum*1.4+aUv.x*.5+aUv.y*.3+uTime*.08+p*.6);
+  vC=mix(c,h,clamp(holo*.85+sheen,0.,1.))+h*holo*.25;
+  vA=1.-smoothstep(.6,1.,p);
+  vP=p;
+  gl_PointSize=uPS*w*mix(1.,.55,p);
+}`;
+const FS=`
+precision mediump float;
+varying vec3 vC;varying float vA,vP;
+void main(){
+  float d=length(gl_PointCoord-.5);
+  if(d>.5)discard;
+  float soft=mix(1.,smoothstep(.5,.0,d),vP);
+  gl_FragColor=vec4(vC,vA*soft);
+}`;
+
+let prog,buf,count=0,texA,texB,planeA=[1,1],planeB=[1,1],uni={};
+function sh(t,s){const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw gl.getShaderInfoLog(o);return o}
+function makeTex(){const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);
+  for(const [k,v] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([0,0,0,0]));return t}
+function upload(t,src){gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,src)}
+function grid(){
+  const small=innerWidth<820, N=small?230:310;
+  const d=new Float32Array(N*N*3);let i=0;
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){d[i++]=(x+.5)/N;d[i++]=(y+.5)/N;d[i++]=Math.random()}
+  count=N*N;grid.N=N;
+  gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,d,gl.STATIC_DRAW);
+}
+function plane(w,h){ // fit image into 1.6 x 1.6 area keeping aspect
+  const r=w/h;return r>1?[1.6,1.6/r]:[1.6*r,1.6];
+}
+if(ok){try{
+  prog=gl.createProgram();gl.attachShader(prog,sh(gl.VERTEX_SHADER,VS));gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(prog);gl.useProgram(prog);
+  for(const n of ['uA','uB','uSwap','uProg','uTime','uPS','uCam','uTilt','uPlaneA','uPlaneB','uView'])uni[n]=gl.getUniformLocation(prog,n);
+  buf=gl.createBuffer();grid();
+  const la=gl.getAttribLocation(prog,'aUv'),lr=gl.getAttribLocation(prog,'aR');
+  gl.enableVertexAttribArray(la);gl.vertexAttribPointer(la,2,gl.FLOAT,false,12,0);
+  gl.enableVertexAttribArray(lr);gl.vertexAttribPointer(lr,1,gl.FLOAT,false,12,8);
+  texA=makeTex();texB=makeTex();
+  gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,texA);gl.uniform1i(uni.uA,0);
+  gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,texB);gl.uniform1i(uni.uB,1);
+  gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
+}catch(e){ok=false;statusEl.textContent='着色器编译失败：'+e;console.error(e)}}
+
+/* generated fallback picture (original abstract) */
+function generated(seed){
+  const c=document.createElement('canvas');c.width=900;c.height=700;const x=c.getContext('2d');
+  const hues=[[18,70,52],[200,45,40],[40,60,70],[340,40,55]][seed%4];
+  const g=x.createLinearGradient(0,0,0,700);g.addColorStop(0,`hsl(${hues[0]+20},40%,85%)`);g.addColorStop(1,`hsl(${hues[0]},${hues[1]}%,${hues[2]-25}%)`);
+  x.fillStyle=g;x.fillRect(0,0,900,700);
+  for(let i=0;i<14;i++){x.beginPath();x.fillStyle=`hsla(${hues[0]+i*9},${hues[1]}%,${30+i*4}%,.55)`;x.ellipse(120+Math.sin(i*2.3+seed)*380+330,180+i*36,260-i*10,90,Math.sin(i)*.6,0,7);x.fill()}
+  x.fillStyle=`hsl(${hues[0]+180},60%,92%)`;x.beginPath();x.arc(640,170,70,0,7);x.fill();
+  return c;
+}
+function toCanvas(img){ // limit size and keep CORS-clean
+  const m=1024,s=Math.min(1,m/Math.max(img.naturalWidth||img.width,img.naturalHeight||img.height));
+  const c=document.createElement('canvas');c.width=Math.round((img.naturalWidth||img.width)*s);c.height=Math.round((img.naturalHeight||img.height)*s);
+  c.getContext('2d').drawImage(img,0,0,c.width,c.height);return c;
+}
+function loadImg(url){return new Promise((res,rej)=>{const i=new Image();i.crossOrigin='anonymous';i.decoding='async';i.onload=()=>res(i);i.onerror=rej;i.src=url})}
+
+const slides=[];let cur=0,loading=null;
+async function fetchArt(a,idx){
+  try{
+    const r=await fetch(`https://api.artic.edu/api/v1/artworks/${a.id}?fields=id,title,artist_title,image_id,is_public_domain,date_display`);
+    const j=(await r.json()).data;
+    if(!j||!j.is_public_domain||!j.image_id)throw 'not public domain';
+    const img=await loadImg(`https://www.artic.edu/iiif/2/${j.image_id}/full/843,/0/default.jpg`);
+    const match=(j.title||'').includes(a.k);
+    return {pic:toCanvas(img),t:match?a.zh:j.title,a:`${j.artist_title||''} · ${j.date_display||''} · CC0`,href:`https://www.artic.edu/artworks/${j.id}`};
+  }catch(e){
+    console.warn('art load failed',a.id,e);
+    return {pic:generated(idx),t:'代码生成的抽象画',a:'名画加载失败时的原创替代画面',href:'https://www.artic.edu/open-access/open-access-images'};
+  }
+}
+function getSlide(i){i=((i%ART.length)+ART.length)%ART.length;return slides[i]||(slides[i]=fetchArt(ART[i],i))}
+function setCap(s){capT.textContent=s.t;capA.textContent=s.a;capSrc.href=s.href}
+
+/* animation state */
+let prog01=0,swap=0,phase='idle',t0=0,nextSlide=null,tilt=[0,0],tiltT=[0,0],dragging=false,lastInteract=0,visible=true,running=false,autoTimer=0;
+const DUR=1500;
+function resize(){
+  const r=stage.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,2);
+  cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.height*dpr);
+  if(!ok)return;
+  gl.viewport(0,0,cv.width,cv.height);
+  const pl=swap>.5?planeB:planeA;
+  const W=cv.width,H=cv.height,fit=.8;
+  const s=Math.min(W*fit/pl[0],H*fit/pl[1]); // canvas pixels per world unit
+  resize.v=[s/(W/2),s/(H/2)];
+  resize.ps=Math.max(pl[0],pl[1])*s/grid.N*1.6;
+}
+async function show(i,first){
+  const s=await getSlide(i);
+  if(first){upload(texA,s.pic);planeA=plane(s.pic.width,s.pic.height);setCap(s);statusEl.style.opacity=0;resize();return}
+  return s;
+}
+async function next(){
+  if(!ok||phase!=='idle')return;
+  phase='out';t0=performance.now();lastInteract=t0;
+  getSlide(cur+2); // preload
+  nextSlide=getSlide(cur+1);
+}
+function frame(now){
+  if(!visible){running=false;return}
+  running=true;
+  const t=now/1000;
+  if(phase==='out'){
+    prog01=Math.min(1,(now-t0)/DUR);
+    if(prog01>=1){
+      phase='wait';
+      nextSlide.then(s=>{upload(texB,s.pic);planeB=plane(s.pic.width,s.pic.height);swap=1;setCap(s);cur=(cur+1)%ART.length;resize();phase='in';t0=performance.now()});
+    }
+  }else if(phase==='in'){
+    prog01=1-Math.min(1,(now-t0)/DUR);
+    if(prog01<=0){ // move B into A slot
+      const s=slides[cur];s.then(v=>{upload(texA,v.pic);planeA=planeB;swap=0;});phase='idle';
+    }
+  }
+  if(!dragging&&now-lastInteract>2500){tiltT=[Math.sin(t*.5)*.28,Math.sin(t*.37)*.16]}
+  tilt[0]+=(tiltT[0]-tilt[0])*.06;tilt[1]+=(tiltT[1]-tilt[1])*.06;
+  gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
+  gl.uniform1f(uni.uSwap,swap);gl.uniform1f(uni.uProg,reduce?0:prog01);gl.uniform1f(uni.uTime,t);
+  gl.uniform1f(uni.uPS,resize.ps*(1+0*t));gl.uniform1f(uni.uCam,2.4);
+  gl.uniform2f(uni.uTilt,tilt[0],tilt[1]);gl.uniform2fv(uni.uPlaneA,planeA);gl.uniform2fv(uni.uPlaneB,planeB);gl.uniform2fv(uni.uView,resize.v);
+  gl.drawArrays(gl.POINTS,0,count);
+  requestAnimationFrame(frame);
+}
+function start(){if(ok&&visible&&!running)requestAnimationFrame(frame)}
+if(ok){
+  new ResizeObserver(resize).observe(stage);
+  const io1=new IntersectionObserver(es=>{visible=es[0].isIntersecting&&!document.hidden;start()});io1.observe(stage);
+  document.addEventListener('visibilitychange',()=>{visible=!document.hidden;start()});
+  show(0,true).then(()=>{getSlide(1);start()});
+  if(!reduce)autoTimer=setInterval(()=>{if(visible&&performance.now()-lastInteract>6000)next()},8000);
+  // pointer: drag to tilt, tap to dissolve
+  let sx=0,sy=0,moved=0;
+  stage.addEventListener('pointerdown',e=>{if(e.target.closest('.hud'))return;dragging=true;moved=0;sx=e.clientX;sy=e.clientY;lastInteract=performance.now();document.getElementById('hint').style.opacity=0});
+  addEventListener('pointermove',e=>{
+    const r=stage.getBoundingClientRect();
+    if(dragging){moved+=Math.abs(e.clientX-sx)+Math.abs(e.clientY-sy);sx=e.clientX;sy=e.clientY}
+    if(dragging||e.pointerType==='mouse'&&e.clientX>r.left&&e.clientX<r.right&&e.clientY>r.top&&e.clientY<r.bottom){
+      tiltT=[((e.clientX-r.left)/r.width-.5)*.9,((e.clientY-r.top)/r.height-.5)*.6];lastInteract=performance.now();
+    }
+  },{passive:true});
+  addEventListener('pointerup',e=>{if(dragging&&moved<8&&!e.target.closest('.hud'))next();dragging=false});
+  document.getElementById('nextBtn').addEventListener('click',next);
+  document.getElementById('file').addEventListener('change',async e=>{
+    const f=e.target.files[0];if(!f)return;
+    const img=await loadImg(URL.createObjectURL(f));
+    const s={pic:toCanvas(img),t:f.name.replace(/\.[^.]+$/,''),a:'你上传的图片 · 只在本机处理，不会上传',href:'#holo'};
+    const at=(cur+1)%ART.length;slides[at]=Promise.resolve(s);
+    phase='idle';next();e.target.value='';
+  });
+}else{document.getElementById('nextBtn').disabled=true}
+
+/* ================= 2. view transitions ================= */
+const HALLS=[
+  {id:'history',nm:'历史与文明',en:'History & Civilization',sym:'H',acc:'#B16A3B',tint:'#eee1d1',items:['中国古代朝代封建与开放程度评析','藩屏天下：湖北明代宗藩文物特展']},
+  {id:'science',nm:'科学与原理',en:'Science & Principles',sym:'S',acc:'#0E8F83',tint:'#dcebe7',items:['狭管效应 · 动态演示','两束蓝光：2026 诺贝尔奖专题','“金属味”其实是你自己的味道','情绪和理性，在大脑的哪里相遇？']},
+  {id:'coffee',nm:'咖啡与萃取',en:'Coffee & Extraction',sym:'C',acc:'#8B5E3C',tint:'#eee1d6',items:['咖啡豆养豆与冷冻保存','在咖啡萃取里，闷蒸真的重要吗？','滤杯玄学：我花了两周搞明白的那些事','咖啡豆到底要不要冷冻？']}
+];
+const box=document.getElementById('vtBox');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const vn=(h,on)=>on?` style="view-transition-name:${h}"`:'';
+function renderGrid(active){
+  box.innerHTML='<div class="halls">'+HALLS.map(h=>{const on=h.id===active;return `<button class="hall" data-id="${h.id}" style="--tint:${h.tint};--acc:${h.acc};${on?'view-transition-name:hall-bg':''}">
+    <span class="cnt">${h.items.length} 件</span><span class="sym"${vn('hall-sym',on)}>${h.sym}</span>
+    <span><span class="nm"${vn('hall-nm',on)}>${esc(h.nm)}</span><span class="en">${h.en}</span></span></button>`}).join('')+'</div>';
+}
+function renderDetail(id){
+  const h=HALLS.find(x=>x.id===id);
+  box.innerHTML=`<div class="detail" style="--tint:${h.tint};--acc:${h.acc}"><div class="detail-head" style="view-transition-name:hall-bg">
+    <span class="sym" style="view-transition-name:hall-sym">${h.sym}</span><div><div class="nm" style="view-transition-name:hall-nm">${esc(h.nm)}</div><div class="en">${h.en} · ${h.items.length} 件展品</div></div>
+    <button class="pill" data-back="${h.id}">← 返回</button></div>
+    <ol>${h.items.map((t,i)=>`<li style="--i:${i}">${esc(t)}</li>`).join('')}</ol></div>`;
+}
+const swapView=fn=>document.startViewTransition&&!reduce?document.startViewTransition(fn):fn();
+box.addEventListener('click',e=>{
+  const card=e.target.closest('.hall'),back=e.target.closest('[data-back]');
+  if(card){renderGrid(card.dataset.id);requestAnimationFrame(()=>swapView(()=>renderDetail(card.dataset.id)))}
+  else if(back){const id=back.dataset.back;swapView(()=>renderGrid(id))}
+});
+renderGrid();
+
+/* ================= 4. reveal list ================= */
+const ROWS=[['花序类型图解','自然与生命 · HTML'],['狭管效应 · 动态演示','科学与原理 · 互动演示'],['三星堆展','博物馆手册 · PDF'],['滤杯玄学：我花了两周搞明白的那些事','咖啡与萃取 · HTML'],['古波斯的荣耀','博物馆手册 · PDF'],['两束蓝光：2026 诺贝尔奖专题','科学与原理 · 专题']];
+const list=document.getElementById('list');
+list.innerHTML=ROWS.map((r,i)=>`<a class="row reveal" style="--i:${i}" href="#reveal"><span class="n">${String(i+1).padStart(2,'0')}</span><span><span class="t">${esc(r[0])}</span><br><span class="m">${esc(r[1])}</span></span><span class="ar">→</span></a>`).join('');
+const io2=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){en.target.classList.add('in');io2.unobserve(en.target)}}),{threshold:.2});
+list.querySelectorAll('.reveal').forEach(el=>io2.observe(el));
+list.addEventListener('pointermove',e=>{const r=e.target.closest('.row');if(!r)return;const b=r.getBoundingClientRect();r.style.setProperty('--mx',(e.clientX-b.left)+'px');r.style.setProperty('--my',(e.clientY-b.top)+'px')},{passive:true});
+}
+</script>
+</body>
+</html>
