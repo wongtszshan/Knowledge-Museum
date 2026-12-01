@@ -69,7 +69,7 @@
     <div class="shell topbar-in mast-in">
       <a class="brand mast-brand" href="index.html" aria-label="Knowledge Museum">
         <span class="foil-word" id="brandWord" data-text="KNOWLEDGE MUSEUM">KNOWLEDGE MUSEUM</span>
-        <small id="brandSub"><span class="pa">PERSONAL ARCHIVE · </span>NO. <span id="lensNo">01</span> / 06</small>
+        <small id="brandSub"><span class="pa">PERSONAL ARCHIVE · </span>NO. <span id="lensNo">01</span> / <span id="lensN">06</span></small>
       </a>
       <nav class="topnav" aria-label="主导航">
         <a href="archive.html" data-i18n="archive">全部馆藏</a>
@@ -220,9 +220,16 @@
   (() => {
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const mast = document.getElementById("mast"), cv = document.getElementById("lens"), noEl = document.getElementById("lensNo");
-    const IMGS = [
-      ["assets/hero/knowledge-network.webp", .5], ["assets/hero/history-mountains.webp", .32], ["assets/hero/science-prism.webp", .5],
-      ["assets/hero/nature-garden.webp", .3], ["assets/hero/coffee-extraction.webp", .42], ["assets/hero/museum-fragments.webp", .45]
+    /* Header picture pool — purely decorative, no links, not tied to any collection.
+       Any number of pictures works (2 or more). Second value = which height of the
+       picture the band should show: 0 = top, .5 = middle, 1 = bottom. */
+    const POOL = [
+      ["assets/hero/knowledge-network.webp", .5],
+      ["assets/hero/history-mountains.webp", .32],
+      ["assets/hero/science-prism.webp", .5],
+      ["assets/hero/nature-garden.webp", .3],
+      ["assets/hero/coffee-extraction.webp", .42],
+      ["assets/hero/museum-fragments.webp", .45]
     ];
 
     /* ---- decode intro on the wordmark ---- */
@@ -243,28 +250,17 @@
     const FS = `
 precision highp float;
 varying vec2 vUv;
-uniform sampler2D t0,t1,t2,t3,t4,t5;
-uniform vec4 c0,c1,c2,c3,c4,c5;
-uniform float uPhase,uSlats,uTime;uniform vec2 uTilt;
+uniform sampler2D tA,tB;uniform vec4 cA,cB;
+uniform float uFlip,uSlats,uTime;uniform vec2 uTilt;
 vec3 pal(float t){return .5+.5*cos(6.2831*(t+vec3(0.,.33,.67)));}
-vec3 img(float i,vec2 uv){
-  uv.y=clamp(uv.y,0.,1.);
-  if(i<.5)return texture2D(t0,uv*c0.xy+c0.zw).rgb;
-  if(i<1.5)return texture2D(t1,uv*c1.xy+c1.zw).rgb;
-  if(i<2.5)return texture2D(t2,uv*c2.xy+c2.zw).rgb;
-  if(i<3.5)return texture2D(t3,uv*c3.xy+c3.zw).rgb;
-  if(i<4.5)return texture2D(t4,uv*c4.xy+c4.zw).rgb;
-  return texture2D(t5,uv*c5.xy+c5.zw).rgb;
-}
 void main(){
   float x=vUv.x*uSlats, si=floor(x), f=fract(x);
   /* each slat is a tiny cylindrical lens: across its width the view angle sweeps,
      and the flip to the next picture ripples from left to right */
-  float local=uPhase-vUv.x*.55+(f-.5)*.22+uTilt.x*.9;
-  float k=floor(local), m=smoothstep(.62,1.,fract(local));
-  float a=mod(k,6.), b=mod(k+1.,6.);
-  vec2 uv=vec2(vUv.x,vUv.y+uTilt.y*.06);
-  vec3 c=mix(img(a,uv),img(b,uv),m);
+  float local=uFlip*1.55-vUv.x*.55+(f-.5)*.22+uTilt.x*.9;
+  float m=smoothstep(.62,1.,clamp(local,0.,1.));
+  vec2 uv=vec2(vUv.x,clamp(vUv.y+uTilt.y*.06,0.,1.));
+  vec3 c=mix(texture2D(tA,uv*cA.xy+cA.zw).rgb,texture2D(tB,uv*cB.xy+cB.zw).rgb,m);
   float lens=sin(f*3.1416);
   c*=.8+.28*lens;
   c+=vec3(1.)*pow(lens,10.)*.08*(.6+.4*sin(uTime*1.3+si*.21));
@@ -281,39 +277,51 @@ void main(){
     const U = n => gl.getUniformLocation(pr, n);
     const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1,1,-1,-1,1,1,1]), gl.STATIC_DRAW);
     const ap = gl.getAttribLocation(pr, "p"); gl.enableVertexAttribArray(ap); gl.vertexAttribPointer(ap, 2, gl.FLOAT, false, 0, 0);
-    const sizes = [];
-    IMGS.forEach((_, i) => { const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t);
+    /* two texture slots; pictures are loaded on demand and rotated through them */
+    const mk = u => { const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + u); gl.bindTexture(gl.TEXTURE_2D, t);
       [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]].forEach(([a, b]) => gl.texParameteri(gl.TEXTURE_2D, a, b));
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([20, 18, 16, 255]));
-      gl.uniform1i(U("t" + i), i); sizes[i] = [1, 1]; });
-    IMGS.forEach(([src], i) => { const im = new Image(); im.decoding = "async"; im.onload = () => {
-      gl.activeTexture(gl.TEXTURE0 + i); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im); sizes[i] = [im.naturalWidth, im.naturalHeight]; crops(); }; im.src = src; });
-
-    /* cover-crop each picture into the wide band, around its own focal height */
-    let W = 1, H = 1;
-    const crops = () => { const ba = W / H; IMGS.forEach(([, fy], i) => { const [w, h] = sizes[i], ia = w / h;
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([20, 18, 16, 255])); return t; };
+    const texA = mk(0), texB = mk(1); gl.uniform1i(U("tA"), 0); gl.uniform1i(U("tB"), 1);
+    const cache = [];
+    const load = i => { i = ((i % POOL.length) + POOL.length) % POOL.length; return cache[i] || (cache[i] = new Promise(res => {
+      const im = new Image(); im.decoding = "async"; im.onload = () => res({ im, fy: POOL[i][1] }); im.onerror = () => res(null); im.src = POOL[i][0]; })); };
+    let W = 1, H = 1, A = null, B = null;
+    const cover = (p, name) => { if (!p) return; const ba = W / H, ia = p.im.naturalWidth / p.im.naturalHeight;
       let sx = 1, sy = 1, ox = 0, oy = 0;
-      if (ia > ba) { sx = ba / ia; ox = (1 - sx) / 2; } else { sy = ia / ba; oy = Math.min(1 - sy, Math.max(0, fy - sy / 2)); }
-      gl.uniform4f(U("c" + i), sx, sy, ox, oy); }); };
+      if (ia > ba) { sx = ba / ia; ox = (1 - sx) / 2; } else { sy = ia / ba; oy = Math.min(1 - sy, Math.max(0, p.fy - sy / 2)); }
+      gl.uniform4f(U(name), sx, sy, ox, oy); };
+    const put = (unit, tex, p) => { if (!p) return; gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, p.im); };
+    const crops = () => { cover(A, "cA"); cover(B, "cB"); };
     const small = matchMedia("(pointer: coarse)").matches || innerWidth < 820;
     const resize = () => { const dpr = Math.min(devicePixelRatio || 1, small ? 1.5 : 2), r = mast.getBoundingClientRect();
       W = r.width; H = r.height; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); gl.viewport(0, 0, cv.width, cv.height);
       gl.uniform1f(U("uSlats"), Math.round(W / (small ? 6 : 8))); crops(); };
     new ResizeObserver(resize).observe(mast);
 
-    /* phase: hold each picture, then flip; pointer / phone tilt scrubs through the lenses */
-    let base = 0, from = 0, flipAt = performance.now() + 3500, tilt = [0, 0], tiltT = [0, 0], vel = [0, 0], visible = true, running = false, last = 0, act = 0;
+    /* hold a picture, then flip to the next one; pointer / finger / phone tilt peeks at the next picture */
+    let cur = 0, flip = 0, flipAt = Infinity, flipping = false, tilt = [0, 0], tiltT = [0, 0], vel = [0, 0], visible = true, running = false, last = 0, act = 0;
     const HOLD = 4200, FLIP = 1400, ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    const N = POOL.length; document.getElementById("lensN").textContent = String(N).padStart(2, "0");
+    Promise.all([load(0), load(1)]).then(([a, b]) => { A = a; B = b; put(0, texA, A); put(1, texB, B); crops(); flipAt = performance.now() + 3200; load(2); });
     const frame = now => {
       if (!visible) { running = false; return; } running = true;
       if (small && now - last < 31 && now - act > 600) { requestAnimationFrame(frame); return; } last = now;
-      if (!reduce && now > flipAt) { const k = Math.min(1, (now - flipAt) / FLIP); base = from + ease(k); if (k >= 1) { from += 1; base = from; flipAt = now + HOLD; } }
+      if (!reduce && N > 1 && now > flipAt && !flipping) flipping = true;
+      if (flipping) {
+        const k = Math.min(1, (now - flipAt) / FLIP); flip = ease(k);
+        if (k >= 1) { /* B becomes the new A, the next picture loads into B */
+          flipping = false; flip = 0; cur = (cur + 1) % N; A = B; put(0, texA, A);
+          flipAt = now + HOLD; load(cur + 2);
+          load(cur + 1).then(p => { B = p; put(1, texB, B); crops(); });
+          crops();
+        }
+      }
       if (now - act > 2500) tiltT = [Math.sin(now / 1900) * .08, Math.sin(now / 2600) * .3];
       for (const i of [0, 1]) { vel[i] += (tiltT[i] - tilt[i]) * .08; vel[i] *= .8; tilt[i] += vel[i]; }
-      gl.uniform1f(U("uPhase"), base + .5); gl.uniform1f(U("uTime"), now / 1000); gl.uniform2f(U("uTilt"), tilt[0], tilt[1]);
+      const t = [Math.max(-.2, Math.min(.65, tilt[0])), tilt[1]];
+      gl.uniform1f(U("uFlip"), flip); gl.uniform1f(U("uTime"), now / 1000); gl.uniform2f(U("uTilt"), t[0], t[1]);
       mast.style.setProperty("--fx", tilt[0].toFixed(3));
-      document.documentElement.style.setProperty("--fx", tilt[0].toFixed(3));
-      noEl.textContent = String(((Math.round(base + tilt[0] * .9) % 6) + 6) % 6 + 1).padStart(2, "0");
+      noEl.textContent = String(cur + 1).padStart(2, "0");
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
       requestAnimationFrame(frame);
     };
