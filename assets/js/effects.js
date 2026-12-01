@@ -225,12 +225,12 @@ void main(){
     } catch (e) { console.warn("holo shader", e); cv.remove(); return; }
 
     /* particle grid */
-    const small = innerWidth < 820, COLS = small ? 180 : 240, ROWS = Math.round(COLS * PH / PW);
+    const small = innerWidth < 820 || matchMedia("(pointer: coarse)").matches, COLS = small ? 170 : 240, ROWS = Math.round(COLS * PH / PW);
     const data = new Float32Array(COLS * ROWS * 3); let k = 0;
     for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) { data[k++] = (x + .5) / COLS; data[k++] = (y + .5) / ROWS; data[k++] = Math.random(); }
     const pbuf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, pbuf); gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
     /* relief mesh */
-    const GX = small ? 72 : 100, GY = Math.round(GX * PH / PW);
+    const GX = small ? 56 : 96, GY = Math.round(GX * PH / PW);
     const mv = new Float32Array((GX + 1) * (GY + 1) * 2); k = 0;
     for (let y = 0; y <= GY; y++) for (let x = 0; x <= GX; x++) { mv[k++] = x / GX; mv[k++] = y / GY; }
     const mi = new Uint16Array(GX * GY * 6); k = 0;
@@ -238,7 +238,7 @@ void main(){
     const qbuf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, qbuf); gl.bufferData(gl.ARRAY_BUFFER, mv, gl.STATIC_DRAW);
     const ibuf = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibuf); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, mi, gl.STATIC_DRAW);
     /* ambient dust: a small random set of points that keeps drifting off the picture */
-    const AMB = small ? 900 : 1600, ad = new Float32Array(AMB * 3);
+    const AMB = small ? 700 : 1500, ad = new Float32Array(AMB * 3);
     for (let i = 0; i < AMB; i++) { ad[i * 3] = Math.random(); ad[i * 3 + 1] = Math.random(); ad[i * 3 + 2] = Math.random(); }
     const abuf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, abuf); gl.bufferData(gl.ARRAY_BUFFER, ad, gl.STATIC_DRAW);
     const DEPTH = .17;
@@ -286,7 +286,7 @@ void main(){
     /* ---- layout ---- */
     let V = [1, 1], OFF = [0, 0], PS = 2, PX = [.002, .002];
     const resize = () => {
-      const dpr = Math.min(devicePixelRatio || 1, 2), cr = cv.getBoundingClientRect(), ar = arch.getBoundingClientRect();
+      const dpr = Math.min(devicePixelRatio || 1, small ? 1.5 : 2), cr = cv.getBoundingClientRect(), ar = arch.getBoundingClientRect();
       cv.width = Math.round(cr.width * dpr); cv.height = Math.round(cr.height * dpr);
       gl.viewport(0, 0, cv.width, cv.height);
       const s = ar.width * dpr / PW;
@@ -336,9 +336,13 @@ void main(){
       gl.drawElements(gl.TRIANGLES, GX * GY * 6, gl.UNSIGNED_SHORT, 0);
     };
 
+    let lastDraw = 0;
     const frame = now => {
-      if (!visible) { running = false; return; }
+      if (!visible || scrolling) { running = false; return; }
       running = true;
+      const busy = phase !== "idle" || dragging || now - lastAct < 600;
+      if (small && !busy && now - lastDraw < 31) { requestAnimationFrame(frame); return; }
+      lastDraw = now;
       if (phase === "out") {
         pr = Math.min(PEAK, (now - t0) / DUR);
         if (pr >= PEAK) {   /* swap pictures while the dust is still in the air, so the arch never sits empty */ phase = "wait"; pending.then(s => { upload(1, texB, s.pic); cropB = crop(s.pic.width, s.pic.height); swap = 1; cur = (cur + 1) % list.length; caption(s, cur); phase = "in"; t0 = performance.now(); }); }
@@ -360,7 +364,9 @@ void main(){
       }
       requestAnimationFrame(frame);
     };
-    const start = () => { if (visible && !running) requestAnimationFrame(frame); };
+    const start = () => { if (visible && !scrolling && !running) requestAnimationFrame(frame); };
+    let scrolling = false, scrollT = 0;
+    addEventListener("scroll", () => { scrolling = true; clearTimeout(scrollT); scrollT = setTimeout(() => { scrolling = false; start(); }, 160); }, { passive: true });
     new IntersectionObserver(es => { visible = es[0].isIntersecting && !document.hidden; start(); }).observe(cv);
     document.addEventListener("visibilitychange", () => { visible = !document.hidden; start(); });
 
