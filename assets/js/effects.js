@@ -172,8 +172,10 @@ float L(vec3 c){return dot(c,vec3(.299,.587,.114));}
 float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 void main(){
   /* arch mask, anti-aliased */
-  vec2 q=vec2((vUv.x-.5)/.5,(min(vUv.y,uArchY)-uArchY)/uArchY);
-  float edge=1.-length(q);
+  /* frame shape: arch when uArchY > 0, plain rectangle otherwise */
+  float edge;
+  if(uArchY>0.){vec2 q=vec2((vUv.x-.5)/.5,(min(vUv.y,uArchY)-uArchY)/uArchY);edge=1.-length(q);}
+  else edge=min(vUv.y/uPx.y,min(vUv.x,1.-vUv.x)/uPx.x)*uPx.x;
   float m=smoothstep(0.,uPx.x*1.5,edge)*smoothstep(0.,uPx.x*1.5,vUv.x)*smoothstep(0.,uPx.x*1.5,1.-vUv.x)*smoothstep(0.,uPx.y*1.5,1.-vUv.y);
   if(m<=0.)discard;
   /* holographic colour fringe: red and blue drift apart as the plate turns */
@@ -214,7 +216,9 @@ void main(){
     const gl = cv.getContext("webgl", { antialias: true, alpha: true, premultipliedAlpha: false });
     if (!gl || gl.getParameter(gl.MAX_VERTEX_TEXTURE_IMAGE_UNITS) < 1) { cv.remove(); if (status) status.textContent = ""; return; }
 
-    const PW = 1.2, PH = 1.5, ARCHY = .5 * PW / PH;
+    /* frame shape and ratio come from the markup: <div id="arch" data-shape="arch|rect" data-ratio="width/height"> */
+    const RATIO = parseFloat(arch.dataset.ratio || "0.8") || .8, SHAPE = arch.dataset.shape || "arch";
+    const PW = 1.2, PH = PW / RATIO, ARCHY = SHAPE === "arch" ? .5 * PW / PH : 0;
     const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw gl.getShaderInfoLog(o); return o; };
     const program = (v, f, names) => { const p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, v)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, f)); gl.linkProgram(p);
       if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw gl.getProgramInfoLog(p); const u = {}; names.forEach(n => u[n] = gl.getUniformLocation(p, n)); return { p, u }; };

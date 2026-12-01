@@ -15,6 +15,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192.png">
   <link rel="stylesheet" href="assets/css/museum-v2.css">
   <script src="assets/js/theme.js"></script>
+  <script>(function(){var r=document.documentElement,d=function(){if(r.dataset.theme!=="dark")r.dataset.theme="dark"};d();new MutationObserver(d).observe(r,{attributes:true,attributeFilter:["data-theme"]});})();</script>
   <style>
     #app-splash{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;background:#f4efe6 url('assets/splash/background.png') center/cover no-repeat;opacity:1;visibility:visible;transition:opacity .38s ease,visibility .38s ease}
     #app-splash.is-hidden{opacity:0;visibility:hidden;pointer-events:none}
@@ -25,7 +26,7 @@
   /* ===== Hero lab: compact first screen (preview only) ===== */
   .v2 .hero2{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);grid-template-areas:"copy art" "search art";column-gap:clamp(28px,5vw,72px);row-gap:22px;align-items:center;padding-top:clamp(24px,3.2vw,44px);padding-bottom:clamp(28px,3vw,44px);border-bottom:1px solid var(--line)}
   .v2 .hero2 .hero-copy{grid-area:copy;align-self:end}
-  .v2 .hero2 .hero-art{grid-area:art;width:min(100%,330px);justify-self:end;padding:4% 6% 0 10%}
+  .v2 .hero2 .hero-art{grid-area:art;width:min(100%,380px);justify-self:end;padding:4% 6% 0 10%}
   .v2 .hero2 .hero-search{grid-area:search;align-self:start}
   .v2 .hero2 .kicker{margin-bottom:10px}
   .v2 .hero2 .display{font-size:clamp(32px,3.4vw,50px);transform:scaleY(1.12);margin:0 0 .7em}
@@ -84,6 +85,43 @@
   .v2 .fx-switch button{border:0;border-radius:99px;min-height:40px;padding:0 14px;background:transparent;color:color-mix(in srgb,var(--bg) 70%,transparent);font-size:13px;cursor:pointer;white-space:nowrap}
   .v2 .fx-switch button[aria-pressed=true]{background:var(--bg);color:var(--ink)}
   @media(max-width:600px){.v2 .fx-switch{top:auto;bottom:calc(84px + env(safe-area-inset-bottom))}.v2 .fx-switch button{padding:0 10px;font-size:12px}}
+  .v2 .fx-sep{width:1px;background:rgba(255,255,255,.2);margin:6px 4px}
+  .v2 .fx-switch a{display:inline-flex;align-items:center;min-height:40px;padding:0 12px;border-radius:99px;text-decoration:none;font-size:13px;color:color-mix(in srgb,var(--bg) 70%,transparent)}
+  html[data-frame=arch] .fx-switch a[data-frame=arch],html[data-frame=album] .fx-switch a[data-frame=album],html[data-frame=gallery] .fx-switch a[data-frame=gallery]{background:var(--accent);color:#fff}
+  .v2 .km-theme-toggle{display:none}
+  .v2 .spot,.v2 .vinyl{display:none}
+
+  /* ---- album: square sleeve, a record half out of it, slowly turning ---- */
+  .v2 .hero2 .hero-art.frame-album{padding:6% 30% 0 0}
+  .v2 .frame-album .marble-block,.v2 .frame-album .badge{display:none}
+  .v2 .frame-album .arch{aspect-ratio:1;border-radius:3px;outline:0;background:#1b1815;box-shadow:0 1px 0 rgba(255,255,255,.08) inset,0 30px 60px -18px rgba(0,0,0,.85),0 0 0 1px rgba(255,255,255,.06);z-index:1}
+  .v2 .frame-album .vinyl{display:block;position:absolute;z-index:0;width:calc(70% * .94);aspect-ratio:1;right:2%;top:calc(6% + 2.5%);border-radius:50%;
+    background:radial-gradient(circle,#c9472b 0 15%,#111 15.5% 16.5%,transparent 17%),repeating-radial-gradient(circle,#24211e 0 1.2px,#353029 1.6px 2.6px),#24211e;
+    box-shadow:0 0 0 1px rgba(255,255,255,.14),inset 0 0 0 3px #2c2824,0 20px 40px -10px rgba(0,0,0,.8);transition:right .9s var(--ease);animation:km-spin 9s linear infinite}
+  .v2 .frame-album .vinyl::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 20deg,transparent 0 10%,rgba(255,255,255,.28) 14%,transparent 20% 55%,rgba(255,255,255,.2) 60%,transparent 66%)}
+  .v2 .frame-album .vinyl i{position:absolute;inset:48.5%;border-radius:50%;background:#0e0d0c}
+  .v2 .frame-album:hover .vinyl{right:-8%}
+  .v2 .frame-album .plate{margin-right:-36%}
+
+  /* ---- gallery: framed canvas on a dark wall under a warm spotlight ---- */
+  .v2 .hero2 .hero-art.frame-gallery{padding:12% 12% 0 12%}
+  .v2 .frame-gallery .marble-block,.v2 .frame-gallery .badge{display:none}
+  .v2 .frame-gallery .arch{border-radius:1px;outline:0;background:#1b1815;
+    box-shadow:0 0 0 clamp(8px,1.4vw,16px) #efe9de,0 0 0 calc(clamp(8px,1.4vw,16px) + 1px) #d9d0c2,0 0 0 calc(clamp(8px,1.4vw,16px) + 9px) #2a221b,0 0 0 calc(clamp(8px,1.4vw,16px) + 10px) #574535,0 44px 70px -18px rgba(0,0,0,.9)}
+  .v2 .frame-gallery .spot{display:block;position:absolute;left:-20%;right:-20%;top:-26%;bottom:8%;pointer-events:none;z-index:0;
+    background:radial-gradient(48% 42% at 50% 34%,rgba(255,226,180,.22),rgba(255,226,180,.06) 55%,transparent 72%),
+               conic-gradient(from 160deg at 50% -6%,transparent 0deg,rgba(255,232,196,.10) 14deg,rgba(255,232,196,.10) 26deg,transparent 40deg)}
+  .v2 .frame-gallery .plate{margin:30px 0 0 auto;width:min(230px,80%);border-radius:2px;background:#efe9de;color:#1a1714;border:0;padding:10px 10px 10px 14px}
+  .v2 .frame-gallery .plate-text span{color:#6f685e}
+  .v2 .frame-gallery .plate-src{border-color:#cfc6b8;color:#1a1714}
+  .v2 .frame-gallery .plate-next{background:#1a1714;color:#efe9de;border-color:#1a1714}
+  @media(max-width:600px){
+    .v2 .hero2 .hero-art.frame-album{padding:6px 24% 0 0}
+    .v2 .frame-album .plate{margin-right:-30%}
+    .v2 .hero2 .hero-art.frame-gallery{padding:16px 10px 0 12px}
+    .v2 .frame-gallery .plate{width:100%;margin-top:20px}
+    .v2 .fx-switch{flex-wrap:wrap;justify-content:center;border-radius:22px;width:calc(100% - 24px)}
+  }
   </style>
 </head>
 
@@ -122,7 +160,15 @@
 
       <figure class="hero-art" id="heroArt">
         <div class="marble-block" aria-hidden="true"></div>
+        <div class="spot" aria-hidden="true"></div>
+        <div class="vinyl" aria-hidden="true"><i></i></div>
         <div class="arch" id="arch"><div class="arch-status" id="holoStatus">正在布展…</div></div>
+        <script>
+          (function(){var f=(new URLSearchParams(location.search).get("frame")||"album"),a=document.getElementById("arch"),h=document.getElementById("heroArt");
+            if(f==="album"){a.dataset.shape="rect";a.dataset.ratio="1";}
+            if(f==="gallery"){a.dataset.shape="rect";a.dataset.ratio="0.8";}
+            h.classList.add("frame-"+f);document.documentElement.dataset.frame=f;})();
+        </script>
         <canvas id="holo" aria-label="名画粒子效果：拖动看纵深，点按溶解"></canvas>
         <div class="badge" aria-hidden="true">
           <svg viewBox="0 0 200 200"><defs><path id="circ" d="M100,100 m-76,0 a76,76 0 1,1 152,0 a76,76 0 1,1 -152,0"/></defs>
@@ -233,7 +279,9 @@
   <div class="fx-switch" role="group" aria-label="效果切换">
     <button data-fx="a" aria-pressed="true">A 墨滴晕染</button>
     <button data-fx="b" aria-pressed="true">B 液态文字</button>
-    <button data-fx="c" aria-pressed="false">C 流动大理石</button>
+    <button data-fx="c" aria-pressed="true">C 流动大理石</button>
+    <span class="fx-sep" aria-hidden="true"></span>
+    <a href="?frame=arch" data-frame="arch">拱门</a><a href="?frame=album" data-frame="album">专辑</a><a href="?frame=gallery" data-frame="gallery">画廊</a>
   </div>
   <script>
   /* Hero FX lab — three switchable effects for the first screen. Preview only. */
@@ -314,6 +362,7 @@ void main(){
 }`);
     /* ---------- B: liquid title ---------- */
     const tx = document.createElement("canvas"); tx.className = "fx-text"; copy.appendChild(tx);
+    tx.addEventListener("webglcontextlost", () => { on.b = false; hero.classList.remove("fx-b"); });
     const TX = makeGL(tx, `
 precision highp float;
 varying vec2 vUv;
@@ -337,12 +386,12 @@ void main(){
 }`);
 
     /* ---------- state ---------- */
-    const on = { a: true, b: true, c: false };
+    const on = { a: true, b: true, c: true };
     const drops = Array.from({ length: 8 }, () => [0, 0, -1, 0]); let di = 0;
     const t0 = performance.now(); const now = () => (performance.now() - t0) / 1000;
     const drop = (x, y) => { drops[di] = [x, y, now(), Math.random()]; di = (di + 1) % 8; };
     let mouse = [.7, .5], mouseT = [.7, .5], tm = [.5, .5], tmT = [.5, .5], amp = 0, ampT = 0, reveal = 0;
-    let tex = null, textReady = false, revealAt = performance.now();
+    let tex = null, textReady = false, revealAt = performance.now(), verified = false;
 
     const sizeBG = () => { const r = hero.getBoundingClientRect(), s = small ? .5 : .75;
       bg.width = Math.max(2, Math.round(innerWidth * s)); bg.height = Math.max(2, Math.round(r.height * s)); if (BG) BG.gl.viewport(0, 0, bg.width, bg.height); };
@@ -411,7 +460,12 @@ void main(){
         const col = rgb && ink.startsWith("#") ? rgb.slice(0, 3).map(h => parseInt(h, 16) / 255) : dark() ? [.94, .91, .87] : [.1, .09, .08];
         gl.uniform2f(U("uRes"), tx.width, tx.height); gl.uniform2f(U("uMouse"), tm[0], tm[1]); gl.uniform1f(U("uTime"), t);
         gl.uniform1f(U("uAmp"), reduce ? 0 : amp); gl.uniform1f(U("uReveal"), reduce ? 1 : reveal); gl.uniform3f(U("uColor"), col[0], col[1], col[2]);
-        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+        if (!verified && reveal >= 1) { verified = true;
+          const px = new Uint8Array(tx.width * 4); gl.readPixels(0, Math.round(tx.height / 2), tx.width, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
+          const px2 = new Uint8Array(tx.width * 4); gl.readPixels(0, Math.round(tx.height * .3), tx.width, 1, gl.RGBA, gl.UNSIGNED_BYTE, px2);
+          let sum = 0; for (let i = 3; i < px.length; i += 4) sum += px[i] + px2[i];
+          if (!sum) { console.warn("liquid title drew nothing — showing the normal title"); on.b = false; hero.classList.remove("fx-b"); document.querySelector('[data-fx=b]').setAttribute("aria-pressed", "false"); } } }
       requestAnimationFrame(frame);
     };
     const start = () => { if (visible && !scrolling && !running) requestAnimationFrame(frame); };
