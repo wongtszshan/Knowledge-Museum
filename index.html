@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#f4efe6">
+  <meta name="theme-color" content="#0e0d0c">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Knowledge Museum">
   <title>Knowledge Museum</title>
@@ -14,8 +14,9 @@
   <link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192.png">
   <link rel="stylesheet" href="assets/css/museum-v2.css">
   <script src="assets/js/theme.js"></script>
+  <script>/* the home page is dark-only */(function(){var r=document.documentElement,d=function(){if(r.dataset.theme!=="dark")r.dataset.theme="dark"};d();new MutationObserver(d).observe(r,{attributes:true,attributeFilter:["data-theme"]});})();</script>
   <style>
-    #app-splash{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;background:#f4efe6 url('assets/splash/background.png') center/cover no-repeat;opacity:1;visibility:visible;transition:opacity .38s ease,visibility .38s ease}
+    #app-splash{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;background:#0e0d0c url('assets/splash/background.png') center/cover no-repeat;opacity:1;visibility:visible;transition:opacity .38s ease,visibility .38s ease}
     #app-splash.is-hidden{opacity:0;visibility:hidden;pointer-events:none}
     #app-splash img{display:block;width:min(72vw,430px);max-height:72vh;object-fit:contain}
     @media (prefers-reduced-motion:reduce){#app-splash{transition:none}}
@@ -31,13 +32,13 @@
         <a href="#collections" data-i18n="collections">探索展厅</a>
         <a class="yp" href="yellow-pages.html" data-i18n="yellowPages">✦ 知识黄页</a>
       </nav>
-      <div class="top-actions"><span data-theme-mount></span></div>
+      <div class="top-actions"></div>
     </div>
   </header>
 
   <main>
-    <!-- ============ HERO ============ -->
-    <section class="hero shell">
+    <!-- ============ HERO (compact) ============ -->
+    <section class="hero hero2 shell">
       <div class="hero-copy">
         <div class="kicker"><i></i><span data-i18n="homeKicker">A personal collection of ideas · 私人知识博物馆</span></div>
         <h1 class="display"><span data-i18n="heroTitle">知识，自有其
@@ -46,7 +47,7 @@
 收藏值得反复阅读的知识，探索不同领域的精彩。</p>
         <div class="hero-actions">
           <button class="btn-ink" id="randomBtn" data-i18n="random">随机漫游 ↗</button>
-          <a class="circle-link" href="archive.html"><span data-i18n="browseAll">浏览全部馆藏 →</span><b aria-hidden="true">→</b></a>
+          <a class="circle-link small" href="archive.html"><span data-i18n="browseAll">浏览全部馆藏 →</span><b aria-hidden="true">→</b></a>
         </div>
         <dl class="stats" id="stats" aria-label="馆藏统计">
           <div><dt>展品</dt><dd id="statArticles">—</dd></div>
@@ -55,9 +56,10 @@
         </dl>
       </div>
 
-      <figure class="hero-art" id="heroArt">
+      <figure class="hero-art frame-album" id="heroArt">
         <div class="marble-block" aria-hidden="true"></div>
-        <div class="arch" id="arch"><div class="arch-status" id="holoStatus">正在布展…</div></div>
+        <div class="vinyl" aria-hidden="true"><i></i></div>
+        <div class="arch" id="arch" data-shape="rect" data-ratio="1"><div class="arch-status" id="holoStatus">正在布展…</div></div>
         <canvas id="holo" aria-label="名画粒子效果：拖动看纵深，点按溶解"></canvas>
         <div class="badge" aria-hidden="true">
           <svg viewBox="0 0 200 200"><defs><path id="circ" d="M100,100 m-76,0 a76,76 0 1,1 152,0 a76,76 0 1,1 -152,0"/></defs>
@@ -71,14 +73,10 @@
           <button class="plate-next" id="holoNext" aria-label="溶解，换下一幅">↻</button>
         </figcaption>
       </figure>
-    </section>
 
-    <!-- ============ SEARCH ============ -->
-    <section class="search-band">
-      <div class="shell search-in">
-        <label class="search-label" for="homeSearch"><span class="kicker"><i></i>Search the museum</span><span class="search-title">检索馆藏</span></label>
+      <div class="hero-search">
         <div class="search-row">
-          <input class="home-search" id="homeSearch" data-i18n-placeholder="homeSearch" placeholder="探索标题、主题或关键词…" enterkeyhint="search">
+          <input class="home-search" id="homeSearch" data-i18n-placeholder="homeSearch" placeholder="探索标题、主题或关键词…" enterkeyhint="search" aria-label="检索馆藏">
           <button class="search-go" id="homeSearchBtn"><span data-i18n="search">搜索</span><b aria-hidden="true">→</b></button>
         </div>
       </div>
@@ -166,6 +164,7 @@
   <script defer src="assets/js/core.js"></script>
   <script defer src="assets/js/app.js"></script>
   <script defer src="assets/js/effects.js"></script>
+  <script defer src="assets/js/hero-fx.js"></script>
   <script>
     (()=>{const s=document.getElementById('app-splash');const hide=()=>{if(!s)return;s.classList.add('is-hidden');setTimeout(()=>s.remove(),450)};let seen=false;try{seen=!!sessionStorage.getItem('km-splash-shown');sessionStorage.setItem('km-splash-shown','1')}catch(e){}if(seen)s?.remove();else{addEventListener('load',()=>setTimeout(hide,650),{once:true});setTimeout(hide,1800)}})();
   </script>

@@ -4,7 +4,7 @@
      without touching version numbers.
    - Icons, splash and hero images: cache first, refreshed in the background.
    - PDFs are never cached here: they are large and stream straight from GitHub Pages / R2. */
-const CACHE_NAME = 'knowledge-museum-shell-v17';
+const CACHE_NAME = 'knowledge-museum-shell-v18';
 const CORE = [
   './',
   './index.html',
@@ -24,6 +24,8 @@ const CORE = [
   './assets/js/app.js',
   './assets/js/reader.js',
   './assets/js/effects.js',
+  './assets/js/hero-fx.js',
+  './data/hero.json',
   './manifest.webmanifest',
   './assets/icons/icon-192.png',
   './assets/icons/icon-512.png',

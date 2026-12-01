@@ -1,0 +1,32 @@
+[
+  {
+    "src": "assets/hero/knowledge-network.webp",
+    "title": "思想的连接",
+    "meta": "馆藏主题图"
+  },
+  {
+    "src": "assets/hero/history-mountains.webp",
+    "title": "远山与古塔",
+    "meta": "馆藏主题图"
+  },
+  {
+    "src": "assets/hero/science-prism.webp",
+    "title": "棱镜与光谱",
+    "meta": "馆藏主题图"
+  },
+  {
+    "src": "assets/hero/nature-garden.webp",
+    "title": "花园剪影",
+    "meta": "馆藏主题图"
+  },
+  {
+    "src": "assets/hero/coffee-extraction.webp",
+    "title": "萃取",
+    "meta": "馆藏主题图"
+  },
+  {
+    "src": "assets/hero/museum-fragments.webp",
+    "title": "收藏的碎片",
+    "meta": "馆藏主题图"
+  }
+]

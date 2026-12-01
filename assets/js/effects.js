@@ -209,7 +209,12 @@ void main(){
   gl_FragColor=vec4(c,m*uAlpha);
 }`;
 
-  function holo(){
+  /* Hero pictures live in data/hero.json (edited by hand or by the admin page); HERO_ART is only the fallback. */
+  async function heroList(){
+    try { const r = await fetch("data/hero.json", { cache: "no-cache" }); const j = await r.json(); const a = Array.isArray(j) ? j : j.images; if (a && a.length) return a; } catch (e) {}
+    return HERO_ART;
+  }
+  function holo(ART){
     const cv = $("#holo"), arch = $("#arch"), art = $("#heroArt"), status = $("#holoStatus");
     if (!cv || !arch) return;
     const plateNo = $("#plateNo"), plateTitle = $("#plateTitle"), plateMeta = $("#plateMeta"), plateSrc = $("#plateSrc"), nextBtn = $("#holoNext");
@@ -265,7 +270,8 @@ void main(){
       g.addColorStop(0, `hsl(${hue + 25},45%,86%)`); g.addColorStop(1, `hsl(${hue},55%,26%)`); x.fillStyle = g; x.fillRect(0, 0, 640, 800);
       for (let i = 0; i < 16; i++) { x.beginPath(); x.fillStyle = `hsla(${hue + i * 8},50%,${28 + i * 3.5}%,.5)`; x.ellipse(320 + Math.sin(i * 2.1 + seed) * 220, 230 + i * 34, 230 - i * 7, 80, Math.sin(i) * .5, 0, 7); x.fill(); }
       return c; };
-    const list = HERO_ART.length ? HERO_ART.map(a => ({ own: a })) : AIC.map(a => ({ aic: a }));
+    const SRC = ART && ART.length ? ART : HERO_ART;
+    const list = SRC.length ? SRC.map(a => ({ own: a })) : AIC.map(a => ({ aic: a }));
     const cache = [];
     const get = i => { i = ((i % list.length) + list.length) % list.length; return cache[i] || (cache[i] = (async () => {
       const it = list[i];
@@ -453,7 +459,7 @@ void main(){
     trimArrows();
     statLabels();
     document.addEventListener("km-language-change", () => { trimArrows(); statLabels(); });
-    toTop(); stats(); lists(); deck(); foil(); holo();
+    toTop(); stats(); lists(); deck(); foil(); heroList().then(holo);
   }
   if (document.readyState === "complete") init(); else document.addEventListener("DOMContentLoaded", init, { once: true });
 })();

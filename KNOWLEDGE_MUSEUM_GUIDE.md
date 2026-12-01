@@ -37,7 +37,8 @@ Knowledge-Museum/
 │   ├── categories.json      ← 展厅（手动维护）
 │   ├── articles.json        ← 展品目录（手动维护；日期/页数由 Action 自动补）
 │   ├── search-index.json    ← 全文搜索索引（自动生成，不要手改）
-│   └── yellow-pages.json
+│   ├── yellow-pages.json
+│   └── hero.json            ← 首页封面图清单（纯装饰，不与分类关联，张数随意）
 │
 ├── content/
 │   ├── html/                ← HTML 展品
@@ -52,7 +53,8 @@ Knowledge-Museum/
 │   ├── js/app.js            ← 首页 / 展厅 / 全部馆藏
 │   ├── js/reader.js         ← 阅读器
 │   ├── js/effects.js        ← 首页特效：全息拱形画框、展厅卡镭射膜、滚动浮现（纯展示，不碰数据逻辑）
-│   ├── hero/                ← 首页拱形画框的图片（4:5，1600×2000 WebP，清单写在 effects.js 顶部 HERO_ART）
+│   ├── js/hero-fx.js        ← 首页首屏特效：墨滴晕染、液态标题、流动大理石（纯展示）
+│   ├── hero/                ← 首页专辑封面的图片（建议 1:1，1600×1600 WebP）；清单在 data/hero.json
 │   ├── icons/  splash/
 │   └── covers/              ← （可选）展品封面
 │
