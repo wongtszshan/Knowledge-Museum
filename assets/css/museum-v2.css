@@ -193,6 +193,24 @@ html.v2{scroll-behavior:smooth;scroll-padding-top:84px;overflow-x:clip}
 .v2 .to-top{position:fixed;right:max(18px,env(safe-area-inset-right));bottom:calc(18px + env(safe-area-inset-bottom));width:48px;height:48px;border-radius:50%;border:0;background:var(--ink);color:var(--bg);font-size:18px;cursor:pointer;z-index:60;opacity:0;pointer-events:none;transform:translateY(12px);transition:opacity .35s,transform .35s var(--ease)}
 .v2 .to-top.on{opacity:1;pointer-events:auto;transform:none}
 
+/* ---------- yellow pages entry + phone tab bar ---------- */
+.v2 .topnav a.yp{color:var(--ink);border:1px solid var(--line);padding:10px 16px}
+.v2 .topnav a.yp::first-letter{color:var(--accent)}
+.v2 .topnav a.yp:hover{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.v2 .tabbar{display:none}
+@media(max-width:980px){
+  .v2 .tabbar{display:flex;position:fixed;left:50%;bottom:calc(12px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:70;gap:2px;padding:6px;border-radius:99px;background:color-mix(in srgb,#141210 92%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 14px 34px -12px rgba(0,0,0,.55)}
+  .v2[data-theme=dark] .tabbar{background:color-mix(in srgb,#f1ebe0 94%,transparent)}
+  .v2 .tabbar a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:64px;min-height:52px;padding:0 10px;border-radius:99px;text-decoration:none;color:#b4ab9e;font-size:11px;letter-spacing:.04em}
+  .v2[data-theme=dark] .tabbar a{color:#6f685e}
+  .v2 .tabbar svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
+  .v2 .tabbar a.on{color:#fff;background:rgba(255,255,255,.1)}
+  .v2[data-theme=dark] .tabbar a.on{color:#141210;background:rgba(0,0,0,.08)}
+  .v2 .tabbar a.tab-yp svg{stroke:var(--accent)}
+  .v2 .foot{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
+  .v2 .to-top{bottom:calc(84px + env(safe-area-inset-bottom))}
+}
+
 /* ---------- collections modal ---------- */
 .v2 body.modal-open{overflow:hidden}
 .v2 .collections-modal{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;padding:20px;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .25s,visibility .25s}

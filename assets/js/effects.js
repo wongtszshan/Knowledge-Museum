@@ -36,6 +36,9 @@
     const L = { "en": ["Exhibits", "Collections", "Updated"], "zh-TW": ["展品", "展廳", "最近更新"], "zh-CN": ["展品", "展厅", "最近更新"] };
     const t = L[document.documentElement.lang] || L["zh-CN"];
     document.querySelectorAll("#stats dt").forEach((dt, i) => { dt.textContent = t[i]; });
+    const T = { "en": ["Home", "Exhibits", "Halls", "Atlas"], "zh-TW": ["首頁", "館藏", "展廳", "黃頁"], "zh-CN": ["首页", "馆藏", "展厅", "黄页"] };
+    const tt = T[document.documentElement.lang] || T["zh-CN"];
+    document.querySelectorAll("[data-tab]").forEach(el => { el.textContent = tt[+el.dataset.tab]; });
   }
   function toTop(){
     const b = $("#toTop"); if (!b) return;
