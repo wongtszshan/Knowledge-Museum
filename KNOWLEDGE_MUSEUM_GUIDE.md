@@ -995,3 +995,15 @@ python3 tools/update_catalogue.py --no-dates   # 浅克隆时跳过日期
 - **每月 1 日**：重新检查所有链接。只有域名已不存在、或深层链接返回 404/410 时才标「可能已失效」；首页返回 404、超时、拒绝访问等情况算「未知」，不会标失效（很多中文网站会拦截海外服务器的访问）。
 - 标「可能已失效」的网站不会出现在「刷一刷」里，在「分类」里会附上「网页存档」（Wayback Machine）链接。
 - 也可以手动运行：GitHub 仓库 → Actions → Yellow pages → Run workflow，选 `enrich`（只补缺的）或 `check`（重新检查全部链接）。
+
+---
+
+## 21. 管理后台（admin.html）
+
+网址：`/admin.html`（首页页脚「⚙ 管理」）。用 GitHub 细粒度令牌进入（只勾选本仓库；Contents: Read and write；Actions: Read-only 可选）。令牌只存在浏览器 localStorage，不进仓库。
+
+- **上传知识**：拖入 HTML / PDF → 自动读取正文 →「复制提示词」交给任意外部 AI →把 AI 返回的 JSON 粘回「填入表单」→ 保存。一次保存 = 一次提交（文件 + `articles.json`，需要时连同新展厅 `categories.json`）。
+- **展品管理**：改信息、换展厅、精选开关、替换文件、删除（同时删除本地文件；远程 PDF 只删登记）。
+- **分类管理**：编辑 / 新建 / 删除（有展品在用的不能删）展厅。
+- **封面图**：`data/hero.json` + `assets/hero/*.webp`，新图在浏览器里裁成 1:1、导出 1600px WebP。
+- 保存时总是基于 `main` 的最新版本修改；如果自动检查刚好也提交了，会自动重试。保存后会显示自动检查（maintain）的结果。

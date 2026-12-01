@@ -1,0 +1,773 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>管理后台 · Knowledge Museum</title>
+<link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192.png">
+<style>
+/* Knowledge Museum admin — one file, talks to GitHub directly with the owner's own key.
+   Nothing secret lives in this file: the key is kept only in this browser (localStorage). */
+:root{
+  --bg:#0e0d0c;--panel:#161412;--panel2:#1d1a17;--ink:#efe9de;--muted:#9a9387;--line:#2c2824;
+  --accent:#e2613f;--ok:#7fb48a;--warn:#e2b04f;--bad:#e2613f;
+  --serif:Georgia,"Songti SC","STSong","Source Han Serif SC","Noto Serif SC",serif;
+  --display:"Didot","Bodoni 72","Bodoni MT","Songti SC",Georgia,serif;
+  --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 var(--sans)}
+a{color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:0 28px}
+header{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
+.hd{height:64px;display:flex;align-items:center;gap:18px}
+.brand{font-family:var(--display);letter-spacing:.14em;font-size:17px;text-decoration:none;white-space:nowrap}
+.brand i{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--accent);margin-right:10px;vertical-align:middle}
+.brand small{font-family:var(--sans);letter-spacing:.2em;font-size:10px;color:var(--muted);margin-left:10px}
+.who{margin-left:auto;font-size:13px;color:var(--muted);display:flex;gap:12px;align-items:center}
+.tabs{display:flex;gap:4px;padding:10px 0 0;overflow-x:auto}
+.tab{border:0;background:none;padding:10px 16px 12px;border-bottom:2px solid transparent;color:var(--muted);cursor:pointer;white-space:nowrap;font-size:14px}
+.tab[aria-selected=true]{color:var(--ink);border-bottom-color:var(--accent)}
+main{padding:28px 0 120px}
+h1,h2,h3{font-family:var(--serif);font-weight:400;margin:0}
+h1{font-size:30px}h2{font-size:22px;margin-bottom:6px}h3{font-size:17px}
+.lead{color:var(--muted);margin:6px 0 22px;max-width:60em}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px}
+.grid2{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:22px;align-items:start}
+.stack{display:grid;gap:16px}
+label.f{display:grid;gap:6px;font-size:13px;color:var(--muted)}
+label.f b{font-weight:500;color:var(--ink);font-size:14px}
+.hint{font-size:12px;color:var(--muted)}
+input[type=text],input[type=url],input[type=number],input[type=password],textarea,select{width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;outline:none;min-height:42px}
+textarea{min-height:90px;resize:vertical;line-height:1.55}
+input:focus,textarea:focus,select:focus{border-color:#5a4e44}
+input[type=color]{width:44px;height:36px;border:1px solid var(--line);border-radius:8px;background:none;padding:2px;cursor:pointer}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:0 18px;border-radius:99px;border:1px solid var(--line);background:var(--panel2);cursor:pointer;text-decoration:none;white-space:nowrap;font-size:14px}
+.btn:hover{border-color:#5a4e44}
+.btn.primary{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}
+.btn.accent{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+.btn.ghost{background:transparent}
+.btn.small{min-height:34px;padding:0 12px;font-size:13px}
+.btn.danger{color:#ff9a84;border-color:#4a2a22}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--panel2);border-radius:99px;padding:6px 12px;font-size:13px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip .dot{width:8px;height:8px;border-radius:50%}
+.tagchip{background:#2a2420;border-color:#3a322b}
+.tagchip button{border:0;background:none;cursor:pointer;color:var(--muted);padding:0 0 0 2px;font-size:14px}
+.drop{border:1.5px dashed #4a4038;border-radius:16px;padding:34px 20px;text-align:center;cursor:pointer;transition:background .2s,border-color .2s}
+.drop:hover,.drop.over{background:#1a1714;border-color:var(--accent)}
+.drop b{display:block;font-family:var(--serif);font-weight:400;font-size:20px;margin-bottom:6px}
+.filebox{display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:12px;background:var(--panel2);border:1px solid var(--line)}
+.filebox .ic{width:42px;height:42px;border-radius:10px;display:grid;place-items:center;background:#2a2420;font-size:12px;font-weight:700;letter-spacing:.05em}
+.steps{counter-reset:s;display:grid;gap:14px;margin:0;padding:0;list-style:none}
+.steps>li{counter-increment:s;display:grid;grid-template-columns:30px minmax(0,1fr);gap:12px}
+.steps>li::before{content:counter(s);width:28px;height:28px;border-radius:50%;background:#2a2420;display:grid;place-items:center;font-size:13px;color:var(--ink)}
+.ai{background:linear-gradient(160deg,#1d1814,#161412);border-color:#3a2e26}
+.ai h3{display:flex;align-items:center;gap:8px}
+.ai h3 i{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+.count{font-size:12px;color:var(--muted);text-align:right}
+.count.bad{color:var(--warn)}
+.err{color:#ff9a84;font-size:13px}
+.ok{color:var(--ok)}
+.notice{border-left:3px solid var(--warn);background:#1f1a12;padding:10px 14px;border-radius:0 10px 10px 0;font-size:13px}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-weight:500;color:var(--muted);font-size:12px;letter-spacing:.06em}
+td .t{font-family:var(--serif);font-size:16px}
+td .s{font-size:12px;color:var(--muted)}
+.star{border:0;background:none;cursor:pointer;font-size:18px;color:#5a4e44;min-width:36px;min-height:36px}
+.star.on{color:var(--warn)}
+.searchbar{display:flex;gap:10px;margin-bottom:14px}
+.catgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px}
+.catcard{border-radius:16px;border:1px solid var(--line);background:var(--panel);overflow:hidden}
+.catcard .top{display:flex;gap:14px;align-items:center;padding:14px 16px;border-bottom:1px solid var(--line)}
+.catcard .sym{width:46px;height:46px;border-radius:10px;display:grid;place-items:center;font-family:var(--display);font-size:28px}
+.catcard .body{padding:14px 16px;display:grid;gap:10px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.herogrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}
+.hero{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.hero img{display:block;width:100%;aspect-ratio:1;object-fit:cover;background:#000}
+.hero .b{padding:10px;display:grid;gap:8px}
+.hero.new{outline:2px solid var(--accent)}
+.modal{position:fixed;inset:0;z-index:100;background:rgba(5,4,3,.72);display:none;align-items:center;justify-content:center;padding:24px}
+.modal.open{display:flex}
+.modal .box{width:min(860px,100%);max-height:92vh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px}
+.crop{position:relative;width:min(520px,100%);aspect-ratio:1;margin:0 auto;background:#000;overflow:hidden;border-radius:6px;cursor:grab;touch-action:none}
+.crop img{position:absolute;left:0;top:0;transform-origin:0 0;user-select:none;-webkit-user-drag:none;max-width:none}
+.toast{position:fixed;right:24px;bottom:24px;z-index:200;display:grid;gap:10px;width:min(420px,calc(100% - 48px))}
+.toast .m{background:#221d19;border:1px solid #3a322b;border-radius:14px;padding:14px 16px;box-shadow:0 20px 40px -20px #000;font-size:14px}
+.toast .m b{display:block;margin-bottom:4px}
+.gate{max-width:720px;margin:40px auto}
+.gate .card{padding:28px}
+.empty{padding:40px;text-align:center;color:var(--muted)}
+[hidden]{display:none!important}
+@media(max-width:900px){.grid2{grid-template-columns:1fr}.wrap{padding:0 16px}.who span{display:none}.two,.three{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="hd">
+      <a class="brand" href="index.html"><i></i>KNOWLEDGE MUSEUM<small>管理后台</small></a>
+      <div class="who"><span id="whoText">未连接</span><a class="btn small ghost" href="index.html">← 返回首页</a></div>
+    </div>
+    <nav class="tabs" id="tabs" role="tablist" hidden>
+      <button class="tab" role="tab" data-tab="add" aria-selected="true">＋ 上传知识</button>
+      <button class="tab" role="tab" data-tab="items">展品管理</button>
+      <button class="tab" role="tab" data-tab="cats">分类管理</button>
+      <button class="tab" role="tab" data-tab="hero">封面图</button>
+      <button class="tab" role="tab" data-tab="settings">钥匙与设置</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- ============ gate ============ -->
+  <section id="gate" class="gate">
+    <div class="card stack">
+      <h1>管理员入口</h1>
+      <p class="lead" style="margin:0">输入你的 GitHub 钥匙（访问令牌）进入。钥匙只保存在<b>这台电脑的这个浏览器</b>里，不会写进网站或仓库。</p>
+      <label class="f"><b>GitHub 钥匙</b><input type="password" id="tokenIn" placeholder="github_pat_…" autocomplete="off"></label>
+      <div class="row"><button class="btn primary" id="enterBtn">进入后台</button><span class="err" id="gateErr"></span></div>
+      <details>
+        <summary style="cursor:pointer">还没有钥匙？三分钟做一把（只需做一次）</summary>
+        <ol class="steps" style="margin-top:16px">
+          <li><div>打开 <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub → 新建细粒度令牌 ↗</a>（需要已登录 GitHub）。</div></li>
+          <li><div><b>Token name</b> 随便填，比如 <code>museum-admin</code>；<b>Expiration</b> 选你想要的有效期（比如 1 年）。</div></li>
+          <li><div><b>Repository access</b> 选 <b>Only select repositories</b>，只勾选 <code>Knowledge-Museum</code>。</div></li>
+          <li><div><b>Permissions → Repository permissions</b> 里：<br><b>Contents</b> 选 <b>Read and write</b>（必需）；<b>Actions</b> 选 <b>Read-only</b>（可选，用来显示"自动检查"结果）。</div></li>
+          <li><div>点 <b>Generate token</b>，复制那串以 <code>github_pat_</code> 开头的字，粘贴到上面。</div></li>
+        </ol>
+      </details>
+    </div>
+  </section>
+
+  <!-- ============ add ============ -->
+  <section id="tab-add" hidden>
+    <h1>上传新知识</h1>
+    <p class="lead">拖进一个 HTML 或 PDF。不确定怎么分类、写标签？点「复制提示词」，发给任何 AI，把它回的结果粘贴回来，表单会自动填好。</p>
+    <div class="grid2">
+      <div class="stack" id="addForm"></div>
+      <div class="stack" id="addSide"></div>
+    </div>
+  </section>
+
+  <!-- ============ items ============ -->
+  <section id="tab-items" hidden>
+    <h1>展品管理</h1>
+    <p class="lead">修改信息、换分类、设为精选、替换文件或删除。每次保存都会生成一次提交，约 1 分钟后网站更新。</p>
+    <div class="searchbar"><input type="text" id="itemSearch" placeholder="搜索标题、id、标签…"><select id="itemCat" style="max-width:220px"></select></div>
+    <div class="card" style="padding:6px 16px"><table><thead><tr><th style="width:44px">精选</th><th>展品</th><th>展厅</th><th style="width:70px">类型</th><th style="width:230px"></th></tr></thead><tbody id="itemRows"></tbody></table></div>
+  </section>
+
+  <!-- ============ cats ============ -->
+  <section id="tab-cats" hidden>
+    <div class="row" style="justify-content:space-between;align-items:flex-end"><div><h1>分类管理</h1><p class="lead" style="margin-bottom:0">展厅的名字、简介、颜色和首页卡片上的大字母。改完点「保存全部分类」。</p></div>
+      <div class="row"><button class="btn" id="catAdd">＋ 新建展厅</button><button class="btn primary" id="catSave">保存全部分类</button></div></div>
+    <div class="catgrid" id="catGrid" style="margin-top:22px"></div>
+  </section>
+
+  <!-- ============ hero ============ -->
+  <section id="tab-hero" hidden>
+    <div class="row" style="justify-content:space-between;align-items:flex-end"><div><h1>封面图</h1><p class="lead" style="margin-bottom:0">首页专辑封面里轮播的图片。纯装饰，不和分类关联，张数随意。新图会裁成正方形并压缩成 WebP。</p></div>
+      <div class="row"><label class="btn">＋ 添加图片<input type="file" id="heroFile" accept="image/*" hidden multiple></label><button class="btn primary" id="heroSave">保存封面图</button></div></div>
+    <div class="herogrid" id="heroGrid" style="margin-top:22px"></div>
+  </section>
+
+  <!-- ============ settings ============ -->
+  <section id="tab-settings" hidden>
+    <h1>钥匙与设置</h1>
+    <div class="card stack" style="margin-top:20px;max-width:720px">
+      <div><h3>当前仓库</h3><p class="hint" id="repoInfo"></p></div>
+      <div class="row"><a class="btn" id="actionsLink" target="_blank" rel="noopener">查看自动检查记录 ↗</a><a class="btn" id="repoLink" target="_blank" rel="noopener">打开 GitHub 仓库 ↗</a></div>
+      <div><h3>退出</h3><p class="hint">清除这台电脑上保存的钥匙。下次进入需要重新粘贴。</p><button class="btn danger" id="logout">清除钥匙并退出</button></div>
+    </div>
+  </section>
+</main>
+
+<!-- edit modal (exhibit) -->
+<div class="modal" id="editModal" role="dialog" aria-modal="true"><div class="box"><div class="row" style="justify-content:space-between;margin-bottom:14px"><h2 id="editTitle">编辑展品</h2><button class="btn small ghost" data-close>关闭</button></div><div class="grid2"><div class="stack" id="editForm"></div><div class="stack" id="editSide"></div></div></div></div>
+<!-- crop modal (cover) -->
+<div class="modal" id="cropModal" role="dialog" aria-modal="true"><div class="box" style="width:min(640px,100%)">
+  <div class="row" style="justify-content:space-between;margin-bottom:14px"><h2>裁成正方形</h2><button class="btn small ghost" data-close>取消</button></div>
+  <div class="crop" id="cropBox"><img id="cropImg" alt=""></div>
+  <div class="stack" style="margin-top:16px">
+    <label class="f"><b>缩放</b><input type="range" id="cropZoom" min="1" max="4" step="0.01" value="1"></label>
+    <p class="hint">拖动图片选择要保留的部分。导出 1600×1600 WebP。</p>
+    <div class="two"><label class="f"><b>标题</b><input type="text" id="cropTitle" placeholder="比如：思想的连接"></label><label class="f"><b>小字说明</b><input type="text" id="cropMeta" value="馆藏主题图"></label></div>
+    <div class="row"><button class="btn primary" id="cropOk">加入封面列表</button><span class="hint" id="cropInfo"></span></div>
+  </div></div></div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+{
+/* =====================================================================
+   0. basics
+   ===================================================================== */
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const today = () => new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+const ID_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const KEY = "km-admin-token";
+/* repo: taken from the GitHub Pages address, falls back to the known one */
+const REPO = (() => { const h = location.hostname, m = h.match(/^([^.]+)\.github\.io$/), seg = location.pathname.split("/").filter(Boolean)[0];
+  return m && seg ? { owner: m[1], repo: seg } : { owner: "wongtszshan", repo: "Knowledge-Museum" }; })();
+const BRANCH = "main";
+let TOKEN = "";
+const S = { arts: [], cats: [], hero: [], user: "" };
+
+function toast(title, body, ms = 6000){
+  const m = document.createElement("div"); m.className = "m"; m.innerHTML = `<b>${esc(title)}</b>${body || ""}`;
+  const box = $("#toast"); box.appendChild(m); while (box.children.length > 3) box.firstElementChild.remove(); if (ms) setTimeout(() => m.remove(), ms); return m;
+}
+
+/* =====================================================================
+   1. GitHub: read files, commit several changes atomically (with retry)
+   ===================================================================== */
+async function gh(path, opt = {}){
+  const url = path.startsWith("http") ? path : `https://api.github.com${path}`;
+  const r = await fetch(url, { ...opt, headers: { "Accept": "application/vnd.github+json", "Authorization": `Bearer ${TOKEN}`, "X-GitHub-Api-Version": "2022-11-28", ...(opt.body ? { "Content-Type": "application/json" } : {}) } });
+  if (!r.ok) { let msg = ""; try { msg = (await r.json()).message; } catch (e) {} const e = new Error(msg || r.statusText); e.status = r.status; throw e; }
+  return r.status === 204 ? null : r.json();
+}
+const R = p => `/repos/${REPO.owner}/${REPO.repo}${p}`;
+const b64FromBytes = bytes => { let s = ""; const CH = 0x8000; for (let i = 0; i < bytes.length; i += CH) s += String.fromCharCode.apply(null, bytes.subarray(i, i + CH)); return btoa(s); };
+const bytesFromB64 = b => Uint8Array.from(atob(b.replace(/\s/g, "")), c => c.charCodeAt(0));
+const utf8 = s => new TextEncoder().encode(s);
+async function readText(path, ref){
+  const j = await gh(R(`/contents/${path.split("/").map(encodeURIComponent).join("/")}?ref=${ref}`));
+  if (j.content) return new TextDecoder().decode(bytesFromB64(j.content));
+  const b = await gh(R(`/git/blobs/${j.sha}`)); return new TextDecoder().decode(bytesFromB64(b.content));
+}
+async function readJSON(path, ref){ return JSON.parse(await readText(path, ref)); }
+const asJSON = v => JSON.stringify(v, null, 2) + "\n";
+
+/* build(read) returns [{path, content: string | Uint8Array | null(=delete)}]; it is re-run on the newest
+   version of the repo if someone (e.g. the automatic checker) committed in between. */
+async function commit(message, build){
+  for (let attempt = 1; attempt <= 4; attempt++) {
+    const ref = await gh(R(`/git/ref/heads/${BRANCH}`)), head = ref.object.sha;
+    const hc = await gh(R(`/git/commits/${head}`));
+    const changes = await build(p => readText(p, head), p => readJSON(p, head));
+    const tree = [];
+    for (const c of changes) {
+      if (c.content === null) { tree.push({ path: c.path, mode: "100644", type: "blob", sha: null }); continue; }
+      const bytes = typeof c.content === "string" ? utf8(c.content) : c.content;
+      const blob = await gh(R("/git/blobs"), { method: "POST", body: JSON.stringify({ content: b64FromBytes(bytes), encoding: "base64" }) });
+      tree.push({ path: c.path, mode: "100644", type: "blob", sha: blob.sha });
+    }
+    const nt = await gh(R("/git/trees"), { method: "POST", body: JSON.stringify({ base_tree: hc.tree.sha, tree }) });
+    const nc = await gh(R("/git/commits"), { method: "POST", body: JSON.stringify({ message: message + "\n\n(via admin.html)", tree: nt.sha, parents: [head] }) });
+    try { await gh(R(`/git/refs/heads/${BRANCH}`), { method: "PATCH", body: JSON.stringify({ sha: nc.sha, force: false }) }); return nc; }
+    catch (e) { if (e.status !== 422 || attempt === 4) throw e; await new Promise(r => setTimeout(r, 1200 * attempt)); }
+  }
+}
+/* after a commit: watch the automatic checker (needs Actions: read; silently skipped otherwise) */
+async function watch(sha, box){
+  const line = document.createElement("div"); line.className = "hint"; line.textContent = "自动检查排队中…"; box.appendChild(line);
+  for (let i = 0; i < 40; i++) {
+    await new Promise(r => setTimeout(r, 6000));
+    let runs; try { runs = (await gh(R(`/actions/runs?head_sha=${sha}&per_page=5`))).workflow_runs; } catch (e) { line.textContent = "（钥匙没有 Actions 读取权限，略过自动检查结果）"; return; }
+    const run = runs.find(r => /maintain/i.test(r.name)) || runs[0];
+    if (!run) { if (i > 4) { line.innerHTML = "这次改动不需要自动检查。网站约 1 分钟后更新。"; setTimeout(() => box.remove(), 9000); return; } continue; }
+    if (run.status !== "completed") { line.textContent = "自动检查进行中…"; continue; }
+    if (run.conclusion === "success") setTimeout(() => box.remove(), 9000);
+    line.innerHTML = run.conclusion === "success"
+      ? `<span class="ok">✓ 自动检查通过</span>，网站约 1 分钟后更新。`
+      : `<span class="err">✗ 自动检查没通过</span>，<a href="${esc(run.html_url)}" target="_blank" rel="noopener">点这里看哪里出错 ↗</a>`;
+    return;
+  }
+}
+async function save(message, build, okText){
+  const t = toast("正在保存…", "", 0);
+  try {
+    const c = await commit(message, build);
+    t.innerHTML = `<b>✓ ${esc(okText || "已保存")}</b><a href="${esc(c.html_url || "#")}" target="_blank" rel="noopener" class="hint">查看这次提交 ↗</a>`;
+    watch(c.sha, t); setTimeout(() => t.remove(), 120000);
+    await loadAll(); return true;
+  } catch (e) {
+    t.innerHTML = `<b class="err">保存失败</b><span class="hint">${esc(e.status === 401 ? "钥匙无效或已过期，请到「钥匙与设置」重新输入。" : e.status === 403 || e.status === 404 ? "钥匙没有写入这个仓库的权限（Contents: Read and write）。" : e.message)}</span>`;
+    setTimeout(() => t.remove(), 15000); return false;
+  }
+}
+
+/* =====================================================================
+   2. load / gate
+   ===================================================================== */
+async function loadAll(){
+  const ref = await gh(R(`/git/ref/heads/${BRANCH}`)), head = ref.object.sha;
+  const [arts, cats, hero] = await Promise.all([readJSON("data/articles.json", head), readJSON("data/categories.json", head), readJSON("data/hero.json", head).catch(() => [])]);
+  S.arts = arts; S.cats = cats.sort((a, b) => (a.order ?? 99) - (b.order ?? 99)); S.hero = Array.isArray(hero) ? hero : (hero.images || []);
+  renderItems(); renderCats(); renderHero(); refreshAddCats();
+}
+async function enter(token){
+  TOKEN = token.trim(); $("#gateErr").textContent = "";
+  try {
+    const repo = await gh(R(""));
+    if (!repo.permissions || !repo.permissions.push) throw Object.assign(new Error("这把钥匙只能读不能写。请在 Contents 权限里选 Read and write。"), { status: 0 });
+    let user = ""; try { user = (await gh("/user")).login; } catch (e) {}
+    S.user = user; localStorage.setItem(KEY, TOKEN);
+    $("#whoText").textContent = `${user ? user + " · " : ""}${REPO.owner}/${REPO.repo}`;
+    $("#repoInfo").textContent = `${REPO.owner}/${REPO.repo} · 分支 ${BRANCH}`;
+    $("#actionsLink").href = `https://github.com/${REPO.owner}/${REPO.repo}/actions`; $("#repoLink").href = `https://github.com/${REPO.owner}/${REPO.repo}`;
+    $("#gate").hidden = true; $("#tabs").hidden = false; show("add");
+    await loadAll();
+  } catch (e) {
+    TOKEN = "";
+    $("#gateErr").textContent = e.status === 401 ? "钥匙无效或已过期。" : e.status === 404 ? "这把钥匙看不到 Knowledge-Museum 仓库，请确认创建时勾选了这个仓库。" : (e.message || "连接失败");
+  }
+}
+function show(name){
+  $$(".tab").forEach(t => t.setAttribute("aria-selected", String(t.dataset.tab === name)));
+  ["add", "items", "cats", "hero", "settings"].forEach(n => $("#tab-" + n).hidden = n !== name);
+}
+$$(".tab").forEach(t => t.addEventListener("click", () => show(t.dataset.tab)));
+$("#enterBtn").addEventListener("click", () => enter($("#tokenIn").value));
+$("#tokenIn").addEventListener("keydown", e => { if (e.key === "Enter") enter(e.target.value); });
+$("#logout").addEventListener("click", () => { localStorage.removeItem(KEY); location.reload(); });
+$$("[data-close]").forEach(b => b.addEventListener("click", () => b.closest(".modal").classList.remove("open")));
+
+/* =====================================================================
+   3. reading an uploaded / existing exhibit for the AI prompt
+   ===================================================================== */
+function htmlDigest(text){
+  const doc = new DOMParser().parseFromString(text, "text/html");
+  doc.querySelectorAll("script,style,noscript,svg,canvas,template").forEach(n => n.remove());
+  const title = (doc.querySelector("title")?.textContent || doc.querySelector("h1")?.textContent || "").trim();
+  const desc = doc.querySelector('meta[name="description"]')?.content || "";
+  const heads = [...doc.querySelectorAll("h1,h2,h3")].map(h => h.textContent.trim().replace(/\s+/g, " ")).filter(Boolean).slice(0, 40);
+  const body = (doc.body?.innerText || doc.body?.textContent || "").replace(/[ \t]+/g, " ").replace(/\n{3,}/g, "\n\n").trim();
+  return { title, desc, heads, body };
+}
+let pdfjs = null;
+async function pdfDigest(bytes){
+  if (!pdfjs) {
+    await new Promise((res, rej) => { const s = document.createElement("script"); s.src = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
+    pdfjs = window.pdfjsLib; pdfjs.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+  }
+  const pdf = await pdfjs.getDocument({ data: bytes.slice() }).promise;
+  let body = ""; const n = Math.min(pdf.numPages, 8);
+  for (let i = 1; i <= n; i++) { const p = await pdf.getPage(i); const tc = await p.getTextContent(); body += tc.items.map(t => t.str).join(" ") + "\n\n"; if (body.length > 9000) break; }
+  let title = ""; try { title = (await pdf.getMetadata()).info?.Title || ""; } catch (e) {}
+  return { title, desc: "", heads: [], body: body.trim(), pages: pdf.numPages };
+}
+
+/* =====================================================================
+   4. the prompt for an outside AI, and reading its answer back
+   ===================================================================== */
+function topTags(n = 60){
+  const c = {}; S.arts.forEach(a => (a.tags || []).forEach(t => c[t] = (c[t] || 0) + 1));
+  return Object.entries(c).sort((a, b) => b[1] - a[1]).slice(0, n);
+}
+function buildPrompt(dig, meta){
+  const cats = S.cats.map(c => `- ${c.id}：${c.name}（${c.nameEn}）— ${c.description || ""}`).join("\n");
+  const tags = topTags().map(([t, n]) => `${t}(${n})`).join("、");
+  const ids = S.arts.map(a => a.id).join(", ");
+  const ex = S.arts.filter(a => a.type !== "pdf").slice(0, 2).concat(S.arts.filter(a => a.type === "pdf").slice(0, 1))
+    .map(a => ({ id: a.id, title: a.title, subtitle: a.subtitle, summary: a.summary, categories: a.categories, tags: a.tags, featured: !!a.featured }));
+  const body = (dig.body || "").slice(0, 7000);
+  return `你是我的个人知识库「Knowledge Museum」的编目员。请阅读下面这份新展品的内容，按规则给它编目。只输出一个 JSON 代码块，不要其它解释。
+
+## 编目规则
+- id：英文、全小写、单词之间用短横线（例如 coffee-water-chemistry），2～6 个单词，概括主题。它同时是文件名，不能和下面"已有 id"重复。
+- title：中文主标题，准确、简洁，不超过 22 个字。原文标题合适就沿用。
+- subtitle：一句中文副标题，补充角度、范围或出处，不超过 30 个字。
+- summary：中文简介，20～80 个字，说清楚这份展品讲什么、读完能得到什么。
+- categories：从"已有展厅"里选 1～2 个最贴切的 id。实在都不合适，才在 newCategory 里建议一个新展厅，并把它的 id 也放进 categories。
+- tags：4～8 个标签。中文为主，专有名词可用英文。优先复用"已有常用标签"里的写法；要具体、能用来检索，不要"知识""学习""文章"这类太泛的词。
+- featured：是否值得放进首页「馆藏精选」，true 或 false。大多数展品是 false，只有特别完整、值得反复看的才是 true。
+
+## 已有展厅
+${cats}
+
+## 已有常用标签（括号里是使用次数）
+${tags}
+
+## 已有 id（不能重复）
+${ids}
+
+## 参考：已有展品的编目方式
+\`\`\`json
+${JSON.stringify(ex, null, 2)}
+\`\`\`
+
+## 这份新展品
+- 文件类型：${meta.type === "pdf" ? "PDF" : "HTML 网页"}
+- 原文件名：${meta.fileName || "（无）"}
+- 文件里的标题：${dig.title || "（无）"}${dig.desc ? `\n- 文件里的简介：${dig.desc}` : ""}${dig.pages ? `\n- 页数：${dig.pages}` : ""}${dig.heads && dig.heads.length ? `\n- 小标题：${dig.heads.join(" / ")}` : ""}
+
+正文节选${(dig.body || "").length > 7000 ? "（只取了前 7000 字）" : ""}：
+"""
+${body || "（没能读到正文文字，请根据标题和文件名判断）"}
+"""
+
+## 输出格式（严格按这个结构，只输出这个 JSON）
+\`\`\`json
+{
+  "id": "",
+  "title": "",
+  "subtitle": "",
+  "summary": "",
+  "categories": [""],
+  "tags": ["", "", "", ""],
+  "featured": false,
+  "newCategory": null
+}
+\`\`\`
+不需要新展厅时 newCategory 填 null；需要时写成：
+{"id":"英文短横线","name":"中文名","nameTrad":"繁体名","nameEn":"English Name","description":"中文简介","descriptionTrad":"繁体简介","descriptionEn":"English description","symbol":"一个英文大写字母"}`;
+}
+function parseAI(text){
+  const m = text.match(/```(?:json)?\s*([\s\S]*?)```/i); let raw = m ? m[1] : text;
+  const a = raw.indexOf("{"), b = raw.lastIndexOf("}"); if (a < 0 || b < a) throw new Error("没找到 JSON。请把 AI 回复里的整个代码块复制过来。");
+  raw = raw.slice(a, b + 1).replace(/[“”]/g, '"').replace(/,\s*([}\]])/g, "$1");
+  return JSON.parse(raw);
+}
+async function copyText(t){
+  try { await navigator.clipboard.writeText(t); return true; }
+  catch (e) { const ta = document.createElement("textarea"); ta.value = t; document.body.appendChild(ta); ta.select(); const ok = document.execCommand("copy"); ta.remove(); return ok; }
+}
+
+/* =====================================================================
+   5. exhibit form (used by "upload" and by "edit")
+   ===================================================================== */
+const PALETTE = ["#B16A3B", "#0E8F83", "#5D8A55", "#7A6A45", "#8A654A", "#8B5E3C", "#596DA8", "#3E9A78", "#A34B6B", "#6B5BA8", "#9A7B2F", "#4F7C8F"];
+function tintOf(hex){ const n = parseInt(hex.slice(1), 16), r = n >> 16, g = n >> 8 & 255, b = n & 255, m = v => Math.round(v * .14 + 238 * .86).toString(16).padStart(2, "0"); return "#" + m(r) + m(g) + m(b); }
+
+function exhibitForm(host, side, opts){
+  /* opts: {mode:"add"|"edit", art?, onSaved} */
+  const st = { file: null, bytes: null, text: null, type: opts.art?.type || "html", dig: null, cats: new Set(opts.art?.categories || []), tags: [...(opts.art?.tags || [])], newCat: null, pages: opts.art?.pages || "" };
+  const a = opts.art || {};
+  host.innerHTML = `
+    ${opts.mode === "add"
+      ? `<div class="drop" data-drop><b>把 HTML 或 PDF 拖到这里</b><span class="hint">或点击选择文件 · HTML 放 content/html/，PDF 放 content/pdf/</span><input type="file" accept=".html,.htm,.pdf" hidden></div><div data-filebox></div>`
+      : `<div class="filebox"><div class="ic">${a.type === "pdf" ? "PDF" : "HTML"}</div><div style="flex:1"><div>${esc(a.file)}</div><div class="hint">${a.url ? "远程 PDF：" + esc(a.url) : "content/" + (a.type === "pdf" ? "pdf" : "html") + "/" + esc(a.file)}</div></div><label class="btn small">替换文件<input type="file" accept="${a.type === "pdf" ? ".pdf" : ".html,.htm"}" hidden data-replace></label></div><div data-filebox></div>`}
+    <label class="f"><b>英文 id（也是文件名）</b><input type="text" name="id" value="${esc(a.id || "")}" ${opts.mode === "edit" ? "readonly" : ""} placeholder="例如 coffee-water-chemistry"><span class="hint" data-idhint>英文小写，单词用短横线连接${opts.mode === "edit" ? "（已有展品不改 id，以免链接失效）" : ""}</span></label>
+    <label class="f"><b>标题</b><input type="text" name="title" value="${esc(a.title || "")}"></label>
+    <label class="f"><b>副标题</b><input type="text" name="subtitle" value="${esc(a.subtitle || "")}"></label>
+    <label class="f"><b>简介</b><textarea name="summary" rows="3">${esc(a.summary || "")}</textarea><span class="count" data-sumcount></span></label>
+    <div class="f"><b style="font-size:14px">展厅（可多选）</b><div class="chips" data-cats></div><div data-newcat></div></div>
+    <div class="f"><b style="font-size:14px">标签</b><div class="chips" data-tags></div><input type="text" data-tagin placeholder="输入标签后按回车（可一次粘贴多个，用逗号或顿号分隔）"><div class="hint" style="margin-top:6px">常用标签：<span class="chips" data-tagsug style="display:inline-flex;margin-top:6px"></span></div></div>
+    <label class="row" style="gap:8px;cursor:pointer"><input type="checkbox" name="featured" ${a.featured ? "checked" : ""}> 放进首页「馆藏精选」</label>
+    <div data-pdfopts ${st.type === "pdf" ? "" : "hidden"} class="stack">
+      <div class="two"><label class="f"><b>页数</b><input type="number" name="pages" min="1" value="${esc(a.pages || "")}"><span class="hint">留空也可以，自动检查会补上</span></label>
+      <label class="f"><b>远程 PDF 链接（可选）</b><input type="url" name="url" value="${esc(a.url || "")}" placeholder="https://…r2.dev/xxx.pdf"><span class="hint">PDF 很大（超过 25MB）时，放在 R2 等地方，这里填链接</span></label></div>
+    </div>
+    <div class="row"><button class="btn primary" data-save>${opts.mode === "add" ? "保存并上传" : "保存修改"}</button><span class="err" data-err></span></div>`;
+  side.innerHTML = `
+    <div class="card ai stack">
+      <h3><i></i>让 AI 帮你填</h3>
+      <ol class="steps">
+        <li><div>${opts.mode === "add" ? "先在左边放入文件。" : "后台会读取这件展品的内容。"}然后点<b>「复制提示词」</b>。</div></li>
+        <li><div>粘贴给任何 AI（ChatGPT、Claude、Kimi、豆包……都可以），发送。</div></li>
+        <li><div>把 AI 回复里的 JSON 代码块整个复制，粘贴到下面，点<b>「填入表单」</b>。</div></li>
+      </ol>
+      <button class="btn accent" data-copy ${opts.mode === "add" ? "disabled" : ""}>📋 复制提示词</button>
+      <textarea data-aiout rows="7" placeholder='把 AI 的回复粘贴到这里（整段都行，后台会自己找出 JSON）'></textarea>
+      <div class="row"><button class="btn" data-fill>填入表单</button><span class="hint" data-aimsg></span></div>
+    </div>
+    <div class="card stack"><h3>小提示</h3><p class="hint" style="margin:0">填入后仍然可以手动改。保存前检查一下标题和展厅；日期、PDF 页数和全文搜索会由仓库的自动检查补上。</p></div>`;
+
+  const q = s => host.querySelector(s) || side.querySelector(s);
+  const F = n => host.querySelector(`[name="${n}"]`);
+  const sumCount = () => { const n = F("summary").value.trim().length, el = q("[data-sumcount]"); el.textContent = `${n} 字（建议 20～80）`; el.classList.toggle("bad", n && (n < 20 || n > 80)); };
+  F("summary").addEventListener("input", sumCount); sumCount();
+
+  const drawCats = () => {
+    q("[data-cats]").innerHTML = S.cats.map(c => `<button type="button" class="chip" data-c="${esc(c.id)}" aria-pressed="${st.cats.has(c.id)}"><span class="dot" style="background:${esc(c.accent)}"></span>${esc(c.name)}</button>`).join("")
+      + (st.newCat ? `<button type="button" class="chip" data-c="${esc(st.newCat.id)}" aria-pressed="${st.cats.has(st.newCat.id)}"><span class="dot" style="background:${esc(st.newCat.accent)}"></span>${esc(st.newCat.name)}（新）</button>` : "");
+    q("[data-newcat]").innerHTML = st.newCat ? `<div class="notice" style="margin-top:10px">AI 建议新建展厅「${esc(st.newCat.name)} / ${esc(st.newCat.nameEn)}」（id：${esc(st.newCat.id)}）。保存时会一起创建；不想要就点它取消选择，并点 <button type="button" class="btn small ghost" data-dropnew>不建新展厅</button></div>` : "";
+  };
+  q("[data-cats]").addEventListener("click", e => { const b = e.target.closest("[data-c]"); if (!b) return; const id = b.dataset.c; st.cats.has(id) ? st.cats.delete(id) : st.cats.add(id); drawCats(); });
+  q("[data-newcat]").addEventListener("click", e => { if (e.target.closest("[data-dropnew]")) { if (st.newCat) st.cats.delete(st.newCat.id); st.newCat = null; drawCats(); } });
+  const drawTags = () => {
+    q("[data-tags]").innerHTML = st.tags.map((t, i) => `<span class="chip tagchip">#${esc(t)}<button type="button" data-rm="${i}" aria-label="删除">×</button></span>`).join("") || `<span class="hint">还没有标签</span>`;
+    q("[data-tagsug]").innerHTML = topTags(16).filter(([t]) => !st.tags.includes(t)).map(([t]) => `<button type="button" class="chip" data-sug="${esc(t)}">${esc(t)}</button>`).join("");
+  };
+  const addTags = s => { s.split(/[,，、;；\n]+/).map(x => x.trim().replace(/^#/, "")).filter(Boolean).forEach(t => { if (!st.tags.includes(t)) st.tags.push(t); }); drawTags(); };
+  q("[data-tags]").addEventListener("click", e => { const b = e.target.closest("[data-rm]"); if (b) { st.tags.splice(+b.dataset.rm, 1); drawTags(); } });
+  q("[data-tagsug]").addEventListener("click", e => { const b = e.target.closest("[data-sug]"); if (b) addTags(b.dataset.sug); });
+  q("[data-tagin]").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); addTags(e.target.value); e.target.value = ""; } });
+  q("[data-tagin]").addEventListener("blur", e => { if (e.target.value.trim()) { addTags(e.target.value); e.target.value = ""; } });
+  drawCats(); drawTags();
+
+  /* file in */
+  const slug = name => name.replace(/\.[^.]+$/, "").toLowerCase().normalize("NFKD").replace(/[^\x00-\x7f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").replace(/-{2,}/g, "-");
+  async function takeFile(f, replacing){
+    const isPdf = /\.pdf$/i.test(f.name) || f.type === "application/pdf";
+    if (!isPdf && !/\.html?$/i.test(f.name)) { q("[data-err]").textContent = "只支持 .html / .htm / .pdf"; return; }
+    if (replacing && (isPdf ? "pdf" : "html") !== st.type) { q("[data-err]").textContent = "替换文件要和原来的类型一样"; return; }
+    st.file = f; st.type = isPdf ? "pdf" : "html"; st.bytes = new Uint8Array(await f.arrayBuffer());
+    const big = f.size > 25 * 1024 * 1024;
+    q("[data-filebox]").innerHTML = `<div class="filebox" style="margin-top:12px"><div class="ic">${isPdf ? "PDF" : "HTML"}</div><div style="flex:1"><div>${esc(f.name)}</div><div class="hint">${(f.size / 1024 / 1024).toFixed(2)} MB · 正在读取内容…</div></div></div>${big ? `<div class="notice" style="margin-top:10px">文件超过 25MB。GitHub 不适合放太大的文件，建议上传到 R2 后在下面「远程 PDF 链接」填地址，这里只登记。仍可直接上传（上限约 90MB）。</div>` : ""}`;
+    host.querySelector("[data-pdfopts]").hidden = !isPdf;
+    try {
+      if (isPdf) { st.dig = await pdfDigest(st.bytes); if (!F("pages").value) F("pages").value = st.dig.pages || ""; }
+      else { st.text = new TextDecoder().decode(st.bytes); st.dig = htmlDigest(st.text); }
+      q("[data-filebox] .hint").textContent = `${(f.size / 1024 / 1024).toFixed(2)} MB · 已读取${st.dig.body ? ` ${st.dig.body.length} 字正文` : "（没有读到文字）"}`;
+    } catch (e) { st.dig = { title: "", heads: [], body: "" }; q("[data-filebox] .hint").textContent = "没能读出文字（不影响上传）"; }
+    if (!replacing) {
+      if (!F("id").value) { const s = slug(f.name); if (ID_RE.test(s) && !S.arts.some(x => x.id === s)) F("id").value = s; }
+      if (!F("title").value && st.dig.title) F("title").value = st.dig.title.slice(0, 40);
+      q("[data-copy]").disabled = false;
+    }
+  }
+  const dz = host.querySelector("[data-drop]");
+  if (dz) {
+    const inp = dz.querySelector("input");
+    dz.addEventListener("click", () => inp.click());
+    inp.addEventListener("change", () => inp.files[0] && takeFile(inp.files[0]));
+    dz.addEventListener("dragover", e => { e.preventDefault(); dz.classList.add("over"); });
+    dz.addEventListener("dragleave", () => dz.classList.remove("over"));
+    dz.addEventListener("drop", e => { e.preventDefault(); dz.classList.remove("over"); e.dataTransfer.files[0] && takeFile(e.dataTransfer.files[0]); });
+  }
+  const rep = host.querySelector("[data-replace]");
+  if (rep) rep.addEventListener("change", () => rep.files[0] && takeFile(rep.files[0], true));
+
+  /* prompt + AI answer */
+  q("[data-copy]").addEventListener("click", async () => {
+    let dig = st.dig;
+    if (!dig && opts.mode === "edit") {
+      q("[data-aimsg]").textContent = "正在读取展品内容…";
+      try {
+        if (a.type === "pdf") { const r = await fetch(a.url || `content/pdf/${a.file}`); dig = await pdfDigest(new Uint8Array(await r.arrayBuffer())); }
+        else { const r = await fetch(`content/html/${a.file}`, { cache: "no-cache" }); dig = htmlDigest(await r.text()); }
+      } catch (e) { dig = { title: a.title, heads: [], body: "" }; }
+      st.dig = dig;
+    }
+    const ok = await copyText(buildPrompt(dig || {}, { type: st.type, fileName: st.file?.name || a.file }));
+    q("[data-aimsg]").innerHTML = ok ? `<span class="ok">✓ 已复制</span>，去 AI 那里粘贴发送吧` : `<span class="err">复制失败，请再点一次</span>`;
+  });
+  q("[data-fill]").addEventListener("click", () => {
+    try {
+      const j = parseAI(q("[data-aiout]").value);
+      if (opts.mode === "add" && j.id) F("id").value = String(j.id).toLowerCase().trim();
+      ["title", "subtitle", "summary"].forEach(k => { if (j[k]) F(k).value = j[k]; });
+      if (typeof j.featured === "boolean") F("featured").checked = j.featured;
+      if (Array.isArray(j.tags)) { st.tags = []; addTags(j.tags.join(",")); }
+      if (j.newCategory && j.newCategory.id && !S.cats.some(c => c.id === j.newCategory.id)) {
+        const nc = j.newCategory, used = new Set(S.cats.map(c => c.accent.toUpperCase())), acc = PALETTE.find(p => !used.has(p)) || PALETTE[S.cats.length % PALETTE.length];
+        st.newCat = { id: nc.id, name: nc.name || nc.id, nameEn: nc.nameEn || nc.id, nameTrad: nc.nameTrad || nc.name || "", description: nc.description || nc.name || "", descriptionTrad: nc.descriptionTrad || nc.description || "", descriptionEn: nc.descriptionEn || nc.nameEn || "", accent: acc, tint: tintOf(acc), symbol: (nc.symbol || nc.nameEn || nc.id || "K").trim().charAt(0).toUpperCase(), order: Math.max(0, ...S.cats.map(c => +c.order || 0)) + 1 };
+      }
+      if (Array.isArray(j.categories)) st.cats = new Set(j.categories.filter(id => S.cats.some(c => c.id === id) || (st.newCat && st.newCat.id === id)));
+      drawCats(); sumCount();
+      q("[data-aimsg]").innerHTML = `<span class="ok">✓ 已填入</span>，检查一下再保存`;
+    } catch (e) { q("[data-aimsg]").innerHTML = `<span class="err">${esc(e.message.startsWith("没找到") ? e.message : "格式不对：" + e.message)}</span>`; }
+  });
+
+  /* save */
+  q("[data-save]").addEventListener("click", async () => {
+    const err = q("[data-err]"); err.textContent = "";
+    const id = F("id").value.trim(), title = F("title").value.trim();
+    const url = st.type === "pdf" ? F("url").value.trim() : "";
+    if (opts.mode === "add" && !st.file && !url) return err.textContent = "请先放入文件（或者为 PDF 填写远程链接）";
+    if (!ID_RE.test(id)) return err.textContent = "英文 id 只能用小写字母、数字和短横线";
+    if (opts.mode === "add" && S.arts.some(x => x.id === id)) return err.textContent = "这个 id 已经有了，换一个";
+    if (!title) return err.textContent = "请填写标题";
+    if (!st.cats.size) return err.textContent = "请至少选一个展厅";
+    const ext = st.type === "pdf" ? "pdf" : "html";
+    const fileName = opts.mode === "edit" ? a.file : `${id}.${ext}`;
+    const entry = { ...(opts.mode === "edit" ? a : {}), id, title, subtitle: F("subtitle").value.trim(), file: fileName, type: st.type,
+      categories: [...st.cats], tags: st.tags, summary: F("summary").value.trim(), featured: F("featured").checked };
+    if (opts.mode === "add") { entry.created = today(); entry.updated = today(); }
+    if (st.type === "pdf") { const p = parseInt(F("pages").value, 10); if (p > 0) entry.pages = p; else delete entry.pages; if (url) entry.url = url; else delete entry.url; }
+    if (opts.mode === "edit" && st.file) entry.updated = today();
+    const order = ["id", "title", "subtitle", "file", "type", "pages", "url", "categories", "tags", "summary", "created", "updated", "featured"];
+    const tidy = Object.fromEntries([...order.filter(k => k in entry), ...Object.keys(entry).filter(k => !order.includes(k))].map(k => [k, entry[k]]));
+    const newCat = st.newCat && st.cats.has(st.newCat.id) ? st.newCat : null;
+    /* a PDF with a remote link is only registered; the dropped file is used for reading its text */
+    const upload = !!st.file && !(st.type === "pdf" && url);
+    if (upload && st.file.size > 95 * 1024 * 1024) return err.textContent = "文件超过 GitHub 的上限（约 95MB），请改用远程链接";
+    const btn = q("[data-save]"); btn.disabled = true;
+    const ok = await save(`${opts.mode === "add" ? "Add" : "Update"} exhibit: ${id}`, async (read, readJ) => {
+      const arts = await readJ("data/articles.json"), ch = [];
+      if (opts.mode === "add") { if (arts.some(x => x.id === id)) throw new Error("这个 id 刚刚被占用了，换一个"); arts.push(tidy); }
+      else { const i = arts.findIndex(x => x.id === id); if (i < 0) throw new Error("仓库里找不到这件展品了，刷新后再试"); arts[i] = { ...arts[i], ...tidy }; }
+      ch.push({ path: "data/articles.json", content: asJSON(arts) });
+      if (upload) ch.push({ path: `content/${ext}/${fileName}`, content: st.bytes });
+      if (newCat) { const cats = await readJ("data/categories.json"); if (!cats.some(c => c.id === newCat.id)) { cats.push(newCat); ch.push({ path: "data/categories.json", content: asJSON(cats) }); } }
+      return ch;
+    }, opts.mode === "add" ? `「${title}」已上传` : `「${title}」已更新`);
+    btn.disabled = false;
+    if (ok && opts.onSaved) opts.onSaved();
+  });
+  return { refreshCats: drawCats };
+}
+
+/* upload tab */
+let addCtl = null;
+function resetAdd(){ addCtl = exhibitForm($("#addForm"), $("#addSide"), { mode: "add", onSaved: resetAdd }); }
+function refreshAddCats(){ if (!addCtl) resetAdd(); else addCtl.refreshCats(); }
+
+/* =====================================================================
+   6. exhibits list
+   ===================================================================== */
+function renderItems(){
+  const sel = $("#itemCat"), cur = sel.value;
+  sel.innerHTML = `<option value="">全部展厅（${S.arts.length}）</option>` + S.cats.map(c => `<option value="${esc(c.id)}">${esc(c.name)}（${S.arts.filter(a => (a.categories || []).includes(c.id)).length}）</option>`).join("");
+  sel.value = cur;
+  const q = $("#itemSearch").value.trim().toLowerCase();
+  const rows = S.arts.map((a, i) => ({ a, i })).reverse().filter(({ a }) => (!sel.value || (a.categories || []).includes(sel.value)) && (!q || [a.id, a.title, a.subtitle, (a.tags || []).join(" ")].join(" ").toLowerCase().includes(q)));
+  const cn = id => S.cats.find(c => c.id === id)?.name || id;
+  $("#itemRows").innerHTML = rows.map(({ a }) => `<tr>
+    <td><button class="star ${a.featured ? "on" : ""}" data-star="${esc(a.id)}" title="馆藏精选">${a.featured ? "★" : "☆"}</button></td>
+    <td><div class="t">${esc(a.title)}</div><div class="s">${esc(a.id)} · ${esc(a.subtitle || "")}</div></td>
+    <td class="s">${(a.categories || []).map(cn).map(esc).join("、")}</td>
+    <td class="s">${a.type === "pdf" ? "PDF" : "HTML"}${a.url ? " · 远程" : ""}</td>
+    <td><div class="row" style="justify-content:flex-end;flex-wrap:nowrap"><a class="btn small ghost" href="${a.type === "pdf" ? "pdf-viewer.html" : "viewer.html"}?id=${encodeURIComponent(a.id)}" target="_blank" rel="noopener">看</a><button class="btn small" data-edit="${esc(a.id)}">编辑</button><button class="btn small danger" data-del="${esc(a.id)}">删除</button></div></td></tr>`).join("")
+    || `<tr><td colspan="5" class="empty">没有符合的展品</td></tr>`;
+}
+$("#itemSearch").addEventListener("input", renderItems); $("#itemCat").addEventListener("change", renderItems);
+$("#itemRows").addEventListener("click", async e => {
+  const star = e.target.closest("[data-star]"), ed = e.target.closest("[data-edit]"), del = e.target.closest("[data-del]");
+  if (star) {
+    const id = star.dataset.star, a = S.arts.find(x => x.id === id), on = !a.featured;
+    await save(`${on ? "Feature" : "Unfeature"} exhibit: ${id}`, async (r, readJ) => { const arts = await readJ("data/articles.json"); const x = arts.find(y => y.id === id); if (x) x.featured = on; return [{ path: "data/articles.json", content: asJSON(arts) }]; }, on ? "已设为精选" : "已取消精选");
+  }
+  if (ed) {
+    const a = S.arts.find(x => x.id === ed.dataset.edit);
+    $("#editTitle").textContent = "编辑：" + a.title;
+    exhibitForm($("#editForm"), $("#editSide"), { mode: "edit", art: a, onSaved: () => $("#editModal").classList.remove("open") });
+    $("#editModal").classList.add("open");
+  }
+  if (del) {
+    const id = del.dataset.del, a = S.arts.find(x => x.id === id);
+    if (!confirm(`确定删除「${a.title}」吗？\n\n会从目录里移除${a.url ? "" : "，并删除 content/" + (a.type === "pdf" ? "pdf" : "html") + "/" + a.file + " 文件"}。删除后可以在 GitHub 的提交记录里找回。`)) return;
+    await save(`Remove exhibit: ${id}`, async (r, readJ) => {
+      const arts = (await readJ("data/articles.json")).filter(x => x.id !== id), ch = [{ path: "data/articles.json", content: asJSON(arts) }];
+      const stillUsed = arts.some(x => x.file === a.file && (x.type || "html") === (a.type || "html"));
+      if (!a.url && !stillUsed) ch.push({ path: `content/${a.type === "pdf" ? "pdf" : "html"}/${a.file}`, content: null });
+      return ch;
+    }, `「${a.title}」已删除`);
+  }
+});
+
+/* =====================================================================
+   7. categories
+   ===================================================================== */
+let catDraft = [];
+function renderCats(){
+  catDraft = S.cats.map(c => ({ ...c }));
+  drawCatCards();
+}
+function drawCatCards(){
+  const used = id => S.arts.filter(a => (a.categories || []).includes(id)).length;
+  $("#catGrid").innerHTML = catDraft.map((c, i) => `<div class="catcard" data-i="${i}">
+    <div class="top"><div class="sym" style="background:${esc(c.tint || "#eee8de")};color:${esc(c.accent || "#555")}">${esc(c.symbol || "?")}</div>
+      <div style="flex:1"><div style="font-family:var(--serif);font-size:18px">${esc(c.name || "（未命名）")}</div><div class="hint">${esc(c.id || "")} · ${used(c.id)} 件展品${c._new ? " · 新" : ""}</div></div>
+      <button class="btn small danger" data-catdel="${i}" ${used(c.id) ? "disabled title='还有展品在用，不能删除'" : ""}>删除</button></div>
+    <div class="body">
+      <div class="two"><label class="f"><b>英文 id</b><input type="text" data-k="id" value="${esc(c.id || "")}" ${c._new ? "" : "readonly"}></label><label class="f"><b>排序（小的在前）</b><input type="number" data-k="order" value="${esc(c.order ?? "")}"></label></div>
+      <div class="three"><label class="f"><b>中文名</b><input type="text" data-k="name" value="${esc(c.name || "")}"></label><label class="f"><b>繁体名</b><input type="text" data-k="nameTrad" value="${esc(c.nameTrad || "")}"></label><label class="f"><b>英文名</b><input type="text" data-k="nameEn" value="${esc(c.nameEn || "")}"></label></div>
+      <label class="f"><b>简介</b><input type="text" data-k="description" value="${esc(c.description || "")}"></label>
+      <div class="two"><label class="f"><b>繁体简介</b><input type="text" data-k="descriptionTrad" value="${esc(c.descriptionTrad || "")}"></label><label class="f"><b>英文简介</b><input type="text" data-k="descriptionEn" value="${esc(c.descriptionEn || "")}"></label></div>
+      <div class="row"><label class="row" style="gap:8px">主题色 <input type="color" data-k="accent" value="${esc(c.accent || "#888888")}"></label><label class="row" style="gap:8px">卡片底色 <input type="color" data-k="tint" value="${esc(c.tint || "#eeeeee")}"></label><label class="row" style="gap:8px">大字母 <input type="text" data-k="symbol" value="${esc(c.symbol || "")}" maxlength="1" style="width:54px;text-align:center"></label></div>
+    </div></div>`).join("");
+}
+$("#catGrid").addEventListener("input", e => {
+  const card = e.target.closest("[data-i]"), k = e.target.dataset.k; if (!card || !k) return;
+  const c = catDraft[+card.dataset.i]; c[k] = k === "order" ? (e.target.value === "" ? "" : +e.target.value) : k === "symbol" ? e.target.value.toUpperCase() : e.target.value;
+  if (k === "accent" && c._new) { c.tint = tintOf(e.target.value); card.querySelector('[data-k="tint"]').value = c.tint; }
+  const sym = card.querySelector(".sym"); sym.textContent = c.symbol || "?"; sym.style.background = c.tint; sym.style.color = c.accent;
+});
+$("#catGrid").addEventListener("click", e => { const d = e.target.closest("[data-catdel]"); if (d && !d.disabled) { catDraft.splice(+d.dataset.catdel, 1); drawCatCards(); } });
+$("#catAdd").addEventListener("click", () => {
+  const used = new Set(catDraft.map(c => (c.accent || "").toUpperCase())), acc = PALETTE.find(p => !used.has(p)) || "#8A654A";
+  catDraft.push({ _new: true, id: "", name: "", nameEn: "", nameTrad: "", description: "", descriptionTrad: "", descriptionEn: "", accent: acc, tint: tintOf(acc), symbol: "", order: Math.max(0, ...catDraft.map(c => +c.order || 0)) + 1 });
+  drawCatCards(); $("#catGrid").lastElementChild.scrollIntoView({ behavior: "smooth", block: "center" });
+});
+$("#catSave").addEventListener("click", async () => {
+  const ids = new Set();
+  for (const c of catDraft) {
+    if (!ID_RE.test(c.id || "")) return toast("有展厅的英文 id 不对", "只能用小写字母、数字和短横线。");
+    if (ids.has(c.id)) return toast("展厅 id 重复了", esc(c.id)); ids.add(c.id);
+    if (!c.name || !c.nameEn || !c.description) return toast("还有展厅没填完", `「${esc(c.name || c.id)}」需要中文名、英文名和简介。`);
+    if (c.order === "" || isNaN(+c.order)) return toast("排序要填数字", esc(c.name));
+  }
+  const removed = S.cats.filter(c => !ids.has(c.id)).map(c => c.id);
+  if (removed.some(id => S.arts.some(a => (a.categories || []).includes(id)))) return toast("不能删除还在用的展厅", "");
+  const clean = catDraft.map(({ _new, ...c }) => ({ ...c, symbol: (c.symbol || c.nameEn || c.id).charAt(0).toUpperCase(), order: +c.order }));
+  await save("Update collections (categories.json)", async () => [{ path: "data/categories.json", content: asJSON(clean) }], "展厅已保存");
+});
+
+/* =====================================================================
+   8. covers (data/hero.json + assets/hero/*.webp)
+   ===================================================================== */
+let heroDraft = [], heroNew = [];
+function renderHero(){ heroDraft = S.hero.map(h => ({ ...h })); heroNew = []; drawHero(); }
+function drawHero(){
+  $("#heroGrid").innerHTML = heroDraft.map((h, i) => `<div class="hero ${h._blob ? "new" : ""}" data-i="${i}">
+    <img src="${esc(h._blob || h.src)}" alt="" loading="lazy">
+    <div class="b"><input type="text" data-k="title" value="${esc(h.title || "")}" placeholder="标题"><input type="text" data-k="meta" value="${esc(h.meta || "")}" placeholder="小字说明">
+    <div class="row" style="justify-content:space-between"><div class="row"><button class="btn small" data-mv="-1" ${i ? "" : "disabled"}>←</button><button class="btn small" data-mv="1" ${i < heroDraft.length - 1 ? "" : "disabled"}>→</button></div><button class="btn small danger" data-rm>删除</button></div></div></div>`).join("")
+    || `<div class="empty">还没有封面图。点「添加图片」。</div>`;
+}
+$("#heroGrid").addEventListener("input", e => { const c = e.target.closest("[data-i]"), k = e.target.dataset.k; if (c && k) heroDraft[+c.dataset.i][k] = e.target.value; });
+$("#heroGrid").addEventListener("click", e => {
+  const c = e.target.closest("[data-i]"); if (!c) return; const i = +c.dataset.i;
+  const mv = e.target.closest("[data-mv]"); if (mv) { const j = i + +mv.dataset.mv; [heroDraft[i], heroDraft[j]] = [heroDraft[j], heroDraft[i]]; drawHero(); }
+  if (e.target.closest("[data-rm]")) { heroDraft.splice(i, 1); drawHero(); }
+});
+/* crop: drag + zoom inside a square, export 1600×1600 webp */
+let crop = null, cropQueue = [];
+function openCrop(file){
+  const url = URL.createObjectURL(file), img = $("#cropImg");
+  img.onload = () => {
+    const box = $("#cropBox").getBoundingClientRect().width, s0 = Math.max(box / img.naturalWidth, box / img.naturalHeight);
+    crop = { file, url, nw: img.naturalWidth, nh: img.naturalHeight, box, s0, z: 1, x: (box - img.naturalWidth * s0) / 2, y: (box - img.naturalHeight * s0) / 2 };
+    $("#cropZoom").value = 1; $("#cropTitle").value = ""; $("#cropInfo").textContent = `原图 ${img.naturalWidth}×${img.naturalHeight}`; drawCrop();
+  };
+  img.src = url; $("#cropModal").classList.add("open");
+}
+function clampCrop(){ const s = crop.s0 * crop.z, w = crop.nw * s, h = crop.nh * s; crop.x = Math.min(0, Math.max(crop.box - w, crop.x)); crop.y = Math.min(0, Math.max(crop.box - h, crop.y)); }
+function drawCrop(){ clampCrop(); $("#cropImg").style.transform = `translate(${crop.x}px,${crop.y}px) scale(${crop.s0 * crop.z})`; }
+{ let drag = null; const box = $("#cropBox");
+  box.addEventListener("pointerdown", e => { if (!crop) return; drag = { x: e.clientX, y: e.clientY, ox: crop.x, oy: crop.y }; box.setPointerCapture(e.pointerId); });
+  box.addEventListener("pointermove", e => { if (!drag) return; crop.x = drag.ox + e.clientX - drag.x; crop.y = drag.oy + e.clientY - drag.y; drawCrop(); });
+  box.addEventListener("pointerup", () => drag = null);
+  box.addEventListener("wheel", e => { if (!crop) return; e.preventDefault(); const z = Math.min(4, Math.max(1, crop.z * (e.deltaY < 0 ? 1.06 : 1 / 1.06))); zoomTo(z); $("#cropZoom").value = z; }, { passive: false });
+}
+function zoomTo(z){ const c = crop.box / 2, s1 = crop.s0 * crop.z, s2 = crop.s0 * z; crop.x = c - (c - crop.x) * s2 / s1; crop.y = c - (c - crop.y) * s2 / s1; crop.z = z; drawCrop(); }
+$("#cropZoom").addEventListener("input", e => crop && zoomTo(+e.target.value));
+$("#heroFile").addEventListener("change", e => { cropQueue = [...e.target.files]; e.target.value = ""; if (cropQueue.length) openCrop(cropQueue.shift()); });
+$("#cropOk").addEventListener("click", async () => {
+  const s = crop.s0 * crop.z, sx = -crop.x / s, sy = -crop.y / s, sw = crop.box / s;
+  const out = document.createElement("canvas"), N = Math.min(1600, Math.round(sw)); out.width = out.height = Math.max(N, 600);
+  const img = new Image(); img.src = crop.url; await img.decode();
+  const g = out.getContext("2d"); g.imageSmoothingQuality = "high"; g.drawImage(img, sx, sy, sw, sw, 0, 0, out.width, out.height);
+  let q = .86, blob; do { blob = await new Promise(r => out.toBlob(r, "image/webp", q)); q -= .08; } while (blob.size > 520 * 1024 && q > .5);
+  const base = (crop.file.name.replace(/\.[^.]+$/, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "cover").slice(0, 30);
+  const path = `assets/hero/${base}-${Date.now().toString(36)}.webp`;
+  heroDraft.push({ src: path, title: $("#cropTitle").value.trim(), meta: $("#cropMeta").value.trim(), _blob: URL.createObjectURL(blob) });
+  heroNew.push({ path, blob });
+  drawHero(); $("#cropModal").classList.remove("open");
+  toast("已加入列表", `${(blob.size / 1024).toFixed(0)} KB · 记得点「保存封面图」才会上传`);
+  if (cropQueue.length) setTimeout(() => openCrop(cropQueue.shift()), 300);
+});
+$("#heroSave").addEventListener("click", async () => {
+  if (!heroDraft.length) return toast("至少要保留一张封面图", "");
+  const list = heroDraft.map(({ _blob, ...h }) => h);
+  const keep = new Set(list.map(h => h.src));
+  const gone = S.hero.map(h => h.src).filter(src => !keep.has(src) && /^assets\/hero\//.test(src));
+  const files = [];
+  for (const n of heroNew) if (keep.has(n.path)) files.push({ path: n.path, content: new Uint8Array(await n.blob.arrayBuffer()) });
+  await save("Update home covers (hero.json)", async () => [{ path: "data/hero.json", content: asJSON(list) }, ...files, ...gone.map(p => ({ path: p, content: null }))], "封面图已保存");
+});
+
+/* =====================================================================
+   9. start
+   ===================================================================== */
+const saved = localStorage.getItem(KEY);
+if (saved) { $("#tokenIn").value = saved; enter(saved); }
+}
+</script>
+</body>
+</html>
