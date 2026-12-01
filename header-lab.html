@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="zh-CN" class="v2">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#f4efe6">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Knowledge Museum">
+  <title>Knowledge Museum · 顶部效果预览</title>
+  <meta name="robots" content="noindex">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+  <link rel="apple-touch-startup-image" href="assets/splash/startup-image.jpg">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192.png">
+  <link rel="stylesheet" href="assets/css/museum-v2.css">
+  <script src="assets/js/theme.js"></script>
+  <style>
+    #app-splash{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;background:#f4efe6 url('assets/splash/background.png') center/cover no-repeat;opacity:1;visibility:visible;transition:opacity .38s ease,visibility .38s ease}
+    #app-splash.is-hidden{opacity:0;visibility:hidden;pointer-events:none}
+    #app-splash img{display:block;width:min(72vw,430px);max-height:72vh;object-fit:contain}
+    @media (prefers-reduced-motion:reduce){#app-splash{transition:none}}
+  </style>
+  <style>
+  /* ===== Header lab: lenticular masthead (preview only) ===== */
+  .v2 .mast{position:relative;top:auto;height:auto;background:#141210;border-bottom:0;overflow:hidden;isolation:isolate;color:#f4eee4}
+  .v2 .mast-lens{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:0}
+  .v2 .mast-shade{position:absolute;inset:0;z-index:1;pointer-events:none;
+    background:linear-gradient(90deg,rgba(12,10,9,.62) 0%,rgba(12,10,9,.28) 38%,rgba(12,10,9,0) 60%,rgba(12,10,9,.25) 100%),
+               linear-gradient(180deg,rgba(12,10,9,.25),rgba(12,10,9,0) 40%,rgba(12,10,9,.18))}
+  .v2 .mast-in{position:relative;z-index:2;height:clamp(112px,11vw,150px)}
+  .v2 .mast-brand{padding-left:0;font-size:inherit}
+  .v2 .mast-brand .foil-word{display:block;font-family:var(--display);font-size:clamp(24px,2.5vw,36px);letter-spacing:.14em;line-height:1;white-space:nowrap;
+    background:linear-gradient(100deg,#fffaf2 0%,#ffd9c2 14%,#c9ecff 28%,#fffaf2 40%,#f6c8ee 54%,#d4ffe0 68%,#fff1b8 82%,#fffaf2 100%);
+    background-size:260% 100%;background-position:calc(50% + var(--fx,0) * 140%) 0;
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 1px 0 rgba(0,0,0,.45)) drop-shadow(0 6px 18px rgba(0,0,0,.35))}
+  .v2 .mast-brand small{color:rgba(244,238,228,.72);margin-top:10px;letter-spacing:.32em;font-size:10px}
+  .v2 .mast-brand small span{color:#fff}
+  .v2 .mast .topnav a{color:rgba(244,238,228,.82)}
+  .v2 .mast .topnav a:hover{color:#fff}
+  .v2 .mast .topnav a.yp{color:#fff;border-color:rgba(255,255,255,.35);background:rgba(10,9,8,.35)}
+  .v2 .mast .topnav a.yp:hover{background:#fff;color:#141210}
+  .v2 .mast .km-language-switch{border-color:rgba(255,255,255,.3);background:rgba(10,9,8,.4)}
+  .v2 .mast .km-language-switch button{color:rgba(255,255,255,.75)}
+  .v2 .mast .km-language-switch button.active{background:#fff;color:#141210}
+  .v2 .mast .km-theme-toggle{background:#fff;color:#141210}
+  .v2 .mast-line{position:absolute;left:0;right:0;bottom:0;height:2px;z-index:3;
+    background:linear-gradient(90deg,#ff9a8b,#ffe08a,#9bf0c4,#8fd3ff,#c9a6ff,#ff9a8b,#ffe08a,#9bf0c4,#8fd3ff,#c9a6ff,#ff9a8b);
+    background-size:200% 100%;animation:mast-flow 9s linear infinite;box-shadow:0 0 12px rgba(201,166,255,.55)}
+  @keyframes mast-flow{to{background-position:-200% 0}}
+  @media(max-width:600px){
+    .v2 .mast-in{height:118px}
+    .v2 .mast-brand .foil-word{white-space:normal;width:min-content;font-size:18px;letter-spacing:.07em;line-height:1.18}
+    .v2 .mast-brand{width:auto;flex:none}
+    .v2 .mast-brand small{display:block;white-space:nowrap;font-size:9px;letter-spacing:.22em;margin-top:8px}
+    .v2 .mast-brand small .pa{display:none}
+    .v2 .mast .km-language-switch button{min-width:30px;padding:0 3px}
+    .v2 .mast-shade{background:linear-gradient(90deg,rgba(12,10,9,.7) 0%,rgba(12,10,9,.25) 55%,rgba(12,10,9,.3) 100%)}
+  }
+  @media(prefers-reduced-motion:reduce){.v2 .mast-line{animation:none}}
+  </style>
+</head>
+
+<body data-page="home">
+  <header class="topbar mast" id="mast">
+    <canvas class="mast-lens" id="lens" aria-hidden="true"></canvas>
+    <div class="mast-shade" aria-hidden="true"></div>
+    <div class="shell topbar-in mast-in">
+      <a class="brand mast-brand" href="index.html" aria-label="Knowledge Museum">
+        <span class="foil-word" id="brandWord" data-text="KNOWLEDGE MUSEUM">KNOWLEDGE MUSEUM</span>
+        <small id="brandSub"><span class="pa">PERSONAL ARCHIVE · </span>NO. <span id="lensNo">01</span> / 06</small>
+      </a>
+      <nav class="topnav" aria-label="主导航">
+        <a href="archive.html" data-i18n="archive">全部馆藏</a>
+        <a href="#collections" data-i18n="collections">探索展厅</a>
+        <a class="yp" href="yellow-pages.html" data-i18n="yellowPages">✦ 知识黄页</a>
+      </nav>
+      <div class="top-actions"><span data-theme-mount></span></div>
+    </div>
+    <i class="mast-line" aria-hidden="true"></i>
+  </header>
+
+  <main>
+    <!-- ============ HERO ============ -->
+    <section class="hero shell">
+      <div class="hero-copy">
+        <div class="kicker"><i></i><span data-i18n="homeKicker">A personal collection of ideas · 私人知识博物馆</span></div>
+        <h1 class="display"><span data-i18n="heroTitle">知识，自有其
+收藏的价值。</span></h1>
+        <p class="hero-desc" data-i18n="heroDesc">一座关于好奇心、发现与思考的私人博物馆。
+收藏值得反复阅读的知识，探索不同领域的精彩。</p>
+        <div class="hero-actions">
+          <button class="btn-ink" id="randomBtn" data-i18n="random">随机漫游 ↗</button>
+          <a class="circle-link" href="archive.html"><span data-i18n="browseAll">浏览全部馆藏 →</span><b aria-hidden="true">→</b></a>
+        </div>
+        <dl class="stats" id="stats" aria-label="馆藏统计">
+          <div><dt>展品</dt><dd id="statArticles">—</dd></div>
+          <div><dt>展厅</dt><dd id="statHalls">—</dd></div>
+          <div><dt>最近更新</dt><dd id="statUpdated">—</dd></div>
+        </dl>
+      </div>
+
+      <figure class="hero-art" id="heroArt">
+        <div class="marble-block" aria-hidden="true"></div>
+        <div class="arch" id="arch"><div class="arch-status" id="holoStatus">正在布展…</div></div>
+        <canvas id="holo" aria-label="名画粒子效果：拖动看纵深，点按溶解"></canvas>
+        <div class="badge" aria-hidden="true">
+          <svg viewBox="0 0 200 200"><defs><path id="circ" d="M100,100 m-76,0 a76,76 0 1,1 152,0 a76,76 0 1,1 -152,0"/></defs>
+            <text><textPath href="#circ">KNOWLEDGE MUSEUM · PERSONAL ARCHIVE · 私人知识博物馆 ·</textPath></text></svg>
+          <i></i>
+        </div>
+        <figcaption class="plate">
+          <span class="plate-no" id="plateNo">No. 01</span>
+          <span class="plate-text"><b id="plateTitle">—</b><span id="plateMeta">CC0 公有领域</span></span>
+          <a class="plate-src" id="plateSrc" href="https://www.artic.edu/open-access/open-access-images" target="_blank" rel="noopener" aria-label="作品来源">↗</a>
+          <button class="plate-next" id="holoNext" aria-label="溶解，换下一幅">↻</button>
+        </figcaption>
+      </figure>
+    </section>
+
+    <!-- ============ SEARCH ============ -->
+    <section class="search-band">
+      <div class="shell search-in">
+        <label class="search-label" for="homeSearch"><span class="kicker"><i></i>Search the museum</span><span class="search-title">检索馆藏</span></label>
+        <div class="search-row">
+          <input class="home-search" id="homeSearch" data-i18n-placeholder="homeSearch" placeholder="探索标题、主题或关键词…" enterkeyhint="search">
+          <button class="search-go" id="homeSearchBtn"><span data-i18n="search">搜索</span><b aria-hidden="true">→</b></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ SHELVES (shown only when there is reading history) ============ -->
+    <section class="ed shell" id="continueSection" hidden>
+      <div class="ed-head"><div class="kicker"><i></i>Continue</div><h2 data-i18n="continueReading">继续阅读</h2><p data-i18n="continueNote">从上次停下的地方继续</p></div>
+      <div class="article-list" id="continueList"></div>
+    </section>
+    <section class="ed shell" id="favoritesSection" hidden>
+      <div class="ed-head"><div class="kicker"><i></i>Favorites</div><h2 data-i18n="favorites">我的收藏</h2><p data-i18n="favoritesNote">你标记的展品</p></div>
+      <div class="article-list" id="favoritesList"></div>
+    </section>
+
+    <!-- ============ COLLECTIONS ============ -->
+    <section class="halls-sec" id="collections">
+      <div class="shell halls-head">
+        <div><div class="kicker"><i></i>Collections</div><h2 data-i18n="collections">探索展厅</h2></div>
+        <div class="halls-tools">
+          <span class="halls-hint" data-i18n="chooseCollection">选择一个展厅</span>
+          <button class="circle-link small" id="allCollectionsBtn"><span data-i18n="allCategories">全部分类 →</span><b aria-hidden="true">→</b></button>
+        </div>
+      </div>
+      <div class="hall-rail" id="categoryGrid" tabindex="0" aria-label="展厅"></div>
+    </section>
+
+    <!-- ============ RECENT ============ -->
+    <section class="ed shell">
+      <div class="ed-head"><div class="kicker"><i></i>Recently Added</div><h2 data-i18n="recent">最近新增</h2><p data-i18n="recentNote">最近新增 · 最多 6 篇</p></div>
+      <div class="article-list" id="recentList"></div>
+    </section>
+
+    <!-- ============ FEATURED ============ -->
+    <section class="ed shell ed-alt">
+      <div class="ed-head"><div class="kicker"><i></i>Featured</div><h2 data-i18n="featured">馆藏精选</h2><p data-i18n="featuredNote">精选馆藏 · 最多 6 篇</p></div>
+      <div class="article-list" id="featuredList"></div>
+    </section>
+
+    <!-- ============ CTA ============ -->
+    <section class="cta">
+      <div class="shell cta-in">
+        <div>
+          <div class="kicker"><i></i>Explore everything</div>
+          <h2 class="display" data-i18n="exploreAll">走进完整馆藏</h2>
+          <p data-i18n="exploreDesc">继续探索每一份值得收藏的知识与研究。</p>
+        </div>
+        <a class="cta-go" href="archive.html" aria-label="浏览全部馆藏"><span>→</span></a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="shell">
+      <div class="foot-mark">KNOWLEDGE<br>MUSEUM</div>
+      <div class="foot-row">
+        <span data-i18n="indexFooter">KNOWLEDGE MUSEUM · Curated by you · GitHub Pages ready</span>
+        <span><a href="archive.html" data-i18n="archive">全部馆藏</a> · <a href="yellow-pages.html" data-i18n="yellowPages">知识黄页</a></span>
+      </div>
+    </div>
+  </footer>
+
+  <nav class="tabbar" aria-label="快捷导航">
+    <a href="index.html" class="on" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/></svg><span data-tab="0">首页</span></a>
+    <a href="archive.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M4 12h16M4 19h10"/></svg><span data-tab="1">馆藏</span></a>
+    <a href="#collections"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg><span data-tab="2">展厅</span></a>
+    <a href="yellow-pages.html" class="tab-yp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.2 6.8H21l-5.5 4 2.1 6.7L12 16.4l-5.6 4.1 2.1-6.7L3 9.8h6.8z"/></svg><span data-tab="3">黄页</span></a>
+  </nav>
+
+  <button class="to-top" id="toTop" aria-label="回到顶部">↑</button>
+
+  <div class="collections-modal" id="collectionsModal" aria-hidden="true">
+    <button class="collections-backdrop" id="collectionsBackdrop" data-i18n-aria="close" aria-label="关闭全部分类"></button>
+    <section class="collections-panel" role="dialog" aria-modal="true" aria-labelledby="collectionsPanelTitle">
+      <div class="collections-panel-head">
+        <div><div class="kicker"><i></i>All Collections</div><h2 id="collectionsPanelTitle" data-i18n="allCollections">全部分类</h2></div>
+        <button class="collections-close" id="collectionsClose" data-i18n-aria="close" aria-label="关闭">×</button>
+      </div>
+      <input class="collections-search" id="collectionsSearch" data-i18n-placeholder="searchCollections" placeholder="搜索分类…">
+      <div class="collections-list" id="collectionsList"></div>
+    </section>
+  </div>
+
+  <script defer src="assets/js/i18n.js"></script>
+  <script defer src="assets/js/core.js"></script>
+  <script defer src="assets/js/app.js"></script>
+  <script defer src="assets/js/effects.js"></script>
+  <script>
+    (()=>{const s=document.getElementById('app-splash');const hide=()=>{if(!s)return;s.classList.add('is-hidden');setTimeout(()=>s.remove(),450)};let seen=false;try{seen=!!sessionStorage.getItem('km-splash-shown');sessionStorage.setItem('km-splash-shown','1')}catch(e){}if(seen)s?.remove();else{addEventListener('load',()=>setTimeout(hide,650),{once:true});setTimeout(hide,1800)}})();
+  </script>
+  <script>
+  /* Header lab: lenticular masthead + foil wordmark with decode intro. Preview only. */
+  (() => {
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const mast = document.getElementById("mast"), cv = document.getElementById("lens"), noEl = document.getElementById("lensNo");
+    const IMGS = [
+      ["assets/hero/knowledge-network.webp", .5], ["assets/hero/history-mountains.webp", .32], ["assets/hero/science-prism.webp", .5],
+      ["assets/hero/nature-garden.webp", .3], ["assets/hero/coffee-extraction.webp", .42], ["assets/hero/museum-fragments.webp", .45]
+    ];
+
+    /* ---- decode intro on the wordmark ---- */
+    const word = document.getElementById("brandWord"), target = word.dataset.text, glyphs = "ABCDEFGHIJKLMNOPQRSTUVWXYZ#*/<>+=0123456789";
+    if (!reduce) {
+      const t0 = performance.now(), D = 900;
+      const tick = now => {
+        const k = Math.min(1, (now - t0) / D), shown = Math.floor(k * target.length);
+        word.textContent = target.split("").map((c, i) => c === " " || i < shown ? c : glyphs[(Math.random() * glyphs.length) | 0]).join("");
+        if (k < 1) requestAnimationFrame(tick); else word.textContent = target;
+      };
+      requestAnimationFrame(tick);
+    }
+
+    /* ---- lenticular band ---- */
+    const gl = cv.getContext("webgl", { antialias: false, alpha: false });
+    if (!gl) return;
+    const FS = `
+precision highp float;
+varying vec2 vUv;
+uniform sampler2D t0,t1,t2,t3,t4,t5;
+uniform vec4 c0,c1,c2,c3,c4,c5;
+uniform float uPhase,uSlats,uTime;uniform vec2 uTilt;
+vec3 pal(float t){return .5+.5*cos(6.2831*(t+vec3(0.,.33,.67)));}
+vec3 img(float i,vec2 uv){
+  uv.y=clamp(uv.y,0.,1.);
+  if(i<.5)return texture2D(t0,uv*c0.xy+c0.zw).rgb;
+  if(i<1.5)return texture2D(t1,uv*c1.xy+c1.zw).rgb;
+  if(i<2.5)return texture2D(t2,uv*c2.xy+c2.zw).rgb;
+  if(i<3.5)return texture2D(t3,uv*c3.xy+c3.zw).rgb;
+  if(i<4.5)return texture2D(t4,uv*c4.xy+c4.zw).rgb;
+  return texture2D(t5,uv*c5.xy+c5.zw).rgb;
+}
+void main(){
+  float x=vUv.x*uSlats, si=floor(x), f=fract(x);
+  /* each slat is a tiny cylindrical lens: across its width the view angle sweeps,
+     and the flip to the next picture ripples from left to right */
+  float local=uPhase-vUv.x*.55+(f-.5)*.22+uTilt.x*.9;
+  float k=floor(local), m=smoothstep(.62,1.,fract(local));
+  float a=mod(k,6.), b=mod(k+1.,6.);
+  vec2 uv=vec2(vUv.x,vUv.y+uTilt.y*.06);
+  vec3 c=mix(img(a,uv),img(b,uv),m);
+  float lens=sin(f*3.1416);
+  c*=.8+.28*lens;
+  c+=vec3(1.)*pow(lens,10.)*.08*(.6+.4*sin(uTime*1.3+si*.21));
+  float sheen=sin(m*3.1416);
+  vec3 h=pal(local*.5+vUv.y*.4+uTime*.05);
+  c=mix(c,c*.4+h*.9,sheen*.55);
+  gl_FragColor=vec4(c,1.);
+}`;
+    const VS = `attribute vec2 p;varying vec2 vUv;void main(){vUv=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}`;
+    const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw gl.getShaderInfoLog(o); return o; };
+    const pr = gl.createProgram();
+    try { gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS)); } catch (e) { console.warn(e); return; }
+    gl.linkProgram(pr); gl.useProgram(pr);
+    const U = n => gl.getUniformLocation(pr, n);
+    const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1,1,-1,-1,1,1,1]), gl.STATIC_DRAW);
+    const ap = gl.getAttribLocation(pr, "p"); gl.enableVertexAttribArray(ap); gl.vertexAttribPointer(ap, 2, gl.FLOAT, false, 0, 0);
+    const sizes = [];
+    IMGS.forEach((_, i) => { const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t);
+      [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]].forEach(([a, b]) => gl.texParameteri(gl.TEXTURE_2D, a, b));
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([20, 18, 16, 255]));
+      gl.uniform1i(U("t" + i), i); sizes[i] = [1, 1]; });
+    IMGS.forEach(([src], i) => { const im = new Image(); im.decoding = "async"; im.onload = () => {
+      gl.activeTexture(gl.TEXTURE0 + i); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im); sizes[i] = [im.naturalWidth, im.naturalHeight]; crops(); }; im.src = src; });
+
+    /* cover-crop each picture into the wide band, around its own focal height */
+    let W = 1, H = 1;
+    const crops = () => { const ba = W / H; IMGS.forEach(([, fy], i) => { const [w, h] = sizes[i], ia = w / h;
+      let sx = 1, sy = 1, ox = 0, oy = 0;
+      if (ia > ba) { sx = ba / ia; ox = (1 - sx) / 2; } else { sy = ia / ba; oy = Math.min(1 - sy, Math.max(0, fy - sy / 2)); }
+      gl.uniform4f(U("c" + i), sx, sy, ox, oy); }); };
+    const small = matchMedia("(pointer: coarse)").matches || innerWidth < 820;
+    const resize = () => { const dpr = Math.min(devicePixelRatio || 1, small ? 1.5 : 2), r = mast.getBoundingClientRect();
+      W = r.width; H = r.height; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); gl.viewport(0, 0, cv.width, cv.height);
+      gl.uniform1f(U("uSlats"), Math.round(W / (small ? 6 : 8))); crops(); };
+    new ResizeObserver(resize).observe(mast);
+
+    /* phase: hold each picture, then flip; pointer / phone tilt scrubs through the lenses */
+    let base = 0, from = 0, flipAt = performance.now() + 3500, tilt = [0, 0], tiltT = [0, 0], vel = [0, 0], visible = true, running = false, last = 0, act = 0;
+    const HOLD = 4200, FLIP = 1400, ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    const frame = now => {
+      if (!visible) { running = false; return; } running = true;
+      if (small && now - last < 31 && now - act > 600) { requestAnimationFrame(frame); return; } last = now;
+      if (!reduce && now > flipAt) { const k = Math.min(1, (now - flipAt) / FLIP); base = from + ease(k); if (k >= 1) { from += 1; base = from; flipAt = now + HOLD; } }
+      if (now - act > 2500) tiltT = [Math.sin(now / 1900) * .08, Math.sin(now / 2600) * .3];
+      for (const i of [0, 1]) { vel[i] += (tiltT[i] - tilt[i]) * .08; vel[i] *= .8; tilt[i] += vel[i]; }
+      gl.uniform1f(U("uPhase"), base + .5); gl.uniform1f(U("uTime"), now / 1000); gl.uniform2f(U("uTilt"), tilt[0], tilt[1]);
+      mast.style.setProperty("--fx", tilt[0].toFixed(3));
+      document.documentElement.style.setProperty("--fx", tilt[0].toFixed(3));
+      noEl.textContent = String(((Math.round(base + tilt[0] * .9) % 6) + 6) % 6 + 1).padStart(2, "0");
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      requestAnimationFrame(frame);
+    };
+    const start = () => { if (visible && !running) requestAnimationFrame(frame); };
+    new IntersectionObserver(es => { visible = es[0].isIntersecting && !document.hidden; start(); }).observe(mast);
+    document.addEventListener("visibilitychange", () => { visible = !document.hidden; start(); });
+    mast.addEventListener("pointermove", e => { if (e.pointerType !== "mouse") return; const r = mast.getBoundingClientRect();
+      tiltT = [((e.clientX - r.left) / r.width - .5) * 1.4, ((e.clientY - r.top) / r.height - .5)]; act = performance.now(); }, { passive: true });
+    mast.addEventListener("pointerleave", () => { act = 0; });
+    /* phone: drag across the band to scrub, or tilt the phone once motion access is granted (hero tap asks) */
+    let sx = null; mast.addEventListener("touchstart", e => { sx = e.touches[0].clientX; }, { passive: true });
+    mast.addEventListener("touchmove", e => { if (sx == null) return; tiltT = [(e.touches[0].clientX - sx) / mast.clientWidth * 2.4, 0]; act = performance.now(); }, { passive: true });
+    mast.addEventListener("touchend", () => { sx = null; act = performance.now() - 1800; });
+    addEventListener("deviceorientation", e => { if (e.gamma == null) return; tiltT = [Math.max(-1, Math.min(1, e.gamma / 30)) * .7, 0]; act = performance.now(); });
+    start();
+  })();
+  </script>
+</body>
+</html>
