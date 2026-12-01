@@ -99,7 +99,7 @@
 precision highp float;
 attribute vec2 aUv;attribute float aR;
 uniform sampler2D uA,uB;uniform vec4 uCropA,uCropB;
-uniform float uSwap,uProg,uTime,uPS,uCam;uniform vec2 uTilt,uView,uOff,uPlane;
+uniform float uSwap,uProg,uTime,uPS,uCam,uAmb,uDepth;uniform vec2 uTilt,uView,uOff,uPlane;
 varying vec3 vC;varying float vA,vP;varying vec2 vUv;
 ${PAL}
 void main(){
@@ -110,7 +110,13 @@ void main(){
   float n=sin(aUv.x*9.+aUv.y*6.+aR*2.)*.5+.5;
   float d=aUv.x*.5+(1.-aUv.y)*.15+n*.25+aR*.1;
   float p=clamp(uProg*2.-d,0.,1.);p=p*p*(3.-2.*p);
-  vec3 pos=vec3((aUv.x-.5)*uPlane.x,(.5-aUv.y)*uPlane.y,(lum-.5)*.2*p);
+  float emit=1.;
+  if(uAmb>.5){ /* ambient mode: a few points keep peeling off the picture as holographic dust */
+    p=fract(uTime*.07*(.55+aR*.9)+aR*13.7);
+    emit=smoothstep(.3,.8,lum)*smoothstep(.0,.25,p)*(1.-smoothstep(.65,1.,p));
+    p=.3+p*.7;
+  }
+  vec3 pos=vec3((aUv.x-.5)*uPlane.x,(.5-aUv.y)*uPlane.y,(lum-.45)*uDepth);
   pos.x+=sin(aUv.y*18.+uTime*2.)*.05*p*(1.-p)*4.;
   pos.y+=cos(aUv.x*16.+uTime*1.7)*.04*p*(1.-p)*4.;
   float a=aR*6.2831+uTime*.35+aUv.y*3.;
@@ -124,8 +130,8 @@ void main(){
   float holo=smoothstep(.05,.55,p);
   vec3 h=pal(lum*1.4+aUv.x*.5+aUv.y*.3+uTime*.08+p*.6);
   vC=mix(c,h,holo*.85)+h*holo*.2;
-  vA=(1.-smoothstep(.6,1.,p))*step(.001,uProg);vP=p;vUv=aUv;
-  gl_PointSize=uPS*w*mix(1.,.55,p);
+  vA=uAmb>.5?emit*.85:(1.-smoothstep(.6,1.,p))*step(.001,uProg);vP=uAmb>.5?1.:p;vUv=aUv;
+  gl_PointSize=uAmb>.5?uPS*w*(.55+aR*.8):uPS*w*mix(1.,.55,p);
 }`;
   const FS_P = `
 precision mediump float;
@@ -140,10 +146,15 @@ void main(){
   const VS_Q = `
 precision highp float;
 attribute vec2 aQ;
-uniform float uCam;uniform vec2 uTilt,uView,uOff,uPlane;
+uniform sampler2D uTex;uniform vec4 uCrop;
+uniform float uCam,uDepth,uTime;uniform vec2 uTilt,uView,uOff,uPlane;
 varying vec2 vUv;
+float lumAt(vec2 uv){return dot(texture2D(uTex,clamp(uv,0.,1.)*uCrop.xy+uCrop.zw).rgb,vec3(.299,.587,.114));}
 void main(){
-  vec3 pos=vec3((aQ.x-.5)*uPlane.x,(.5-aQ.y)*uPlane.y,0.);
+  /* a real relief: brightness (softly blurred) pushes the surface toward the viewer */
+  float b=(lumAt(aQ)*2.+lumAt(aQ+vec2(.03,0.))+lumAt(aQ-vec2(.03,0.))+lumAt(aQ+vec2(0.,.024))+lumAt(aQ-vec2(0.,.024))+lumAt(aQ+vec2(.02,.016))+lumAt(aQ-vec2(.02,.016)))/8.;
+  float z=(b-.45)*uDepth+sin(aQ.y*16.-uTime*1.3)*.004;
+  vec3 pos=vec3((aQ.x-.5)*uPlane.x,(.5-aQ.y)*uPlane.y,z);
   float cy=cos(uTilt.x),sy=sin(uTilt.x),cx=cos(uTilt.y),sx=sin(uTilt.y);
   pos.xz=mat2(cy,-sy,sy,cy)*pos.xz;
   pos.yz=mat2(cx,-sx,sx,cx)*pos.yz;
@@ -165,18 +176,23 @@ void main(){
   float edge=1.-length(q);
   float m=smoothstep(0.,uPx.x*1.5,edge)*smoothstep(0.,uPx.x*1.5,vUv.x)*smoothstep(0.,uPx.x*1.5,1.-vUv.x)*smoothstep(0.,uPx.y*1.5,1.-vUv.y);
   if(m<=0.)discard;
-  /* parallax by brightness: bright parts float toward the viewer */
-  vec2 t=vUv*uCrop.xy+uCrop.zw;
-  float l0=L(texture2D(uTex,t).rgb);
-  vec2 uv=vUv+uTilt*vec2(-1.,1.)*(l0-.45)*.045;
-  vec3 c=texture2D(uTex,clamp(uv,0.,1.)*uCrop.xy+uCrop.zw).rgb;
+  /* holographic colour fringe: red and blue drift apart as the plate turns */
+  vec2 off=uTilt*vec2(-1.,1.)*.006+vec2(.0012*sin(uTime*.7),0.);
+  vec3 c=vec3(texture2D(uTex,clamp(vUv+off,0.,1.)*uCrop.xy+uCrop.zw).r,
+              texture2D(uTex,vUv*uCrop.xy+uCrop.zw).g,
+              texture2D(uTex,clamp(vUv-off,0.,1.)*uCrop.xy+uCrop.zw).b);
   float l=L(c);
   float tl=clamp(length(uTilt)*2.6,0.,1.);
   /* iridescent foil in diagonal bands, strongest on mid-to-light tones */
   float band=.5+.5*sin((vUv.x*1.3+vUv.y)*22.+uTilt.x*16.-uTilt.y*10.);
   vec3 rb=pal(vUv.x*.6+vUv.y*.9+uTilt.x*1.8+uTilt.y*1.2+uTime*.015);
-  float fm=smoothstep(.25,.85,l)*(.35+.65*band)*uFoil*(.25+.75*tl);
-  c=1.-(1.-c)*(1.-rb*fm*.55);
+  float fm=smoothstep(.2,.85,l)*(.35+.65*band)*uFoil*(.45+.55*tl);
+  c=1.-(1.-c)*(1.-rb*fm*.6);
+  /* a scan beam sweeps down every few seconds, plus very fine scanlines */
+  float sy=fract(uTime*.11)*1.5-.25;
+  float beam=exp(-pow((vUv.y-sy)*16.,2.));
+  c+=rb*beam*.22+vec3(beam*.06);
+  c*=1.-.045*(.5+.5*sin(vUv.y*1100.-uTime*5.));
   /* glare that slides across the surface */
   vec2 gp=vec2(.5-uTilt.x*1.5,.45+uTilt.y*1.6);
   float g=exp(-dot(vUv-gp,vUv-gp)*9.);
@@ -204,8 +220,8 @@ void main(){
       if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw gl.getProgramInfoLog(p); const u = {}; names.forEach(n => u[n] = gl.getUniformLocation(p, n)); return { p, u }; };
     let P, Q;
     try {
-      P = program(VS_P, FS_P, ["uA","uB","uCropA","uCropB","uSwap","uProg","uTime","uPS","uCam","uTilt","uView","uOff","uPlane","uArchY"]);
-      Q = program(VS_Q, FS_Q, ["uTex","uCrop","uTilt","uPx","uTime","uAlpha","uArchY","uFoil","uCam","uView","uOff","uPlane"]);
+      P = program(VS_P, FS_P, ["uA","uB","uCropA","uCropB","uSwap","uProg","uTime","uPS","uCam","uTilt","uView","uOff","uPlane","uArchY","uAmb","uDepth"]);
+      Q = program(VS_Q, FS_Q, ["uTex","uCrop","uTilt","uPx","uTime","uAlpha","uArchY","uFoil","uCam","uView","uOff","uPlane","uDepth"]);
     } catch (e) { console.warn("holo shader", e); cv.remove(); return; }
 
     /* particle grid */
@@ -213,7 +229,19 @@ void main(){
     const data = new Float32Array(COLS * ROWS * 3); let k = 0;
     for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) { data[k++] = (x + .5) / COLS; data[k++] = (y + .5) / ROWS; data[k++] = Math.random(); }
     const pbuf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, pbuf); gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
-    const qbuf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, qbuf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0,0, 1,0, 0,1, 1,1]), gl.STATIC_DRAW);
+    /* relief mesh */
+    const GX = small ? 72 : 100, GY = Math.round(GX * PH / PW);
+    const mv = new Float32Array((GX + 1) * (GY + 1) * 2); k = 0;
+    for (let y = 0; y <= GY; y++) for (let x = 0; x <= GX; x++) { mv[k++] = x / GX; mv[k++] = y / GY; }
+    const mi = new Uint16Array(GX * GY * 6); k = 0;
+    for (let y = 0; y < GY; y++) for (let x = 0; x < GX; x++) { const i = y * (GX + 1) + x; mi.set([i, i + 1, i + GX + 1, i + 1, i + GX + 2, i + GX + 1], k); k += 6; }
+    const qbuf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, qbuf); gl.bufferData(gl.ARRAY_BUFFER, mv, gl.STATIC_DRAW);
+    const ibuf = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibuf); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, mi, gl.STATIC_DRAW);
+    /* ambient dust: a small random set of points that keeps drifting off the picture */
+    const AMB = small ? 900 : 1600, ad = new Float32Array(AMB * 3);
+    for (let i = 0; i < AMB; i++) { ad[i * 3] = Math.random(); ad[i * 3 + 1] = Math.random(); ad[i * 3 + 2] = Math.random(); }
+    const abuf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, abuf); gl.bufferData(gl.ARRAY_BUFFER, ad, gl.STATIC_DRAW);
+    const DEPTH = .17;
     const aUv = gl.getAttribLocation(P.p, "aUv"), aR = gl.getAttribLocation(P.p, "aR"), aQ = gl.getAttribLocation(Q.p, "aQ");
 
     const tex = unit => { const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t);
@@ -280,9 +308,9 @@ void main(){
       pending = get(cur + 1); get(cur + 2);
     };
 
-    const drawParticles = (now) => {
+    const drawParticles = (now, amb) => {
       gl.useProgram(P.p);
-      gl.bindBuffer(gl.ARRAY_BUFFER, pbuf);
+      gl.bindBuffer(gl.ARRAY_BUFFER, amb ? abuf : pbuf);
       gl.enableVertexAttribArray(aUv); gl.vertexAttribPointer(aUv, 2, gl.FLOAT, false, 12, 0);
       gl.enableVertexAttribArray(aR); gl.vertexAttribPointer(aR, 1, gl.FLOAT, false, 12, 8);
       const u = P.u;
@@ -291,7 +319,8 @@ void main(){
       gl.uniform1f(u.uPS, PS); gl.uniform1f(u.uCam, 2.6); gl.uniform1f(u.uArchY, ARCHY);
       gl.uniform2f(u.uTilt, tilt[0], tilt[1]); gl.uniform2fv(u.uView, V); gl.uniform2fv(u.uOff, OFF); gl.uniform2f(u.uPlane, PW, PH);
       gl.uniform4fv(u.uCropA, cropA); gl.uniform4fv(u.uCropB, cropB);
-      gl.drawArrays(gl.POINTS, 0, COLS * ROWS);
+      gl.uniform1f(u.uAmb, amb ? 1 : 0); gl.uniform1f(u.uDepth, DEPTH);
+      gl.drawArrays(gl.POINTS, 0, amb ? AMB : COLS * ROWS);
       gl.disableVertexAttribArray(aR);
     };
     const drawPlane = (now, alpha) => {
@@ -302,8 +331,9 @@ void main(){
       gl.uniform1i(u.uTex, swap > .5 ? 1 : 0); gl.uniform4fv(u.uCrop, swap > .5 ? cropB : cropA);
       gl.uniform2f(u.uTilt, tilt[0], tilt[1]); gl.uniform2fv(u.uPx, PX); gl.uniform1f(u.uTime, now / 1000);
       gl.uniform1f(u.uAlpha, alpha); gl.uniform1f(u.uArchY, ARCHY); gl.uniform1f(u.uFoil, 1);
-      gl.uniform1f(u.uCam, 2.6); gl.uniform2fv(u.uView, V); gl.uniform2fv(u.uOff, OFF); gl.uniform2f(u.uPlane, PW, PH);
-      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      gl.uniform1f(u.uCam, 2.6); gl.uniform2fv(u.uView, V); gl.uniform2fv(u.uOff, OFF); gl.uniform2f(u.uPlane, PW, PH); gl.uniform1f(u.uDepth, DEPTH);
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibuf);
+      gl.drawElements(gl.TRIANGLES, GX * GY * 6, gl.UNSIGNED_SHORT, 0);
     };
 
     const frame = now => {
@@ -317,15 +347,16 @@ void main(){
         if (pr <= 0) { pr = 0; cache[cur].then(s => { upload(0, texA, s.pic); cropA = cropB; swap = 0; }); phase = "idle"; }
       }
       /* spring-damped tilt: overshoots a little and settles, like a real card */
-      if (!dragging && !gyro && now - lastAct > 2500 && !reduce) tiltT = [Math.sin(now / 2100) * .14, Math.sin(now / 2900) * .08];
+      if (!dragging && !gyro && now - lastAct > 2500 && !reduce) tiltT = [Math.sin(now / 2100) * .2, Math.sin(now / 2900) * .11];
       for (const i of [0, 1]) { vel[i] += (tiltT[i] - tilt[i]) * .07; vel[i] *= .82; tilt[i] += vel[i]; }
       if (art) { art.style.setProperty("--tx", tilt[0].toFixed(3)); art.style.setProperty("--ty", tilt[1].toFixed(3)); }
 
       gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
       if (ready) {
         const planeA = 1 - Math.min(1, pr / .12);       // plane fades out as the dust takes over
-        if (pr > 0 || phase === "wait") drawParticles(now);
+        if (pr > 0 || phase === "wait") drawParticles(now, false);
         if (planeA > 0 && phase !== "wait") drawPlane(now, planeA);
+        if (!reduce && planeA > .5) drawParticles(now, true);
       }
       requestAnimationFrame(frame);
     };
@@ -371,9 +402,28 @@ void main(){
     const rail = $(".hall-rail"); if (!rail) return;
     const dress = () => rail.querySelectorAll(".home-category-card").forEach(c => {
       if (c.querySelector(".foil")) return;
+      c.insertAdjacentHTML("afterbegin", '<span class="frame" aria-hidden="true"></span>');
       c.insertAdjacentHTML("beforeend", '<span class="foil" aria-hidden="true"></span><span class="glare" aria-hidden="true"></span>');
     });
-    dress(); new MutationObserver(dress).observe(rail, { childList: true });
+    /* phone: cover-flow — each card leans and sinks by its distance from the centre */
+    const phone = matchMedia("(max-width:600px)");
+    let raf = 0;
+    const flow = () => {
+      raf = 0;
+      const cards = rail.querySelectorAll(".home-category-card");
+      if (!phone.matches) { cards.forEach(c => { c.style.removeProperty("--cf"); c.style.zIndex = ""; }); return; }
+      const rr = rail.getBoundingClientRect(), mid = rr.left + rr.width / 2;
+      cards.forEach(c => {
+        const r = c.getBoundingClientRect(), d = Math.max(-2, Math.min(2, (r.left + r.width / 2 - mid) / r.width)), a = Math.abs(d);
+        c.style.setProperty("--cf", `translateY(${(a * 26).toFixed(1)}px) rotateY(${(-d * 18).toFixed(1)}deg) rotateZ(${(d * 4).toFixed(1)}deg) scale(${(1 - Math.min(a, 1) * .1).toFixed(3)})`);
+        c.style.zIndex = String(100 - Math.round(a * 10));
+        c.style.setProperty("--py", (50 + d * 30).toFixed(0) + "%"); c.style.setProperty("--px", (50 - d * 40).toFixed(0) + "%");
+      });
+    };
+    const queue = () => { if (!raf) raf = requestAnimationFrame(flow); };
+    rail.addEventListener("scroll", queue, { passive: true });
+    addEventListener("resize", queue);
+    dress(); new MutationObserver(() => { dress(); queue(); }).observe(rail, { childList: true }); queue();
     if (reduce) return;
     rail.addEventListener("pointermove", e => {
       if (e.pointerType !== "mouse") return;
