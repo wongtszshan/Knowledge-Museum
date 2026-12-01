@@ -1,0 +1,422 @@
+<!doctype html>
+<html lang="zh-CN" class="v2">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#f4efe6">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Knowledge Museum">
+  <title>Knowledge Museum · 首屏动效预览</title>
+  <meta name="robots" content="noindex">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+  <link rel="apple-touch-startup-image" href="assets/splash/startup-image.jpg">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192.png">
+  <link rel="stylesheet" href="assets/css/museum-v2.css">
+  <script src="assets/js/theme.js"></script>
+  <style>
+    #app-splash{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;background:#f4efe6 url('assets/splash/background.png') center/cover no-repeat;opacity:1;visibility:visible;transition:opacity .38s ease,visibility .38s ease}
+    #app-splash.is-hidden{opacity:0;visibility:hidden;pointer-events:none}
+    #app-splash img{display:block;width:min(72vw,430px);max-height:72vh;object-fit:contain}
+    @media (prefers-reduced-motion:reduce){#app-splash{transition:none}}
+  </style>
+  <style>
+  /* ===== Hero lab: compact first screen (preview only) ===== */
+  .v2 .hero2{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);grid-template-areas:"copy art" "search art";column-gap:clamp(28px,5vw,72px);row-gap:22px;align-items:center;padding-top:clamp(24px,3.2vw,44px);padding-bottom:clamp(28px,3vw,44px);border-bottom:1px solid var(--line)}
+  .v2 .hero2 .hero-copy{grid-area:copy;align-self:end}
+  .v2 .hero2 .hero-art{grid-area:art;width:min(100%,330px);justify-self:end;padding:4% 6% 0 10%}
+  .v2 .hero2 .hero-search{grid-area:search;align-self:start}
+  .v2 .hero2 .kicker{margin-bottom:10px}
+  .v2 .hero2 .display{font-size:clamp(32px,3.4vw,50px);transform:scaleY(1.12);margin:0 0 .7em}
+  .v2 .hero2 .hero-desc{font-size:clamp(15px,1.1vw,17px)}
+  .v2 .hero2 .hero-actions{margin-top:22px;gap:14px 22px}
+  .v2 .hero2 .btn-ink{min-height:46px}
+  .v2 .hero2 .stats{margin-top:24px;padding-top:14px;gap:clamp(20px,3vw,40px)}
+  .v2 .hero2 .stats dd{font-size:clamp(22px,2vw,28px)}
+  .v2 .hero2 .badge{width:clamp(84px,7.5vw,104px)}
+  .v2 .hero2 .plate{margin-top:16px;padding:8px 8px 8px 14px;gap:10px}
+  .v2 .hero2 .plate-no{display:none}
+  .v2 .hero2 .plate-text b{font-size:14px}
+  .v2 .hero2 .plate-text span{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .v2 .hero2 .plate-src,.v2 .hero2 .plate-next{width:40px;height:40px;font-size:15px}
+  .v2 .hero2 .search-row{max-width:640px}
+  .v2 .hero2 .home-search{font-size:clamp(16px,1.3vw,19px);min-height:46px}
+  .v2 .hero2 .search-go b{width:44px;height:44px}
+  .v2 .halls-sec{padding-top:clamp(36px,4vw,64px)}
+  @media(max-width:980px){
+    .v2 .hero2{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr)}
+    .v2 .hero2 .hero-art{order:0;max-width:none;justify-self:end}
+  }
+  @media(max-width:600px){
+    .v2 .hero2{grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr);grid-template-areas:"copy art" "search search";column-gap:12px;row-gap:16px;padding-top:18px;padding-bottom:22px;align-items:start}
+    .v2 .hero2 .hero-copy{align-self:start}
+    .v2 .hero2 .kicker{font-size:9px;letter-spacing:.12em;gap:6px;margin-bottom:8px}
+    .v2 .hero2 .kicker span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+    .v2 .hero2 .display{font-size:clamp(24px,7.2vw,30px);margin-bottom:.6em}
+    .v2 .hero2 .hero-desc{font-size:13px;line-height:1.6;white-space:normal;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+    .v2 .hero2 .hero-actions{margin-top:14px;gap:10px}
+    .v2 .hero2 .btn-ink{min-height:44px;padding:0 16px;font-size:14px}
+    .v2 .hero2 .circle-link{display:none}
+    .v2 .hero2 .stats{display:none}
+    .v2 .hero2 .hero-art{width:100%;padding:6px 4px 0 10px;margin-top:4px}
+    .v2 .hero2 .marble-block{width:70%;height:70%}
+    .v2 .hero2 .arch{outline-offset:6px}
+    .v2 .hero2 .badge{width:58px;left:-6px;top:62%}
+    .v2 .hero2 .badge text{font-size:13px}
+    .v2 .hero2 .plate{margin-top:12px;padding:6px 6px 6px 10px;border-radius:12px}
+    .v2 .hero2 .plate-text span,.v2 .hero2 .plate-src{display:none}
+    .v2 .hero2 .plate-text b{font-size:12px;line-height:1.3}
+    .v2 .hero2 .plate-next{width:34px;height:34px;font-size:14px}
+    .v2 .hero2 .search-row{padding-bottom:4px}
+    .v2 .halls-sec{padding-top:30px}
+  }
+  </style>
+  <style>
+  /* ===== Hero FX lab (preview only) ===== */
+  .v2 .hero2{position:relative;isolation:isolate}
+  .v2 .fx-bg{position:absolute;top:0;bottom:0;left:50%;width:100vw;transform:translateX(-50%);z-index:-1;pointer-events:none;display:block}
+  .v2 .hero2 .hero-copy{position:relative}
+  .v2 .fx-text{position:absolute;pointer-events:none;z-index:2;display:none}
+  .v2 .hero2.fx-b .fx-text{display:block}
+  .v2 .hero2.fx-b .display span{color:transparent}
+  .v2 .fx-switch{position:fixed;left:50%;transform:translateX(-50%);top:calc(78px + env(safe-area-inset-top));z-index:80;display:flex;gap:4px;padding:5px;border-radius:99px;background:var(--ink);box-shadow:0 12px 30px -12px rgba(0,0,0,.5)}
+  .v2 .fx-switch button{border:0;border-radius:99px;min-height:40px;padding:0 14px;background:transparent;color:color-mix(in srgb,var(--bg) 70%,transparent);font-size:13px;cursor:pointer;white-space:nowrap}
+  .v2 .fx-switch button[aria-pressed=true]{background:var(--bg);color:var(--ink)}
+  @media(max-width:600px){.v2 .fx-switch{top:auto;bottom:calc(84px + env(safe-area-inset-bottom))}.v2 .fx-switch button{padding:0 10px;font-size:12px}}
+  </style>
+</head>
+
+<body data-page="home">
+  <header class="topbar">
+    <div class="shell topbar-in">
+      <a class="brand" href="index.html"><i class="dot"></i>KNOWLEDGE MUSEUM<small>PERSONAL ARCHIVE</small></a>
+      <nav class="topnav" aria-label="主导航">
+        <a href="archive.html" data-i18n="archive">全部馆藏</a>
+        <a href="#collections" data-i18n="collections">探索展厅</a>
+        <a class="yp" href="yellow-pages.html" data-i18n="yellowPages">✦ 知识黄页</a>
+      </nav>
+      <div class="top-actions"><span data-theme-mount></span></div>
+    </div>
+  </header>
+
+  <main>
+    <!-- ============ HERO (compact) ============ -->
+    <section class="hero hero2 shell">
+      <div class="hero-copy">
+        <div class="kicker"><i></i><span data-i18n="homeKicker">A personal collection of ideas · 私人知识博物馆</span></div>
+        <h1 class="display"><span data-i18n="heroTitle">知识，自有其
+收藏的价值。</span></h1>
+        <p class="hero-desc" data-i18n="heroDesc">一座关于好奇心、发现与思考的私人博物馆。
+收藏值得反复阅读的知识，探索不同领域的精彩。</p>
+        <div class="hero-actions">
+          <button class="btn-ink" id="randomBtn" data-i18n="random">随机漫游 ↗</button>
+          <a class="circle-link small" href="archive.html"><span data-i18n="browseAll">浏览全部馆藏 →</span><b aria-hidden="true">→</b></a>
+        </div>
+        <dl class="stats" id="stats" aria-label="馆藏统计">
+          <div><dt>展品</dt><dd id="statArticles">—</dd></div>
+          <div><dt>展厅</dt><dd id="statHalls">—</dd></div>
+          <div><dt>最近更新</dt><dd id="statUpdated">—</dd></div>
+        </dl>
+      </div>
+
+      <figure class="hero-art" id="heroArt">
+        <div class="marble-block" aria-hidden="true"></div>
+        <div class="arch" id="arch"><div class="arch-status" id="holoStatus">正在布展…</div></div>
+        <canvas id="holo" aria-label="名画粒子效果：拖动看纵深，点按溶解"></canvas>
+        <div class="badge" aria-hidden="true">
+          <svg viewBox="0 0 200 200"><defs><path id="circ" d="M100,100 m-76,0 a76,76 0 1,1 152,0 a76,76 0 1,1 -152,0"/></defs>
+            <text><textPath href="#circ">KNOWLEDGE MUSEUM · PERSONAL ARCHIVE · 私人知识博物馆 ·</textPath></text></svg>
+          <i></i>
+        </div>
+        <figcaption class="plate">
+          <span class="plate-no" id="plateNo">No. 01</span>
+          <span class="plate-text"><b id="plateTitle">—</b><span id="plateMeta">CC0 公有领域</span></span>
+          <a class="plate-src" id="plateSrc" href="https://www.artic.edu/open-access/open-access-images" target="_blank" rel="noopener" aria-label="作品来源">↗</a>
+          <button class="plate-next" id="holoNext" aria-label="溶解，换下一幅">↻</button>
+        </figcaption>
+      </figure>
+
+      <div class="hero-search">
+        <div class="search-row">
+          <input class="home-search" id="homeSearch" data-i18n-placeholder="homeSearch" placeholder="探索标题、主题或关键词…" enterkeyhint="search" aria-label="检索馆藏">
+          <button class="search-go" id="homeSearchBtn"><span data-i18n="search">搜索</span><b aria-hidden="true">→</b></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ SHELVES (shown only when there is reading history) ============ -->
+    <section class="ed shell" id="continueSection" hidden>
+      <div class="ed-head"><div class="kicker"><i></i>Continue</div><h2 data-i18n="continueReading">继续阅读</h2><p data-i18n="continueNote">从上次停下的地方继续</p></div>
+      <div class="article-list" id="continueList"></div>
+    </section>
+    <section class="ed shell" id="favoritesSection" hidden>
+      <div class="ed-head"><div class="kicker"><i></i>Favorites</div><h2 data-i18n="favorites">我的收藏</h2><p data-i18n="favoritesNote">你标记的展品</p></div>
+      <div class="article-list" id="favoritesList"></div>
+    </section>
+
+    <!-- ============ COLLECTIONS ============ -->
+    <section class="halls-sec" id="collections">
+      <div class="shell halls-head">
+        <div><div class="kicker"><i></i>Collections</div><h2 data-i18n="collections">探索展厅</h2></div>
+        <div class="halls-tools">
+          <span class="halls-hint" data-i18n="chooseCollection">选择一个展厅</span>
+          <button class="circle-link small" id="allCollectionsBtn"><span data-i18n="allCategories">全部分类 →</span><b aria-hidden="true">→</b></button>
+        </div>
+      </div>
+      <div class="hall-rail" id="categoryGrid" tabindex="0" aria-label="展厅"></div>
+    </section>
+
+    <!-- ============ RECENT ============ -->
+    <section class="ed shell">
+      <div class="ed-head"><div class="kicker"><i></i>Recently Added</div><h2 data-i18n="recent">最近新增</h2><p data-i18n="recentNote">最近新增 · 最多 6 篇</p></div>
+      <div class="article-list" id="recentList"></div>
+    </section>
+
+    <!-- ============ FEATURED ============ -->
+    <section class="ed shell ed-alt">
+      <div class="ed-head"><div class="kicker"><i></i>Featured</div><h2 data-i18n="featured">馆藏精选</h2><p data-i18n="featuredNote">精选馆藏 · 最多 6 篇</p></div>
+      <div class="article-list" id="featuredList"></div>
+    </section>
+
+    <!-- ============ CTA ============ -->
+    <section class="cta">
+      <div class="shell cta-in">
+        <div>
+          <div class="kicker"><i></i>Explore everything</div>
+          <h2 class="display" data-i18n="exploreAll">走进完整馆藏</h2>
+          <p data-i18n="exploreDesc">继续探索每一份值得收藏的知识与研究。</p>
+        </div>
+        <a class="cta-go" href="archive.html" aria-label="浏览全部馆藏"><span>→</span></a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="shell">
+      <div class="foot-mark">KNOWLEDGE<br>MUSEUM</div>
+      <div class="foot-row">
+        <span data-i18n="indexFooter">KNOWLEDGE MUSEUM · Curated by you · GitHub Pages ready</span>
+        <span><a href="archive.html" data-i18n="archive">全部馆藏</a> · <a href="yellow-pages.html" data-i18n="yellowPages">知识黄页</a></span>
+      </div>
+    </div>
+  </footer>
+
+  <nav class="tabbar" aria-label="快捷导航">
+    <a href="index.html" class="on" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/></svg><span data-tab="0">首页</span></a>
+    <a href="archive.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M4 12h16M4 19h10"/></svg><span data-tab="1">馆藏</span></a>
+    <a href="#collections"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg><span data-tab="2">展厅</span></a>
+    <a href="yellow-pages.html" class="tab-yp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.2 6.8H21l-5.5 4 2.1 6.7L12 16.4l-5.6 4.1 2.1-6.7L3 9.8h6.8z"/></svg><span data-tab="3">黄页</span></a>
+  </nav>
+
+  <button class="to-top" id="toTop" aria-label="回到顶部">↑</button>
+
+  <div class="collections-modal" id="collectionsModal" aria-hidden="true">
+    <button class="collections-backdrop" id="collectionsBackdrop" data-i18n-aria="close" aria-label="关闭全部分类"></button>
+    <section class="collections-panel" role="dialog" aria-modal="true" aria-labelledby="collectionsPanelTitle">
+      <div class="collections-panel-head">
+        <div><div class="kicker"><i></i>All Collections</div><h2 id="collectionsPanelTitle" data-i18n="allCollections">全部分类</h2></div>
+        <button class="collections-close" id="collectionsClose" data-i18n-aria="close" aria-label="关闭">×</button>
+      </div>
+      <input class="collections-search" id="collectionsSearch" data-i18n-placeholder="searchCollections" placeholder="搜索分类…">
+      <div class="collections-list" id="collectionsList"></div>
+    </section>
+  </div>
+
+  <script defer src="assets/js/i18n.js"></script>
+  <script defer src="assets/js/core.js"></script>
+  <script defer src="assets/js/app.js"></script>
+  <script defer src="assets/js/effects.js"></script>
+  <script>
+    (()=>{const s=document.getElementById('app-splash');const hide=()=>{if(!s)return;s.classList.add('is-hidden');setTimeout(()=>s.remove(),450)};let seen=false;try{seen=!!sessionStorage.getItem('km-splash-shown');sessionStorage.setItem('km-splash-shown','1')}catch(e){}if(seen)s?.remove();else{addEventListener('load',()=>setTimeout(hide,650),{once:true});setTimeout(hide,1800)}})();
+  </script>
+  <div class="fx-switch" role="group" aria-label="效果切换">
+    <button data-fx="a" aria-pressed="true">A 墨滴晕染</button>
+    <button data-fx="b" aria-pressed="true">B 液态文字</button>
+    <button data-fx="c" aria-pressed="false">C 流动大理石</button>
+  </div>
+  <script>
+  /* Hero FX lab — three switchable effects for the first screen. Preview only. */
+  (() => {
+    const hero = document.querySelector(".hero2"), copy = hero.querySelector(".hero-copy"), h1 = hero.querySelector(".display");
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const small = matchMedia("(pointer: coarse)").matches || innerWidth < 820;
+    const dark = () => document.documentElement.dataset.theme === "dark";
+    const NOISE = `
+float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+  return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y);}
+float fbm(vec2 p){float v=0.,a=.5;for(int i=0;i<5;i++){v+=a*vn(p);p=p*2.03+vec2(1.7,9.2);a*=.5;}return v;}`;
+    const VS = `attribute vec2 p;varying vec2 vUv;void main(){vUv=p*.5+.5;gl_Position=vec4(p,0.,1.);}`;
+    function makeGL(cv, fs){
+      const gl = cv.getContext("webgl", { premultipliedAlpha: false, alpha: true, antialias: false }); if (!gl) return null;
+      const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) { console.warn(gl.getShaderInfoLog(o)); return null; } return o; };
+      const v = sh(gl.VERTEX_SHADER, VS), f = sh(gl.FRAGMENT_SHADER, fs); if (!v || !f) return null;
+      const pr = gl.createProgram(); gl.attachShader(pr, v); gl.attachShader(pr, f); gl.linkProgram(pr); gl.useProgram(pr);
+      const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1,1,-1,-1,1,1,1]), gl.STATIC_DRAW);
+      const a = gl.getAttribLocation(pr, "p"); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
+      gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+      const cache = {}; const U = n => cache[n] || (cache[n] = gl.getUniformLocation(pr, n));
+      return { gl, U };
+    }
+
+    /* ---------- background canvas: A ink drops + C flowing marble share one shader ---------- */
+    const bg = document.createElement("canvas"); bg.className = "fx-bg"; hero.prepend(bg);
+    const BG = makeGL(bg, `
+precision highp float;
+varying vec2 vUv;
+uniform vec2 uRes,uMouse;uniform float uTime,uDark,uInk,uMarble;
+uniform vec4 uDrop[8];
+${NOISE}
+vec3 inkCol(float k,float dk){
+  vec3 c=k<.5?vec3(.80,.24,.13):k<1.5?vec3(.12,.2,.48):k<2.5?vec3(.08,.07,.07):vec3(.8,.55,.18);
+  return dk>.5?(k>1.5&&k<2.5?vec3(.93,.88,.8):c*1.25+.08):c;}
+void main(){
+  float asp=uRes.x/uRes.y; vec2 p=vec2(vUv.x*asp,vUv.y);
+  vec3 col=vec3(0.);float a=0.;
+  /* C: marble — domain-warped noise, veins drift slowly, the pointer stirs them */
+  if(uMarble>0.){
+    float t=uTime*.03;
+    vec2 m=vec2(uMouse.x*asp,uMouse.y); float md=length(p-m);
+    vec2 sw=(p-m)*exp(-md*3.)*.6; float ang=exp(-md*4.)*1.2;
+    vec2 pp=p*1.4+vec2(cos(ang),sin(ang))*sw;
+    vec2 q=vec2(fbm(pp+t),fbm(pp+vec2(5.2,1.3)-t));
+    vec2 r=vec2(fbm(pp+3.*q+vec2(1.7,9.2)+t*.7),fbm(pp+3.*q+vec2(8.3,2.8)));
+    float f=fbm(pp+3.5*r);
+    float vein=pow(1.-abs(sin(f*11.+pp.x*1.5)),14.);
+    float cloud=smoothstep(.45,.85,f);
+    vec3 vc=uDark>.5?vec3(.78,.62,.38):vec3(.48,.38,.33);
+    vec3 cc=uDark>.5?vec3(.2,.17,.15):vec3(.88,.82,.76);
+    float am=(vein*.55+cloud*.25)*uMarble;
+    col=mix(cc,vc,vein/(vein+cloud*.5+1e-3)); a=am*(uDark>.5?.55:.7);
+    col+=vec3(.79,.28,.17)*pow(vein,3.)*smoothstep(.6,.9,r.x)*.6;
+  }
+  /* A: ink drops — each blooms, grows feathery tendrils and a darker rim, then fades */
+  if(uInk>0.){
+    for(int i=0;i<8;i++){
+      vec4 d=uDrop[i]; if(d.z<0.) continue;
+      float age=uTime-d.z; if(age<0.) continue;
+      vec2 c=vec2(d.x*asp,d.y);
+      float R=(.16+fract(d.w*7.3)*.12)*(1.-exp(-age*.7));
+      vec2 w=(vec2(fbm(p*3.5+d.w*3.),fbm(p*3.5+d.w*3.+7.))-.5)*(.12+age*.02);
+      float dist=length(p-c+w);
+      float body=smoothstep(R,R*.35,dist);
+      float rim=smoothstep(R*1.04,R*.92,dist)-smoothstep(R*.9,R*.72,dist);
+      float ten=smoothstep(.58,.78,fbm((p-c)*10.+d.w*11.+age*.15))*smoothstep(R*1.5,R*.5,dist);
+      float fade=smoothstep(0.,.35,age)*exp(-max(0.,age-5.)*.45);
+      float grain=fbm(p*9.+d.w*5.);
+      float dens=clamp(pow(body,1.4)*.75+rim*.7+ten*.6,0.,1.)*fade*(.45+.75*grain);
+      vec3 ic=inkCol(floor(mod(d.w*4.,4.)),uDark);
+      col=mix(col,ic,dens/(a+dens+1e-4)); a=a+dens*(1.-a);
+    }
+  }
+  gl_FragColor=vec4(col,min(a*.85,.85));
+}`);
+    /* ---------- B: liquid title ---------- */
+    const tx = document.createElement("canvas"); tx.className = "fx-text"; copy.appendChild(tx);
+    const TX = makeGL(tx, `
+precision highp float;
+varying vec2 vUv;
+uniform sampler2D uTex;uniform vec2 uRes,uMouse;uniform float uTime,uAmp,uReveal;uniform vec3 uColor;
+${NOISE}
+void main(){
+  vec2 uv=vec2(vUv.x,1.-vUv.y); float asp=uRes.x/uRes.y;
+  vec2 dv=uv-uMouse; dv.x*=asp; float dist=length(dv);
+  float rip=sin(dist*34.-uTime*6.)*exp(-dist*6.)*uAmp;
+  vec2 dir=dist>0.?dv/dist:vec2(0.); dir.x/=asp;
+  vec2 lens=uMouse+(uv-uMouse)*(1.-.1*exp(-dist*9.)*uAmp);
+  vec2 off=dir*rip*.012+vec2(sin(uv.y*9.+uTime*.9),cos(uv.x*7.+uTime*1.1))*.0016;
+  float k=.002+abs(rip)*.008;
+  vec2 s=lens+off;
+  float ar=texture2D(uTex,s+vec2(k,0.)).a, ag=texture2D(uTex,s).a, ab=texture2D(uTex,s-vec2(k,0.)).a;
+  float n=fbm(uv*vec2(5.,2.5)+3.);
+  float m=smoothstep(n-.06,n+.06,uReveal*1.25-.1);
+  vec3 c=uColor*ag+vec3(.85,.3,.18)*max(ar-ag,0.)+vec3(.2,.35,.75)*max(ab-ag,0.);
+  float al=max(max(ar,ag),ab)*m;
+  gl_FragColor=vec4(c/max(al,1e-3)*m,al);
+}`);
+
+    /* ---------- state ---------- */
+    const on = { a: true, b: true, c: false };
+    const drops = Array.from({ length: 8 }, () => [0, 0, -1, 0]); let di = 0;
+    const t0 = performance.now(); const now = () => (performance.now() - t0) / 1000;
+    const drop = (x, y) => { drops[di] = [x, y, now(), Math.random()]; di = (di + 1) % 8; };
+    let mouse = [.7, .5], mouseT = [.7, .5], tm = [.5, .5], tmT = [.5, .5], amp = 0, ampT = 0, reveal = 0;
+    let tex = null, textReady = false, revealAt = performance.now();
+
+    const sizeBG = () => { const r = hero.getBoundingClientRect(), s = small ? .5 : .75;
+      bg.width = Math.max(2, Math.round(innerWidth * s)); bg.height = Math.max(2, Math.round(r.height * s)); if (BG) BG.gl.viewport(0, 0, bg.width, bg.height); };
+    const drawText = () => { if (!TX) return;
+      const cr = copy.getBoundingClientRect(), hr = h1.getBoundingClientRect(), pad = 24, dpr = Math.min(devicePixelRatio || 1, 2);
+      const w = hr.width + pad * 2, h = hr.height + pad * 2;
+      Object.assign(tx.style, { left: (hr.left - cr.left - pad) + "px", top: (hr.top - cr.top - pad) + "px", width: w + "px", height: h + "px" });
+      tx.width = Math.round(w * dpr); tx.height = Math.round(h * dpr);
+      const c = document.createElement("canvas"); c.width = tx.width; c.height = tx.height; const x = c.getContext("2d");
+      const span = h1.querySelector("span"), cs = getComputedStyle(h1), fs = parseFloat(cs.fontSize), lh = parseFloat(cs.lineHeight) || fs * 1.04;
+      x.scale(dpr, dpr); x.translate(pad, pad); x.scale(1, hr.height / (h1.offsetHeight || hr.height));
+      x.font = `${cs.fontWeight} ${fs}px ${cs.fontFamily}`; x.fillStyle = "#fff"; x.textBaseline = "alphabetic";
+      const lines = span.textContent.split("\n");
+      const m = x.measureText("知Mg"), asc = m.actualBoundingBoxAscent || fs * .8, desc = m.actualBoundingBoxDescent || fs * .2, half = (lh - asc - desc) / 2;
+      lines.forEach((ln, i) => x.fillText(ln, 0, i * lh + half + asc));
+      const gl = TX.gl; if (!tex) tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex);
+      [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]].forEach(([a, b]) => gl.texParameteri(gl.TEXTURE_2D, a, b));
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c);
+      gl.viewport(0, 0, tx.width, tx.height); textReady = true; };
+    const relayout = () => { sizeBG(); drawText(); };
+    new ResizeObserver(relayout).observe(hero);
+    document.fonts && document.fonts.ready.then(relayout);
+    document.addEventListener("km-language-change", () => setTimeout(drawText, 30));
+    document.addEventListener("km-theme-change", drawText);
+
+    /* ---------- input ---------- */
+    let act = 0;
+    hero.addEventListener("pointermove", e => {
+      const r = hero.getBoundingClientRect(), br = bg.getBoundingClientRect(), tr = tx.getBoundingClientRect();
+      mouseT = [(e.clientX - br.left) / br.width, 1 - (e.clientY - br.top) / br.height];
+      tmT = [(e.clientX - tr.left) / tr.width, (e.clientY - tr.top) / tr.height];
+      const inside = tmT[0] > -.1 && tmT[0] < 1.1 && tmT[1] > -.2 && tmT[1] < 1.2; ampT = inside ? 1 : 0; act = performance.now();
+    }, { passive: true });
+    hero.addEventListener("pointerleave", () => { ampT = 0; });
+    hero.addEventListener("pointerdown", e => {
+      if (!on.a || e.target.closest("a,button,input,.hero-art")) return;
+      const br = bg.getBoundingClientRect(); drop((e.clientX - br.left) / br.width, 1 - (e.clientY - br.top) / br.height);
+    });
+    document.querySelectorAll(".fx-switch button").forEach(b => b.addEventListener("click", () => {
+      const k = b.dataset.fx; on[k] = !on[k]; b.setAttribute("aria-pressed", String(on[k]));
+      hero.classList.toggle("fx-b", on.b); if (k === "b" && on.b) revealAt = performance.now(); if (k === "a" && on.a) seed();
+    }));
+    hero.classList.toggle("fx-b", on.b);
+    const seed = () => { drop(.12, .72); setTimeout(() => drop(.62, .3), 500); setTimeout(() => drop(.9, .8), 1100); };
+    seed();
+    setInterval(() => { if (on.a && visible && !reduce) drop(Math.random() < .5 ? .05 + Math.random() * .35 : .55 + Math.random() * .42, .1 + Math.random() * .8); }, 2600);
+
+    /* ---------- loop ---------- */
+    let visible = true, scrolling = false, scrollT = 0, running = false, last = 0;
+    new IntersectionObserver(es => { visible = es[0].isIntersecting && !document.hidden; start(); }).observe(hero);
+    addEventListener("scroll", () => { scrolling = true; clearTimeout(scrollT); scrollT = setTimeout(() => { scrolling = false; start(); }, 160); }, { passive: true });
+    const frame = ms => {
+      if (!visible || scrolling) { running = false; return; } running = true;
+      if (small && ms - last < 31) { requestAnimationFrame(frame); return; } last = ms;
+      const t = now();
+      for (const i of [0, 1]) { mouse[i] += (mouseT[i] - mouse[i]) * .05; tm[i] += (tmT[i] - tm[i]) * .12; }
+      if (performance.now() - act > 2500) { tmT = [.5 + Math.sin(t * .6) * .35, .5 + Math.cos(t * .45) * .3]; ampT = .35; mouseT = [.5 + Math.sin(t * .1) * .3, .5 + Math.cos(t * .13) * .3]; }
+      amp += (ampT - amp) * .06; reveal = Math.min(1, (performance.now() - revealAt) / 1800);
+      if (BG) { const { gl, U } = BG; gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+        if (on.a || on.c) {
+          gl.uniform2f(U("uRes"), bg.width, bg.height); gl.uniform2f(U("uMouse"), mouse[0], mouse[1]); gl.uniform1f(U("uTime"), t);
+          gl.uniform1f(U("uDark"), dark() ? 1 : 0); gl.uniform1f(U("uInk"), on.a ? 1 : 0); gl.uniform1f(U("uMarble"), on.c ? 1 : 0);
+          gl.uniform4fv(U("uDrop"), drops.flat()); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); } }
+      if (TX && on.b && textReady) { const { gl, U } = TX; gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+        const ink = getComputedStyle(document.documentElement).getPropertyValue("--ink").trim(), rgb = ink.match(/\w\w/g);
+        const col = rgb && ink.startsWith("#") ? rgb.slice(0, 3).map(h => parseInt(h, 16) / 255) : dark() ? [.94, .91, .87] : [.1, .09, .08];
+        gl.uniform2f(U("uRes"), tx.width, tx.height); gl.uniform2f(U("uMouse"), tm[0], tm[1]); gl.uniform1f(U("uTime"), t);
+        gl.uniform1f(U("uAmp"), reduce ? 0 : amp); gl.uniform1f(U("uReveal"), reduce ? 1 : reveal); gl.uniform3f(U("uColor"), col[0], col[1], col[2]);
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
+      requestAnimationFrame(frame);
+    };
+    const start = () => { if (visible && !scrolling && !running) requestAnimationFrame(frame); };
+    relayout(); start();
+  })();
+  </script>
+</body>
+</html>
