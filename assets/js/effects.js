@@ -428,10 +428,10 @@ void main(){
       raf = 0;
       const cards = rail.querySelectorAll(".home-category-card");
       if (!phone.matches) { cards.forEach(c => { c.style.removeProperty("--cf"); c.style.zIndex = ""; }); return; }
-      const rr = rail.getBoundingClientRect(), mid = rr.left + rr.width / 2;
+      const rr = rail.getBoundingClientRect(), first = cards[0] && cards[0].getBoundingClientRect(), mid = rr.left + 22 + (first ? first.width / 2 : rr.width / 2);
       cards.forEach(c => {
         const r = c.getBoundingClientRect(), d = Math.max(-2, Math.min(2, (r.left + r.width / 2 - mid) / r.width)), a = Math.abs(d);
-        c.style.setProperty("--cf", `translateY(${(a * 26).toFixed(1)}px) rotateY(${(-d * 18).toFixed(1)}deg) rotateZ(${(d * 4).toFixed(1)}deg) scale(${(1 - Math.min(a, 1) * .1).toFixed(3)})`);
+        c.style.setProperty("--cf", `translateY(${(a * 14).toFixed(1)}px) rotateY(${(-d * 16).toFixed(1)}deg) rotateZ(${(d * 3).toFixed(1)}deg) scale(${(1 - Math.min(a, 1) * .12).toFixed(3)})`);
         c.style.zIndex = String(100 - Math.round(a * 10));
         c.style.setProperty("--py", (50 + d * 30).toFixed(0) + "%"); c.style.setProperty("--px", (50 - d * 40).toFixed(0) + "%");
       });

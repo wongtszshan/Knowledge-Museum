@@ -290,13 +290,16 @@ html.v2{scroll-behavior:smooth;scroll-padding-top:84px;overflow-x:clip}
 
 /* ---------- phone: a swipeable deck — the centre card stands up, neighbours tuck behind ---------- */
 @media(max-width:600px){
-  .v2 .hall-rail{padding:30px 0 52px;padding-inline:17vw;scroll-padding-inline:17vw;gap:0;perspective:900px}
-  .v2 .home-category-card{flex-basis:66vw;margin-right:-9vw;scroll-snap-align:center;--r:0deg!important;transform:var(--cf,none);transition:none;will-change:transform}
+  .v2 .hall-rail{padding:22px 0 34px;padding-inline:22px 40vw;scroll-padding-inline:22px;gap:0;perspective:900px}
+  .v2 .home-category-card{flex-basis:44vw;aspect-ratio:3/3.9;padding:14px;border-radius:14px;margin-right:-6vw;scroll-snap-align:start;--r:0deg!important;transform:var(--cf,none);transition:none;will-change:transform}
   .v2 .home-category-card:last-child{margin-right:0}
-  .v2 .home-category-card:hover{transform:var(--cf,none);margin-right:-9vw}
+  .v2 .home-category-card:hover{transform:var(--cf,none);margin-right:-6vw}
   .v2 .home-category-card:hover+.home-category-card{margin-left:0}
-  .v2 .home-category-card::before{font-size:118px}
-  .v2 .home-category-card h3{font-size:24px}
+  .v2 .home-category-card::before{font-size:72px;left:12px;top:4px}
+  .v2 .home-category-card .frame{inset:6px;border-radius:9px}
+  .v2 .home-category-card .num{font-size:10px;margin-bottom:6px;padding-top:6px}
+  .v2 .home-category-card h3{font-size:16px;margin-bottom:2px}
+  .v2 .home-category-card p{font-size:10px;-webkit-line-clamp:1}
   .v2 .halls-sec .shell{padding-bottom:0}
 }
 
