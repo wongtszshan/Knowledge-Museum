@@ -32,6 +32,11 @@
   function trimArrows(){
     document.querySelectorAll(".circle-link span").forEach(s => { s.textContent = s.textContent.replace(/\s*[→↗]\s*$/, ""); });
   }
+  function statLabels(){
+    const L = { "en": ["Exhibits", "Collections", "Updated"], "zh-TW": ["展品", "展廳", "最近更新"], "zh-CN": ["展品", "展厅", "最近更新"] };
+    const t = L[document.documentElement.lang] || L["zh-CN"];
+    document.querySelectorAll("#stats dt").forEach((dt, i) => { dt.textContent = t[i]; });
+  }
   function toTop(){
     const b = $("#toTop"); if (!b) return;
     addEventListener("scroll", () => b.classList.toggle("on", scrollY > 300), { passive: true });
@@ -383,7 +388,8 @@ void main(){
 
   function init(){
     trimArrows();
-    document.addEventListener("km-language-change", trimArrows);
+    statLabels();
+    document.addEventListener("km-language-change", () => { trimArrows(); statLabels(); });
     toTop(); stats(); lists(); deck(); foil(); holo();
   }
   if (document.readyState === "complete") init(); else document.addEventListener("DOMContentLoaded", init, { once: true });

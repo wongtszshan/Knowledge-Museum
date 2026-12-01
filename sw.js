@@ -2,9 +2,9 @@
    - Catalogue (data/) and exhibits (content/html/): network first, cached copy when offline.
    - Site shell (pages, assets/js, assets/css): network first, so code updates appear on next open
      without touching version numbers.
-   - Icons and splash images: cache first, refreshed in the background.
+   - Icons, splash and hero images: cache first, refreshed in the background.
    - PDFs are never cached here: they are large and stream straight from GitHub Pages / R2. */
-const CACHE_NAME = 'knowledge-museum-shell-v16';
+const CACHE_NAME = 'knowledge-museum-shell-v17';
 const CORE = [
   './',
   './index.html',
@@ -17,11 +17,13 @@ const CORE = [
   './data/articles.json',
   './data/categories.json',
   './assets/css/app.css',
+  './assets/css/museum-v2.css',
   './assets/js/theme.js',
   './assets/js/i18n.js',
   './assets/js/core.js',
   './assets/js/app.js',
   './assets/js/reader.js',
+  './assets/js/effects.js',
   './manifest.webmanifest',
   './assets/icons/icon-192.png',
   './assets/icons/icon-512.png',
@@ -103,7 +105,7 @@ self.addEventListener('fetch', event => {
     return;
   }
 
-  if (path.includes('/assets/icons/') || path.includes('/assets/splash/') || path.includes('/assets/covers/') || path.includes('/assets/yp-thumbs/')) {
+  if (path.includes('/assets/icons/') || path.includes('/assets/splash/') || path.includes('/assets/covers/') || path.includes('/assets/hero/') || path.includes('/assets/yp-thumbs/')) {
     event.respondWith(staleWhileRevalidate(request));
   }
 });

@@ -44,12 +44,15 @@ Knowledge-Museum/
 │   └── pdf/                 ← 本地 PDF 展品
 │
 ├── assets/
-│   ├── css/app.css
+│   ├── css/app.css          ← 展厅 / 全部馆藏 / 阅读器等页面的样式
+│   ├── css/museum-v2.css    ← 首页 v2 视觉（浅色“画室” / 深色“夜间画廊”）
 │   ├── js/theme.js          ← 浅色/深色切换
 │   ├── js/i18n.js           ← 简/繁/EN 界面文字
 │   ├── js/core.js           ← 公共：目录读取、阅读记录、相关推荐
 │   ├── js/app.js            ← 首页 / 展厅 / 全部馆藏
 │   ├── js/reader.js         ← 阅读器
+│   ├── js/effects.js        ← 首页特效：全息拱形画框、展厅卡镭射膜、滚动浮现（纯展示，不碰数据逻辑）
+│   ├── hero/                ← 首页拱形画框的图片（4:5，1600×2000 WebP，清单写在 effects.js 顶部 HERO_ART）
 │   ├── icons/  splash/
 │   └── covers/              ← （可选）展品封面
 │
@@ -719,7 +722,7 @@ data/articles.json
 index.html / archive.html / category.html
 viewer.html / pdf-viewer.html
 assets/js/*.js
-assets/css/app.css
+assets/css/app.css / assets/css/museum-v2.css
 sw.js
 manifest.webmanifest
 data/search-index.json（自动生成）
