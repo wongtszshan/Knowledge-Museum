@@ -1,10 +1,12 @@
 /* Knowledge Museum service worker.
+   Network requests use cache: 'reload' so the browser AND the GitHub Pages CDN are asked for a fresh copy
+   (plain 'no-store' skipped only the browser cache, so the CDN could keep serving a 10-minute-old file).
    - Catalogue (data/) and exhibits (content/html/): network first, cached copy when offline.
    - Site shell (pages, assets/js, assets/css): network first, so code updates appear on next open
      without touching version numbers.
    - Icons, splash and hero images: cache first, refreshed in the background.
    - PDFs are never cached here: they are large and stream straight from GitHub Pages / R2. */
-const CACHE_NAME = 'knowledge-museum-shell-v18';
+const CACHE_NAME = 'knowledge-museum-shell-v19';
 const CORE = [
   './',
   './index.html',
@@ -53,7 +55,7 @@ self.addEventListener('activate', event => {
 async function networkFirst(request, { ignoreSearch = false } = {}) {
   const cache = await caches.open(CACHE_NAME);
   try {
-    const response = await fetch(request, { cache: 'no-store' });
+    const response = await fetch(request, { cache: 'reload' });
     if (response && response.ok) await cache.put(request, response.clone());
     return response;
   } catch (error) {
@@ -66,7 +68,7 @@ async function networkFirst(request, { ignoreSearch = false } = {}) {
 async function staleWhileRevalidate(request) {
   const cache = await caches.open(CACHE_NAME);
   const cached = await cache.match(request);
-  const update = fetch(request, { cache: 'no-store' })
+  const update = fetch(request, { cache: 'reload' })
     .then(async response => {
       if (response && response.ok) await cache.put(request, response.clone());
       return response;
