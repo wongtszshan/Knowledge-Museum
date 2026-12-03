@@ -752,5 +752,31 @@
     "updated": "2026-11-27",
     "featured": false,
     "type": "html"
+  },
+  {
+    "id": "radiocarbon-dating",
+    "title": "碳-14 测年：考古学的原子时钟",
+    "subtitle": "放射性衰变、树轮校正与“1950 年”基准｜附互动衰变与校正曲线",
+    "file": "radiocarbon-dating.html",
+    "categories": [
+      "science",
+      "history"
+    ],
+    "tags": [
+      "碳十四",
+      "放射性测年",
+      "考古",
+      "半衰期",
+      "树轮校正",
+      "IntCal20",
+      "加速器质谱",
+      "核弹峰",
+      "三星堆"
+    ],
+    "summary": "从碳-14 的生成、进入生物到死后衰变，讲清测年原理、计算方法、实验室流程、树轮校正与 BP 以 1950 年为起点的原因，附中国考古案例。",
+    "created": "2026-12-04",
+    "updated": "2026-12-04",
+    "featured": false,
+    "type": "html"
   }
 ]

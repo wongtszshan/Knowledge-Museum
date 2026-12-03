@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>碳-14 测年原理</title>
+<style>
+/* VOICE 现代科学专题：清爽、明快、信息密度高
+   IDEA 新一代科学媒体的互动解释页：深色开篇像实验室屏幕，正文明亮通透
+   PICTURE 深色开篇里的碳-14 线路图，下方是可拖动的衰变曲线和校正曲线
+   COLOUR 白底、近黑墨色、珊瑚红强调、浅桃与浅紫两种色块；开篇固定为深墨紫
+   TYPE 系统无衬线粗体标题 + 系统无衬线正文
+   LAYOUT 标题横跨顶部，线路图在下方占满宽度；手机上依次是标题、图、数字 */
+:root{--bg:#ffffff;--ink:#111018;--mute:#5f5d6b;--rule:#e9e7ef;--red:#ee3348;--blush:#fff2ee;--stone:#f5f2fd;--card:#ffffff;--ochre:#ff9a1f;--tv:#11865a;--ti:#c2700a;--to:#7b45c8;--td:#ee3348;
+--sans:-apple-system,BlinkMacSystemFont,"SF Pro Display","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC","Segoe UI",sans-serif;
+--serif:var(--sans);
+--fs:clamp(18px,1rem + .9vw,26px);--fs-s:clamp(14px,.72rem + .45vw,19px);--h1:clamp(30px,1.2rem + 2.3vw,52px);--h2:clamp(24px,1rem + 1.4vw,38px);--h3:clamp(20px,.9rem + .9vw,28px);color-scheme:light}
+:root[data-theme=dark]{--bg:#0e0d13;--ink:#f2f0f7;--mute:#aaa7b9;--rule:#2a2836;--red:#ff5c6c;--blush:#22171b;--stone:#18161f;--card:#16151d;--ochre:#ffad4a;--tv:#3ccf8e;--ti:#f0a54a;--to:#b68cf0;--td:#ff5c6c;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:76px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:var(--fs)/1.7 var(--sans);overflow-x:clip}
+a{color:var(--red)}
+h1,h2,h3{font-family:var(--sans);font-weight:800;line-height:1.18;letter-spacing:-.02em;text-wrap:balance;margin:0}
+h1{font-size:var(--h1)}
+h2{font-size:var(--h2);margin-bottom:.6em}
+h3{font-size:var(--h3);margin:1.3em 0 .4em}
+p{margin:0 0 .6em}
+.wrap{max-width:1160px;margin:0 auto}
+.band{padding-block:clamp(36px,5vw,80px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.blush{background:var(--blush)}
+.stone{background:var(--stone)}
+.small{font-size:var(--fs-s);color:var(--mute)}
+.hero{--bg:#13111c;--ink:#ffffff;--mute:#bcb8cc;--rule:rgba(255,255,255,.14);--card:#1f1c2c;--stone:#1a1726;--blush:#2b1522;--red:#ff5468;background:var(--bg);color:var(--ink)}
+.hero .dek{color:var(--mute)}
+/* nav */
+.nav{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--rule);padding-top:env(safe-area-inset-top,0px)}
+.nav .wrap{display:flex;align-items:center;gap:8px;padding:0 max(3vw,10px)}
+.brand{font-weight:800;font-size:var(--fs-s);white-space:nowrap;color:var(--red);flex:none}
+.links{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;flex:1;scroll-snap-type:x proximity}
+.links::-webkit-scrollbar{display:none}
+.links a{flex:none;display:flex;align-items:center;min-height:52px;padding:0 12px;font-size:var(--fs-s);color:var(--ink);text-decoration:none;border-bottom:3px solid transparent;scroll-snap-align:start}
+.links a.on,.links a:hover{border-bottom-color:var(--red);color:var(--red)}
+button{font:inherit;color:inherit;cursor:pointer}
+.tbtn{flex:none;min-height:44px;min-width:44px;padding:0 14px;border:1px solid var(--rule);border-radius:22px;background:var(--card);font-size:var(--fs-s)}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+/* hero */
+.dek{font-size:calc(var(--fs) * 1.02);color:var(--mute);max-width:40em;margin-top:.6em}
+.kf{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,8.5em),1fr));gap:12px;margin-top:1.4em}
+.kf div{padding:.8em 1em;border-radius:16px;background:var(--card);border:1px solid var(--rule)}
+.kf b{display:block;font-weight:800;letter-spacing:-.02em;font-size:clamp(26px,1rem + 1.5vw,40px);color:var(--red);line-height:1.1;white-space:nowrap}
+.kf span{font-size:var(--fs-s);color:var(--mute)}
+.fig{position:relative;min-height:300px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+svg text{paint-order:stroke;stroke:var(--bg);stroke-width:4px;fill:var(--ink);font-family:var(--sans)}
+.legend{display:flex;flex-wrap:wrap;gap:.4em 1.4em;font-size:var(--fs-s);color:var(--mute);margin-top:.4em}
+.legend i{display:inline-block;width:1em;height:1em;border-radius:3px;vertical-align:-.12em;margin-right:.35em;border:1px solid var(--rule)}
+/* items */
+.it{display:grid;grid-template-columns:4.4em minmax(0,1fr);gap:.4em 1em;padding:.9em 0;border-top:1px solid var(--rule)}
+.it:first-of-type{border-top:0}
+.tag{justify-self:start;align-self:start;margin-top:.35em;font-size:var(--fs-s);font-weight:700;line-height:1;padding:.45em .75em;border-radius:999px;white-space:nowrap}
+.v{color:var(--tv);background:color-mix(in srgb,var(--tv) 13%,transparent)}.i{color:var(--ti);background:color-mix(in srgb,var(--ti) 14%,transparent)}.o{color:var(--to);background:color-mix(in srgb,var(--to) 13%,transparent)}.d{color:var(--td);background:color-mix(in srgb,var(--td) 13%,transparent)}
+.srcs{display:flex;flex-wrap:wrap;gap:8px;margin-top:.2em}
+.srcs a,.src{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid var(--rule);border-radius:22px;font-size:var(--fs-s);text-decoration:none;background:var(--card);white-space:nowrap}
+.srcs a:hover{border-color:var(--red)}
+.key{display:flex;flex-wrap:wrap;gap:.5em 1.2em;font-size:var(--fs-s);margin:.4em 0 1em}
+.key span{display:inline-flex;align-items:center;gap:.4em}
+/* tool panels */
+.panel{background:var(--card);border:1px solid var(--rule);border-radius:22px;box-shadow:0 1px 2px rgba(20,16,40,.04),0 8px 24px rgba(20,16,40,.05);padding:clamp(14px,2vw,26px);margin:1em 0}
+.tool{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(14px,2.5vw,32px);align-items:start}
+.read{font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;font-size:clamp(28px,1rem + 2vw,48px);color:var(--red);line-height:1.15}
+.read small{display:block;font-weight:400;letter-spacing:0;font-family:var(--sans);font-size:var(--fs-s);color:var(--mute);margin-top:.3em}
+input[type=range]{width:100%;height:44px;accent-color:var(--red);background:transparent}
+.pre{display:flex;flex-wrap:wrap;gap:8px;margin-top:.4em}
+.pre button{min-height:44px;min-width:56px;padding:0 16px;border:1px solid var(--rule);border-radius:999px;background:var(--bg);font-size:var(--fs-s)}
+.pre button:hover{border-color:var(--red)}
+.formula{font-weight:600;font-size:calc(var(--fs) * 1.02);background:var(--stone);border-radius:14px;padding:.6em .9em;overflow-wrap:anywhere}
+/* steps */
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:.6em 0 1.2em}
+.steps div{background:var(--card);border:1px solid var(--rule);border-radius:18px;padding:.7em .8em}
+.steps b{display:block;font-weight:800;color:var(--red);font-size:var(--h3)}
+.steps span{font-size:var(--fs-s);color:var(--mute);line-height:1.45;display:block}
+/* tables */
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:.6em 0 1em}
+table{border-collapse:collapse;width:100%;font-size:var(--fs-s)}
+th,td{text-align:left;padding:.55em .7em;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:700;border-bottom:1px solid var(--ink);white-space:nowrap}
+td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+/* timeline */
+.tl{list-style:none;margin:.4em 0 1em;padding:0}
+.tl li{display:grid;grid-template-columns:5.2em minmax(0,1fr);gap:1em;padding:.55em 0;border-bottom:1px solid var(--rule)}
+.tl b{font-weight:800;color:var(--red);font-variant-numeric:tabular-nums;white-space:nowrap}
+.quote{font-weight:700;font-size:calc(var(--fs) * 1.1);color:var(--red);padding:0;margin:.6em 0}
+footer{font-size:var(--fs-s);color:var(--mute)}
+.top{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(20px + env(safe-area-inset-bottom,0px));width:52px;height:52px;border-radius:50%;border:1px solid var(--rule);background:var(--card);box-shadow:0 4px 14px rgba(0,0,0,.12);font-size:22px;opacity:0;pointer-events:none;transition:opacity .25s;z-index:30}
+.top.on{opacity:1;pointer-events:auto}
+@media(max-width:860px){.tool{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.it{grid-template-columns:minmax(0,1fr)}.tag{margin-top:0}.brand{display:none}.tl li{grid-template-columns:minmax(0,1fr);gap:0}
+.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--rule)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:4px 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--mute);text-align:left;flex:none}.stack td.l{display:block;text-align:left}.stack td.l::before{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<nav class="nav" aria-label="章节导航"><div class="wrap">
+<span class="brand">碳-14 测年</span>
+<div class="links" id="links">
+<a href="#yuanli">原理</a><a href="#jisuan">计算</a><a href="#liucheng">流程</a><a href="#jiaozheng">校正</a><a href="#y1950">为何是1950</a><a href="#zhongguo">中国案例</a><a href="#juxian">局限</a><a href="#laiyuan">来源</a>
+</div>
+<button class="tbtn" id="theme" aria-pressed="false">深色</button>
+</div></nav>
+
+<header class="band hero"><div class="wrap">
+<h1>碳-14 测年：<span style="display:inline-block">考古学的原子时钟</span></h1>
+<p class="dek">生物活着时体内碳-14 与大气同步，死后只减不增。量出还剩多少，就能算出“停止呼吸”多久；再拿树轮“对表”，换成真实的日历年份。</p>
+<div class="fig" id="jfig" style="margin-top:1em"><svg id="journey" role="img" aria-label="碳-14 从大气进入生物、死后开始衰变的路线图"></svg></div>
+<div class="legend"><span><i style="background:var(--stone)"></i>大气中生成</span><span><i style="background:var(--blush)"></i>活着：体内比例约等于大气</span><span><i style="background:transparent;border-style:dashed;border-color:var(--red)"></i>死后：只衰变，不补充</span></div>
+<div class="kf">
+<div><b>5568 年</b><span>利比半衰期，计算惯例</span></div>
+<div><b>5730 年</b><span>实测的物理半衰期</span></div>
+<div><b>约 5 万年</b><span>可测上限</span></div>
+<div><b>0 BP</b><span>即公元 1950 年</span></div>
+</div>
+</div></header>
+
+<section class="band" id="yuanli"><div class="wrap">
+<h2>一、原理：一只死后才开始走的钟</h2>
+<div class="it"><span class="tag v">已证实</span><div><p>高空中，宇宙射线产生的中子撞上氮-14，把它变成碳-14。碳-14 和氧结合成带放射性的二氧化碳，混进大气。</p><div class="srcs" data-s="wrc,ox"></div></div></div>
+<div class="it"><span class="tag v">已证实</span><div><p>植物靠光合作用吸收这些二氧化碳，动物和人吃植物，于是活着的生物体内，碳-14 比例和大气基本一致。</p><div class="srcs" data-s="wrc,cssn25"></div></div></div>
+<div class="it"><span class="tag v">已证实</span><div><p>生物一死，就不再和外界交换碳。体内的碳-14 只会按固定速度衰变减少，这就是“计时”的起点。</p><div class="srcs" data-s="wrc,ox"></div></div></div>
+<div class="it"><span class="tag v">已证实</span><div><p>能测的材料是一切曾与大气交换碳、后来又退出碳循环的含碳物质：植物、吃植物的动物和人，以及在大气或生物体内结晶的碳酸盐（如贝壳）。</p><div class="srcs" data-s="cssn25"></div></div></div>
+<div class="it"><span class="tag o">比喻</span><div><p>可以想成一个沙漏：活着时一边漏一边被加满，死后只剩往下漏。量出剩下的沙，就知道漏了多久。</p></div></div>
+</div></section>
+
+<section class="band stone" id="jisuan"><div class="wrap">
+<h2>二、计算：每 5568 年少一半</h2>
+<div class="panel">
+<div class="tool">
+<div><div class="fig" style="min-height:320px"><svg id="decay" role="img" aria-label="碳-14 衰变曲线"></svg></div>
+<div class="legend"><span><i style="background:var(--red)"></i>利比半衰期 5568 年（实验室惯例）</span><span><i style="background:transparent;border-style:dashed;border-color:var(--ochre)"></i>物理半衰期 5730 年</span></div></div>
+<div>
+<label for="pct" class="small">样品中碳-14 剩下原来的 <b id="pctOut">25</b>%</label>
+<input type="range" id="pct" min="0.2" max="100" step="0.1" value="25">
+<div class="pre" id="pre"><button data-p="50">50%</button><button data-p="25">25%</button><button data-p="12.5">12.5%</button><button data-p="1">1%</button></div>
+<div class="read" id="ageL" style="margin-top:.6em">11,140<small>常规碳-14 年代（BP），按 5568 年计算</small></div>
+<p class="small" id="ageP" style="margin-top:.6em"></p>
+<p class="small" id="lim"></p>
+</div>
+</div>
+</div>
+<p class="formula">年代 t = 8033 × ln( 原有量 ÷ 剩余量 )</p>
+<p class="small">8033 年是利比半衰期对应的“平均寿命”（5568 ÷ ln2）。这是常规算法，结果还要经过第四步的校正。</p>
+<div class="it"><span class="tag v">已证实</span><div><p>利比当年算出的半衰期是 5568±30 年，后来测得更准的值约 5730±40 年，两者差约 3%。</p><div class="srcs" data-s="cara,ox"></div></div></div>
+<div class="it"><span class="tag v">已证实</span><div><p>实验室至今仍用 5568 年：改了会让新旧数据无法对比；而且校正曲线和待测样品用的是同一个数，校正之后这点误差就抵消了。</p><div class="srcs" data-s="ox,cara"></div></div></div>
+<div class="it"><span class="tag v">已证实</span><div><p>大约 10 个半衰期后剩下的碳-14 太少，测不出来，所以上限约为 5 万到 5.5 万年。结果写作“年代 ± 误差”，“±”代表一个标准差，约 68% 的概率。</p><div class="srcs" data-s="ox,cssn25"></div></div></div>
+</div></section>
+
+<section class="band" id="liucheng"><div class="wrap">
+<h2>三、实验室流程：从一粒炭到一个数字</h2>
+<div class="steps"><div><b>采样</b><span>挑选一年生的种子、果核最理想</span></div><div><b>前处理</b><span>酸、碱、酸三步洗掉污染</span></div><div><b>测量</b><span>数衰变，或直接数原子</span></div><div><b>校正</b><span>对照树轮曲线换成日历年</span></div></div>
+<div class="it"><span class="tag v">已证实</span><div><p>南开大学科技考古实验室把流程概括为：样品采集、样品制备、测量与数据处理、年代校正。常见样品有木头、木炭、植物遗存、人骨、兽骨、贝壳、泥炭等。</p><div class="srcs" data-s="nk"></div></div></div>
+<h3>常规法每类样品大约要多少</h3>
+<div class="scroll"><table><thead><tr><th>样品</th><th style="text-align:right">常规法用量</th></tr></thead><tbody id="amt"></tbody></table></div>
+<p class="small">数据来自南开大学实验手册；加速器质谱法所需样品量约为常规法的千分之一。</p>
+<div class="it"><span class="tag v">已证实</span><div><p>种子、果皮、果核只生长一年，测出的年代最准确。炭化植物常用“酸—碱—酸”处理：先用酸去掉碳酸盐，再用碱去掉腐殖酸，最后再用酸去掉碱处理时从空气吸进的二氧化碳。</p><div class="srcs" data-s="cssn25"></div></div></div>
+<h3>两种测量技术</h3>
+<div class="scroll"><table class="stack"><thead><tr><th>项目</th><th>衰变计数法（早期）</th><th>加速器质谱 AMS（现在主流）</th></tr></thead><tbody>
+<tr><td class="l"><b>测什么</b></td><td data-l="衰变计数法">每分钟衰变几次</td><td data-l="AMS">直接数剩下的碳-14 原子</td></tr>
+<tr><td class="l"><b>样品量</b></td><td data-l="衰变计数法">克级（几十到上千克）</td><td data-l="AMS">毫克甚至微克级</td></tr>
+<tr><td class="l"><b>普及时间</b></td><td data-l="衰变计数法">1949 年起</td><td data-l="AMS">1970 年代末起</td></tr>
+</tbody></table></div>
+<div class="it"><span class="tag v">已证实</span><div><p>AMS 不用等碳-14 衰变，直接数原子，半粒炭化稻米就能精确定年。</p><div class="srcs" data-s="scol,nk"></div></div></div>
+</div></section>
+
+<section class="band blush" id="jiaozheng"><div class="wrap">
+<h2>四、校正：把“碳-14 年”换成日历年</h2>
+<div class="it"><span class="tag v">已证实</span><div><p>前面的算法假设大气里碳-14 浓度一直不变，但宇宙射线强度会变，各年代大气的初始值并不相同。所以直接算出的“碳-14 年代”不等于真实年代。</p><div class="srcs" data-s="intcal,vdp"></div></div></div>
+<div class="it"><span class="tag v">已证实</span><div><p>办法是用树轮做对照表：年轮能逐年数出准确年份，再测每一圈的碳-14，就得到“日历年 ↔ 碳-14 年”的曲线。IntCal20 收录了 9211 个树轮定年样品的测量值；纯树轮部分追溯到约 13,900 cal BP，更早的部分整合湖泊、海洋沉积物和石笋等记录，整条曲线覆盖 0 至 5.5 万年。</p><div class="srcs" data-s="intcal,vdp"></div></div></div>
+<div class="panel">
+<div class="tool">
+<div><div class="fig" style="min-height:330px"><svg id="calib" role="img" aria-label="校正曲线示意图"></svg></div>
+<p class="small">示意图：曲线形状为演示虚构，并非 IntCal20 真实数据。</p></div>
+<div>
+<label for="rc" class="small">实验室测得：<b id="rcOut"></b> ± 30 碳-14 年 BP</label>
+<input type="range" id="rc" step="5">
+<div class="read" id="calOut" style="font-size:clamp(22px,.9rem + 1.2vw,34px)"></div>
+<p class="small" style="margin-top:.6em">曲线有起伏，一条水平带可能和它相交好几次。所以校正后的结果常常是一个或几个区间，而不是单一年份。</p>
+</div>
+</div>
+</div>
+<div class="it"><span class="tag v">已证实</span><div><p>不同环境用不同曲线：北半球大气用 IntCal20，南半球用 SHCal20，海洋样品用 Marine20。</p><div class="srcs" data-s="vdp"></div></div></div>
+<div class="it"><span class="tag v">已证实</span><div><p>写法要分清：未经校正的“常规年代”单位是碳-14 年 BP；校正后写 cal BP 或 cal BC/AD。直接用 BP 数字减去 1950 换算公元年是错误的，因为碳-14 年不等于日历年。</p><div class="srcs" data-s="cara"></div></div></div>
+<div class="it"><span class="tag d">发展中</span><div><p>校正曲线会随新数据定期更新（IntCal04、IntCal13、IntCal20……）。就本页检索所见，现行国际标准是 IntCal20；未来新版可能让已发表的年代有小幅变动。</p><div class="srcs" data-s="vdp"></div></div></div>
+</div></section>
+
+<section class="band" id="y1950"><div class="wrap">
+<h2>五、为什么“现在”固定为 1950 年</h2>
+<div class="tool" style="margin-bottom:.6em">
+<div>
+<div class="it"><span class="tag v">已证实</span><div><p>BP 意为“距今”，而“今”约定为公元 1950 年。如果用“今年”做起点，同一份样品的年代每年都会变，各地数据就无法比较。</p><div class="srcs" data-s="ox,cara"></div></div></div>
+<div class="it"><span class="tag v">已证实</span><div><p>大气核试验让碳-14 暴增：1963 年禁试条约生效前夕达到最高，北半球几乎翻倍。</p><div class="srcs" data-s="noaa,wbp"></div></div></div>
+<div class="it"><span class="tag v">已证实</span><div><p>煤和石油里的碳-14 早已衰变光，燃烧后放出的二氧化碳会稀释大气的碳-14 比例，这叫“苏斯效应”。</p><div class="srcs" data-s="noaa"></div></div></div>
+</div>
+<div><div class="fig" style="min-height:300px"><svg id="bomb" role="img" aria-label="核弹峰示意图"></svg></div><p class="small">示意：北半球大气碳-14 的大致走势（1950 年 = 100%），非实测数据。</p></div>
+</div>
+<div class="it"><span class="tag v">已证实</span><div><p>1955 年以后的样品可以反过来利用“核弹峰”曲线定年，已用于测定人体细胞年龄、鱼和鲨鱼的年龄，甚至法庭上判断死亡时间。</p><div class="srcs" data-s="wbp"></div></div></div>
+<div class="it"><span class="tag i">推断</span><div><p>1950 年恰好接近利比发表方法的时间，又早于核试验大规模影响大气，所以是一个方便又“干净”的基准点。</p></div></div>
+</div></section>
+
+<section class="band stone" id="zhongguo"><div class="wrap">
+<h2>六、中国的实践</h2>
+<div class="it"><span class="tag v">已证实</span><div><p>北京大学用 AMS 分析三星堆 6 个坑共 73 份炭屑样品；其中 4 号坑最可能的年代为公元前 1199 年至公元前 1017 年，属商代晚期。注意它是一个区间。</p><div class="srcs" data-s="pku"></div></div></div>
+<div class="it"><span class="tag v">已证实</span><div><p>要得到高精度年代，需要采集系列样品，用基于贝叶斯方法的“摆动匹配”（wiggle-matching）做树轮校正；北大 AMS 曾为夏商周断代工程专门升级。</p><div class="srcs" data-s="pkuj"></div></div></div>
+<h3>时间线</h3>
+<ol class="tl" id="tl"></ol>
+</div></section>
+
+<section class="band" id="juxian"><div class="wrap">
+<h2>七、局限与常见误区</h2>
+<div class="it"><span class="tag v">已证实</span><div><p>只适用于 5 万年以内、曾经活过的含碳物质。恐龙化石、岩石要用其他方法；陶器、青铜器本身不能直接测，通常测附着的炭屑或同层的植物遗存。</p><div class="srcs" data-s="cssn25,nk"></div></div></div>
+<div class="it"><span class="tag v">已证实</span><div><p>海洋生物会吸收上涌深海水中的“老碳”，测出来通常偏老约 400 年，局部可差几百年，所以要用 Marine20 单独校正。</p><div class="srcs" data-s="wrc,vdp"></div></div></div>
+<div class="it"><span class="tag i">推断</span><div><p>测到的是生物死亡的时间，不一定是人类使用它的时间。例如用几百年老树盖房，木心的年代会偏早（“老木效应”）。这也是采样时偏爱一年生种子、木头尽量取外圈的原因。</p><div class="srcs" data-s="nk,cssn25"></div></div></div>
+<div class="it"><span class="tag o">观点</span><div><p>碳-14 测年最大的意义，是把考古从“只知道谁早谁晚”推进到“有具体年份区间”。夏鼐评价它让中国新石器考古有了确切的年代序列：</p><p class="quote">“进入了一个新时期”</p><div class="srcs" data-s="cssn22"></div></div></div>
+</div></section>
+
+<section class="band blush" id="laiyuan"><div class="wrap">
+<h2>来源一览</h2>
+<p class="small">所有链接于 2026 年 12 月 4 日核对可访问、内容与引用一致。中英双语来源；百科类仅用于缺少一手来源的细节。</p>
+<div class="scroll"><table class="stack"><thead><tr><th>来源</th><th>类型</th><th>语言</th><th>本页用于</th><th>链接</th></tr></thead><tbody id="srcT"></tbody></table></div>
+</div></section>
+
+<footer class="band"><div class="wrap">信息分类：<span style="color:var(--tv)">已证实</span> = 有来源直接支持；<span style="color:var(--ti)">推断</span> = 据来源合理推出；<span style="color:var(--to)">观点 / 比喻</span> = 评价或类比；<span style="color:var(--td)">发展中</span> = 仍在更新的领域。示意图仅帮助理解，不是实测数据。</div></footer>
+
+<button class="top" id="top" aria-label="回到顶部">↑</button>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const root=document.documentElement;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const S={
+ox:['牛津大学放射性碳加速器实验室 · Methods','大学实验室','英','半衰期、BP 定义、测年上限','https://radiocarbon.arch.ox.ac.uk/methods','牛津'],
+intcal:['Reimer 等 2020 · IntCal20 北半球校正曲线','期刊论文（Radiocarbon）','英','树轮校正范围、9211 个样品','https://www.cambridge.org/core/journals/radiocarbon/article/intcal20-northern-hemisphere-radiocarbon-age-calibration-curve-055-cal-kbp/83257B63DC3AF9CFA6243F59D7503EFF','IntCal20 论文'],
+vdp:['van der Plicht 等 2020 · 考古与环境样品校正新进展','期刊论文（Radiocarbon）','英','三条曲线、曲线版本','https://www.cambridge.org/core/journals/radiocarbon/article/recent-developments-in-calibration-for-archaeological-and-environmental-samples/671DCC8A4A38ACF57786EFC659E5D8F6','校正综述'],
+cara:['加拿大考古碳-14 数据库 · 测年原理','学术数据库','英','5568 与 5730、BP 不能直接减','https://canadianarchaeology.ca/dating','CARD'],
+noaa:['美国 NOAA 全球监测实验室 · The Bomb Spike','政府科研机构','英','核弹峰、化石燃料稀释','https://gml.noaa.gov/ccgg/isotopes/bombspike.html','NOAA'],
+wrc:['维基百科 · Radiocarbon dating','百科（二手）','英','碳-14 生成、海洋库效应约 400 年','https://en.wikipedia.org/wiki/Radiocarbon_dating','维基'],
+wbp:['维基百科 · Bomb pulse','百科（二手）','英','核弹峰定年的应用','https://en.wikipedia.org/wiki/Bomb_pulse','维基·核弹峰'],
+cssn25:['中国社会科学网 2025 · 碳十四测年法的常用材料与前处理方法','官方学术媒体','中','可测材料、酸碱酸、5 万年','https://www.cssn.cn/skgz/bwyc/202508/t20250808_5909841.shtml','中国社会科学网'],
+cssn22:['中国社会科学网 2022 · 人类历史的时间标尺','官方学术媒体','中','利比 1949、诺奖 1960、夏鼐评价','https://www.cssn.cn/kgxc/kgxc_kgxl/202212/t20221205_5568616.shtml','社科网·时间标尺'],
+nk:['南开大学科技考古实验室 · 碳十四采样与实验手册','大学实验手册（PDF）','中','流程、样品用量、AMS 千分之一','https://wbkglab.nankai.edu.cn/_upload/article/5d/f3/776cbae94812af9f1c4ce65eb6b1/cde4f312-11c8-4298-b6f0-36fa199a06a4.pdf','南开手册'],
+pku:['北京大学核物理与核技术国家重点实验室 · 三星堆年代数据','大学实验室','中','三星堆 4 号坑年代','https://sklnpt.pku.edu.cn/info/1120/2167.htm','北大·三星堆'],
+pkuj:['郭之虞 1998 · 高精度加速器质谱 14C 测年','期刊论文（北京大学学报）','中 / 英摘要','系列样品、摆动匹配、断代工程','https://xbna.pku.edu.cn/CN/Y1998/V34/I2/201','北大学报'],
+scol:['川观新闻（四川日报）· 碳十四测年技术报道','官方媒体','中','AMS、半粒稻米、中国首个实验室','https://cbgc.scol.com.cn/news/8039512','川观新闻']
+};
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+document.querySelectorAll('.srcs').forEach(el=>{el.innerHTML=el.dataset.s.split(',').map(k=>`<a href="${S[k][4]}" target="_blank" rel="noopener">↗ ${esc(S[k][5])}</a>`).join('')});
+$('#srcT').innerHTML=Object.values(S).map(r=>`<tr><td class="l"><b>${esc(r[0])}</b></td><td data-l="类型">${esc(r[1])}</td><td data-l="语言">${esc(r[2])}</td><td data-l="用于">${esc(r[3])}</td><td data-l="链接"><a class="src" href="${r[4]}" target="_blank" rel="noopener">↗ 打开</a></td></tr>`).join('');
+$('#amt').innerHTML=[['骨头','1000 克'],['泥炭','500 克'],['贝壳','300 克'],['木头','100 克'],['种子','100 克'],['毛发编织物','100 克'],['木炭','50 克']].map(r=>`<tr><td>${r[0]}</td><td class="n">${r[1]}</td></tr>`).join('');
+$('#tl').innerHTML=[['1949','芝加哥大学利比测定古埃及棺木等遗存，碳-14 测年诞生'],['1955','夏鼐撰文向国内系统介绍碳-14 测年'],['1960','利比获诺贝尔化学奖'],['1963','禁止大气核试验条约生效，大气碳-14 达到峰值'],['1965','中国首家碳-14 测年实验室建成（仇士华、蔡莲珍）'],['1970s末','加速器质谱 AMS 投入应用'],['2020','IntCal20、SHCal20、Marine20 校正曲线发布']].map(r=>`<li><b>${r[0]}</b><span>${r[1]}</span></li>`).join('');
+
+/* theme */
+const tb=$('#theme');
+const setT=t=>{root.dataset.theme=t;tb.textContent=t==='dark'?'浅色':'深色';tb.setAttribute('aria-pressed',String(t==='dark'));try{localStorage.setItem('c14-theme',t)}catch(e){}};
+let saved=null;try{saved=localStorage.getItem('c14-theme')}catch(e){}
+setT(saved==='dark'?'dark':'light');
+tb.addEventListener('click',()=>setT(root.dataset.theme==='dark'?'light':'dark'));
+
+/* journey */
+const st=[['宇宙射线','撞击高空氮原子','ray'],['¹⁴N → ¹⁴C','中子把氮变成碳','atom'],['¹⁴CO₂','混入大气二氧化碳','cloud'],['植物','光合作用吸收','leaf'],['动物与人','吃植物获得','man'],['死亡','停止交换开始衰变','glass']];
+const ic={ray:'<path d="M-13-12L3 4M-5-14L11 2M-14-3L-1 11"/><path d="M3 4l-5 0M3 4l0-5"/>',atom:'<circle r="3" fill="currentColor"/><ellipse rx="14" ry="6"/><ellipse rx="14" ry="6" transform="rotate(60)"/><ellipse rx="14" ry="6" transform="rotate(-60)"/>',cloud:'<path d="M-12 7a6 6 0 0 1 1-12a8 8 0 0 1 15-2a6 6 0 0 1 4 14z"/>',leaf:'<path d="M-11 11C-11-5 1-12 12-12C12 1 5 11-11 11z"/><path d="M-11 11L5-5"/>',man:'<circle cy="-8" r="5"/><path d="M-9 13v-5a9 9 0 0 1 18 0v5"/>',glass:'<path d="M-8-13h16M-8 13h16M-6-13c0 9 12 9 12 13s-12 4-12 13M6-13c0 9-12 9-12 13s12 4 12 13"/>'};
+const js=$('#journey'),jf=$('#jfig');
+const drawJ=()=>{
+const W=js.clientWidth;if(!W)return;const h=W>=860,n=st.length;let H,P;
+if(h){H=270;const m=Math.max(70,W*.07),g=(W-2*m)/(n-1);P=st.map((d,i)=>[m+i*g,96]);}
+else{const g=96;H=50+g*(n-1)+70;P=st.map((d,i)=>[42,40+i*g]);}
+jf.style.height=H+'px';
+let o='';
+if(h){const g=P[1][0]-P[0][0];
+o+=`<rect x="${P[0][0]-g/2}" y="8" width="${g*3}" height="${H-16}" rx="12" fill="var(--stone)"/>`;
+o+=`<rect x="${P[3][0]-g/2}" y="8" width="${g*2}" height="${H-16}" rx="12" fill="var(--blush)"/>`;
+o+=`<path id="jp" d="M${P[0][0]} 96H${P[5][0]}" stroke="var(--red)" stroke-width="5" fill="none"/>`;
+o+=`<path d="M${P[5][0]} 96H${W-6}" stroke="var(--red)" stroke-width="4" stroke-dasharray="3 9" stroke-linecap="round" fill="none"/>`;
+}else{
+o+=`<rect x="0" y="${P[0][1]-34}" width="${W}" height="${96*3}" rx="12" fill="var(--stone)"/>`;
+o+=`<rect x="0" y="${P[3][1]-34}" width="${W}" height="${96*2}" rx="12" fill="var(--blush)"/>`;
+o+=`<path id="jp" d="M42 ${P[0][1]}V${P[5][1]}" stroke="var(--red)" stroke-width="5" fill="none"/>`;
+o+=`<path d="M42 ${P[5][1]}V${H-6}" stroke="var(--red)" stroke-width="4" stroke-dasharray="3 9" stroke-linecap="round" fill="none"/>`;}
+st.forEach((d,i)=>{const[x,y]=P[i];const last=i===n-1;
+o+=`<circle cx="${x}" cy="${y}" r="29" fill="var(--card)" stroke="${last?'var(--red)':'var(--ink)'}" stroke-width="2.5"/><g transform="translate(${x} ${y})" fill="none" stroke="${last?'var(--red)':'var(--ink)'}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:${last?'var(--red)':'var(--ink)'}">${ic[d[2]]}</g>`;
+if(h)o+=`<text x="${x}" y="${y+62}" text-anchor="middle" font-size="19" font-weight="700">${d[0]}</text><text x="${x}" y="${y+90}" text-anchor="middle" font-size="15" style="fill:var(--mute)">${d[1]}</text>`;
+else o+=`<text x="${x+46}" y="${y-4}" font-size="18" font-weight="700">${d[0]}</text><text x="${x+46}" y="${y+20}" font-size="15" style="fill:var(--mute)">${d[1]}</text>`;});
+if(!reduce)o+=`<circle r="7" fill="var(--red)"><animateMotion dur="6s" repeatCount="indefinite"><mpath href="#jp"/></animateMotion></circle>`;
+js.innerHTML=o;};
+
+/* decay */
+const ds=$('#decay'),pr=$('#pct');
+const fmt=n=>Math.round(n).toLocaleString('zh-CN');
+const drawD=()=>{
+const W=ds.clientWidth,H=ds.clientHeight;if(!W)return;const nar=W<520;const m={l:nar?46:58,r:16,t:16,b:44};
+const X=t=>m.l+t/60000*(W-m.l-m.r),Y=p=>m.t+(1-p/100)*(H-m.t-m.b);
+let a='',b='';for(let t=0;t<=60000;t+=400){a+=(t?'L':'M')+X(t).toFixed(1)+' '+Y(100*Math.exp(-t/8033)).toFixed(1);b+=(t?'L':'M')+X(t).toFixed(1)+' '+Y(100*Math.exp(-t/8267)).toFixed(1);}
+let o='';
+[0,25,50,75,100].forEach(p=>{o+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(p)}" y2="${Y(p)}" stroke="var(--rule)"/><text x="${m.l-8}" y="${Y(p)+5}" text-anchor="end" font-size="14">${p}%</text>`;});
+for(let t=0;t<=60000;t+=nar?20000:10000)o+=`<text x="${X(t)}" y="${H-m.b+24}" text-anchor="middle" font-size="14">${t?t/10000+'万':'0'}</text>`;
+o+=`<text x="${W-m.r}" y="${H-4}" text-anchor="end" font-size="14" style="fill:var(--mute)">死后年数</text>`;
+for(let k=1;k<=3;k++){const t=5568*k,p=100/2**k;o+=`<path d="M${X(t)} ${Y(p)}V${Y(0)}" stroke="var(--mute)" stroke-dasharray="2 4"/>`;}
+o+=`<path d="${b}" fill="none" stroke="var(--ochre)" stroke-width="2.5" stroke-dasharray="7 6"/><path d="${a}" fill="none" stroke="var(--red)" stroke-width="3.5"/>`;
+const p=+pr.value,t=8033*Math.log(100/p);
+o+=`<path d="M${m.l} ${Y(p)}H${X(t)}V${Y(0)}" stroke="var(--red)" stroke-width="1.5" fill="none" opacity=".6"/><circle cx="${X(t)}" cy="${Y(p)}" r="8" fill="var(--red)" stroke="var(--bg)" stroke-width="3"/>`;
+ds.innerHTML=o;};
+const upD=()=>{const p=+pr.value,tL=8033*Math.log(100/p),tP=8267*Math.log(100/p);
+$('#pctOut').textContent=p%1?p.toFixed(1):p;
+$('#ageL').innerHTML=`${fmt(Math.round(tL/10)*10)}<small>常规碳-14 年代（BP），按 5568 年计算</small>`;
+$('#ageP').textContent=`若改用物理半衰期 5730 年，约为 ${fmt(Math.round(tP/10)*10)} 年。两者都还不是日历年，需要校正。`;
+$('#lim').textContent=p<1?'已接近测量极限：剩余量太少时，微小污染就会严重影响结果。':'';
+drawD();};
+pr.addEventListener('input',upD);
+$('#pre').addEventListener('click',e=>{const b=e.target.closest('button');if(b){pr.value=b.dataset.p;upD();}});
+
+/* calibration (schematic) */
+const cs=$('#calib'),rc=$('#rc');const C0=2800,C1=3500;
+const f=c=>c-110+55*Math.sin(c/46)+26*Math.sin(c/17+1);
+let lo=1e9,hi=-1e9;for(let c=C0;c<=C1;c++){const v=f(c);lo=Math.min(lo,v);hi=Math.max(hi,v);}
+rc.min=Math.ceil((lo+40)/5)*5;rc.max=Math.floor((hi-40)/5)*5;rc.value=Math.round((lo+hi)/2/5)*5;
+const segs=mv=>{const r=[];let s=null;for(let c=C0;c<=C1;c++){const ok=Math.abs(f(c)-mv)<=30;if(ok&&s===null)s=c;if((!ok||c===C1)&&s!==null){r.push([s,ok?c:c-1]);s=null;}}return r;};
+const drawC=()=>{
+const W=cs.clientWidth,H=cs.clientHeight;if(!W)return;const nar=W<520;const m={l:nar?52:62,r:14,t:14,b:46};
+const yl=Math.floor(lo/100)*100,yh=Math.ceil(hi/100)*100;
+const X=c=>m.l+(C1-c)/(C1-C0)*(W-m.l-m.r),Y=v=>m.t+(yh-v)/(yh-yl)*(H-m.t-m.b);
+const mv=+rc.value;let o='';
+for(let v=yl;v<=yh;v+=100)o+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--rule)"/><text x="${m.l-8}" y="${Y(v)+5}" text-anchor="end" font-size="14">${v}</text>`;
+for(let c=C0;c<=C1;c+=nar?200:100)o+=`<text x="${X(c)}" y="${H-m.b+24}" text-anchor="middle" font-size="14">${c}</text>`;
+o+=`<text x="${W-m.r}" y="${H-4}" text-anchor="end" font-size="14" style="fill:var(--mute)">日历年 cal BP（左老右新）</text>`;
+o+=`<rect x="${m.l}" y="${Y(mv+30)}" width="${W-m.l-m.r}" height="${Y(mv-30)-Y(mv+30)}" fill="var(--ochre)" opacity=".28"/>`;
+const sg=segs(mv);sg.forEach(([a,b])=>{o+=`<rect x="${X(b)}" y="${m.t}" width="${Math.max(2,X(a)-X(b))}" height="${H-m.t-m.b}" fill="var(--red)" opacity=".1"/><rect x="${X(b)}" y="${H-m.b-7}" width="${Math.max(3,X(a)-X(b))}" height="7" fill="var(--red)"/>`;});
+let d='';for(let c=C0;c<=C1;c+=3)d+=(c===C0?'M':'L')+X(c).toFixed(1)+' '+Y(f(c)).toFixed(1);
+o+=`<path d="${d}" fill="none" stroke="var(--ink)" stroke-width="2.5"/>`;
+o+=`<text x="${m.l+8}" y="${m.t+18}" font-size="14" style="fill:var(--mute)">碳-14 年 BP</text>`;
+cs.innerHTML=o;
+$('#rcOut').textContent=fmt(mv);
+$('#calOut').innerHTML=sg.map(([a,b])=>`${fmt(b)}–${fmt(a)} cal BP<small>约公元前 ${fmt(b-1950)}–前 ${fmt(a-1950)} 年</small>`).join('<span class="small" style="display:block;margin:.3em 0">或</span>');};
+rc.addEventListener('input',drawC);
+
+/* bomb (schematic) */
+const bs=$('#bomb');const BP=[[1945,100],[1955,103],[1958,118],[1961,135],[1963,180],[1965,178],[1970,155],[1975,140],[1980,127],[1990,115],[2000,108],[2010,104],[2020,101]];
+const drawB=()=>{
+const W=bs.clientWidth,H=bs.clientHeight;if(!W)return;const m={l:52,r:14,t:16,b:40};
+const X=y=>m.l+(y-1945)/(2020-1945)*(W-m.l-m.r),Y=v=>m.t+(200-v)/(200-80)*(H-m.t-m.b);
+let o='';[100,150,200].forEach(v=>{o+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--rule)"/><text x="${m.l-8}" y="${Y(v)+5}" text-anchor="end" font-size="14">${v}%</text>`;});
+(W<520?[1950,1980,2010]:[1950,1965,1980,1995,2010]).forEach(y=>{o+=`<text x="${X(y)}" y="${H-m.b+24}" text-anchor="middle" font-size="14">${y}</text>`;});
+o+=`<path d="M${X(1950)} ${m.t}V${H-m.b}" stroke="var(--ink)" stroke-dasharray="4 4"/>`;
+const pts=BP.map(p=>X(p[0]).toFixed(1)+' '+Y(p[1]).toFixed(1));
+o+=`<path d="M${pts.join('L')}L${X(2020)} ${Y(80)}L${X(1945)} ${Y(80)}z" fill="var(--red)" opacity=".12"/><path d="M${pts.join('L')}" fill="none" stroke="var(--red)" stroke-width="3"/>`;
+o+=`<circle cx="${X(1963)}" cy="${Y(180)}" r="6" fill="var(--red)"/><text x="${X(1963)+10}" y="${Y(180)-8}" font-size="14">1963 前后峰值</text>`;
+o+=`<text x="${X(1950)+6}" y="${H-m.b-10}" font-size="14">0 BP</text>`;
+bs.innerHTML=o;};
+
+const ro=new ResizeObserver(()=>{drawJ();drawD();drawC();drawB();});
+[js,ds,cs,bs].forEach(el=>ro.observe(el));
+upD();drawC();
+
+/* back to top + nav highlight */
+const tt=$('#top');
+addEventListener('scroll',()=>tt.classList.toggle('on',scrollY>300),{passive:true});
+tt.addEventListener('click',()=>scrollTo({top:0,behavior:reduce?'auto':'smooth'}));
+const nl=[...document.querySelectorAll('#links a')];
+const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){nl.forEach(a=>{const on=a.getAttribute('href')==='#'+e.target.id;a.classList.toggle('on',on);if(on){const L=a.parentElement;L.scrollTo({left:a.offsetLeft-L.clientWidth/2+a.clientWidth/2,behavior:reduce?'auto':'smooth'});}});}});},{rootMargin:'-40% 0px -55% 0px'});
+document.querySelectorAll('section[id]').forEach(s=>io.observe(s));
+}
+</script>
+</body>
+</html>
