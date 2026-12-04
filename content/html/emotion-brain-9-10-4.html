@@ -285,6 +285,16 @@ footer .wrap{padding-top:22px;padding-bottom:calc(48px + env(safe-area-inset-bot
 
 /* ===== 插图 v3 ===== */
 .brain-wrap{max-width:640px;margin:0 auto}
+.b3{position:relative;width:100%;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab}
+.b3:active{cursor:grabbing}
+.b3 canvas{display:block;width:100%;height:100%}
+.b3-labs{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.b3-lab{position:absolute;left:0;top:0;display:flex;align-items:center;gap:6px;margin:8px 0 0 6px;transition:opacity .3s;will-change:transform}
+.b3-lab i{display:grid;place-items:center;width:21px;height:21px;border-radius:50%;color:#fff;font:700 12px/1 var(--sans);font-style:normal;box-shadow:0 0 0 2px var(--paper)}
+.b3-lab span{font:700 var(--fs-xs)/1 var(--sans);color:var(--ink);background:var(--paper);padding:5px 8px;border-radius:6px;opacity:0;transform:translateX(-4px);transition:opacity .3s,transform .3s;white-space:nowrap}
+.b3-lab.on span{opacity:.95;transform:none}
+.b3-hint{position:absolute;right:6px;bottom:4px;font-size:var(--fs-xs);color:var(--muted);transition:opacity .6s}
+.b3-hint.gone{opacity:0}
 #brainSvg .reg{transition:opacity .35s}
 #brainSvg[data-focus] .reg{opacity:.12}
 #brainSvg[data-focus="vm"] .reg[data-r="vm"],#brainSvg[data-focus="na"] .reg[data-r="na"],
@@ -510,7 +520,7 @@ html[data-theme="dark"] .dd .yes{color:#8fcf98}
         <button type="button" class="chip" data-r="hi"><i style="background:#5a3f92">4</i>海马</button>
       </div>
       <p class="chip-info" id="chipInfo" aria-live="polite">点一个标签，看看它在哪、负责什么。</p>
-      <figcaption>自绘插图，用于示意大致位置，并非精确解剖图。杏仁核和海马实际藏在颞叶内侧，在正中剖面上看不到，这里以投影方式画出；左右脑各有一个。</figcaption>
+      <figcaption>自绘示意图，用于表示大致位置，并非精确解剖模型。大脑画成半透明，以便看到深处的结构；杏仁核和海马藏在左右两侧颞叶内侧，各有一个。光点沿虚线移动，示意脑区之间的信号往来。</figcaption>
     </figure>
 
     <div class="roles">
@@ -974,6 +984,7 @@ html[data-theme="dark"] .dd .yes{color:#8fcf98}
       [].forEach.call(document.querySelectorAll('.chip'),function(x){x.setAttribute('aria-pressed','false');});
       if(on){bs.removeAttribute('data-focus');ci.textContent='点一个标签，看看它在哪、负责什么。';}
       else{bs.setAttribute('data-focus',r);c.setAttribute('aria-pressed','true');ci.innerHTML=info[r];}
+      if(window.__brainFocus) window.__brainFocus(bs.getAttribute('data-focus'));
     });
   });
   // 动画暂停
@@ -982,6 +993,229 @@ html[data-theme="dark"] .dd .yes{color:#8fcf98}
     else{rs.pauseAnimations();pb.textContent='▶ 播放动画';pb.setAttribute('aria-pressed','true');} }
   pb.addEventListener('click',function(){ setPlay(pb.getAttribute('aria-pressed')==='true'); });
   if(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches){ setTimeout(function(){setPlay(false);},50); }
+})();
+</script>
+<script type="module">
+/* 图 1：3D 半透明大脑（three.js）。失败时保留原来的 SVG 插图。 */
+const wrap=document.querySelector('.fig-brain .brain-wrap');
+const svg=document.getElementById('brainSvg');
+let THREE;
+try{ THREE=await import('../../assets/vendor/three.module.min.js'); }catch(e){ THREE=null; }
+(function(){
+if(!THREE||!wrap) return;
+const test=document.createElement('canvas');
+if(!(test.getContext('webgl2')||test.getContext('webgl'))) return;
+
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const root=document.documentElement;
+const stage=document.createElement('div'); stage.className='b3';
+stage.innerHTML='<canvas></canvas><div class="b3-labs"></div><div class="b3-hint">左右拖动可旋转</div>';
+wrap.appendChild(stage); svg.style.display='none';
+const canvas=stage.querySelector('canvas'), labs=stage.querySelector('.b3-labs'), hint=stage.querySelector('.b3-hint');
+
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true,powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(30,4/3,.1,50);
+
+// ---------- 噪声 ----------
+const perm=new Uint8Array(512); {const p=[...Array(256).keys()]; let s=7; for(let i=255;i>0;i--){s=(s*16807)%2147483647; const j=s%(i+1); [p[i],p[j]]=[p[j],p[i]];} for(let i=0;i<512;i++) perm[i]=p[i&255];}
+const fade=t=>t*t*t*(t*(t*6-15)+10), lerp=(a,b,t)=>a+(b-a)*t;
+function grad(h,x,y,z){const u=h<8?x:y, v=h<4?y:(h==12||h==14?x:z); return ((h&1)?-u:u)+((h&2)?-v:v);}
+function noise(x,y,z){
+  const X=Math.floor(x)&255,Y=Math.floor(y)&255,Z=Math.floor(z)&255; x-=Math.floor(x); y-=Math.floor(y); z-=Math.floor(z);
+  const u=fade(x),v=fade(y),w=fade(z), A=perm[X]+Y,AA=perm[A]+Z,AB=perm[A+1]+Z,B=perm[X+1]+Y,BA=perm[B]+Z,BB=perm[B+1]+Z;
+  return lerp(lerp(lerp(grad(perm[AA]&15,x,y,z),grad(perm[BA]&15,x-1,y,z),u),lerp(grad(perm[AB]&15,x,y-1,z),grad(perm[BB]&15,x-1,y-1,z),u),v),
+              lerp(lerp(grad(perm[AA+1]&15,x,y,z-1),grad(perm[BA+1]&15,x-1,y,z-1),u),lerp(grad(perm[AB+1]&15,x,y-1,z-1),grad(perm[BB+1]&15,x-1,y-1,z-1),u),v),w);
+}
+const ridge=(x,y,z)=>{const n=1-Math.abs(noise(x,y,z)); return n*n;};
+
+// ---------- 大脑形状（x 负方向 = 前/面部，y 向上，z 左右） ----------
+function hemisphere(side){
+  const g=new THREE.SphereGeometry(1,200,150), pos=g.attributes.position, fold=new Float32Array(pos.count);
+  for(let i=0;i<pos.count;i++){
+    let x=pos.getX(i), y=pos.getY(i), z=pos.getZ(i);
+    let X=x*1.0, Y=y*0.70, Z=z*0.44;
+    if(y<0) Y*=0.82;
+    if(x<-0.3&&y<0) Y*=0.78;
+    const tl=Math.exp(-(((x+0.08)/0.32)**2))*(y<-0.15?1:0); Y-=0.16*tl*(-y);
+    if(x>0.55&&y<0) Y*=0.85;
+    const r=ridge(x*4.2+side*3, y*4.6, z*3.8)*0.65+ridge(x*8, y*8.5, z*7+side)*0.35;
+    fold[i]=r;
+    const d=1+0.045*r;
+    X*=d; Y*=d; Z*=d;
+    if(Z<-0.28) Z=-0.34+0.06*Math.exp((Z+0.28)/0.06);
+    pos.setXYZ(i,X,Y+0.02,side*(Z+0.36));
+  }
+  if(side<0){const a=g.index.array; for(let i=0;i<a.length;i+=3){const t=a[i+1]; a[i+1]=a[i+2]; a[i+2]=t;}}
+  g.setAttribute('fold',new THREE.BufferAttribute(fold,1));
+  g.computeVertexNormals();
+  return g;
+}
+function cerebellum(){
+  const g=new THREE.SphereGeometry(1,140,100), pos=g.attributes.position, fold=new Float32Array(pos.count);
+  for(let i=0;i<pos.count;i++){
+    const x=pos.getX(i), y=pos.getY(i), z=pos.getZ(i);
+    const f=0.5+0.5*Math.sin(y*38+x*6); fold[i]=f*f;
+    const d=1+0.03*fold[i];
+    pos.setXYZ(i,0.62+x*0.30*d,-0.46+y*0.19*d,z*0.62*d);
+  }
+  g.setAttribute('fold',new THREE.BufferAttribute(fold,1)); g.computeVertexNormals(); return g;
+}
+function stem(){
+  const curve=new THREE.CatmullRomCurve3([new THREE.Vector3(0.12,-0.18,0),new THREE.Vector3(0.24,-0.42,0),new THREE.Vector3(0.30,-0.70,0),new THREE.Vector3(0.33,-0.98,0)]);
+  const g=new THREE.TubeGeometry(curve,40,0.1,24,false); const fold=new Float32Array(g.attributes.position.count).fill(.2);
+  g.setAttribute('fold',new THREE.BufferAttribute(fold,1)); return g;
+}
+
+// ---------- 玻璃材质：边缘发光（菲涅尔），脑沟有纹理 ----------
+const U={uDeep:{value:new THREE.Color()},uRim:{value:new THREE.Color()},uFold:{value:new THREE.Color()},uAlpha:{value:1},uTime:{value:0},uDim:{value:1}};
+const glass=new THREE.ShaderMaterial({
+  uniforms:U, transparent:true, depthWrite:false, side:THREE.FrontSide,
+  vertexShader:`attribute float fold; varying float vF; varying vec3 vN; varying vec3 vV; varying vec3 vP;
+    void main(){ vF=fold; vec4 mv=modelViewMatrix*vec4(position,1.); vN=normalize(normalMatrix*normal); vV=normalize(-mv.xyz); vP=position; gl_Position=projectionMatrix*mv; }`,
+  fragmentShader:`uniform vec3 uDeep,uRim,uFold; uniform float uAlpha,uTime,uDim; varying float vF; varying vec3 vN; varying vec3 vV; varying vec3 vP;
+    void main(){ float f=pow(1.-abs(dot(normalize(vN),normalize(vV))),2.); float sul=smoothstep(.55,.95,vF);
+      float scan=.5+.5*sin(vP.y*60.-uTime*1.5); float sweep=smoothstep(.06,0.,abs(fract(vP.x*.5-uTime*.12)-.5)-.38);
+      vec3 c=mix(uDeep,uRim,f); c=mix(c,uFold,sul*.55); c+=uRim*sweep*.25;
+      float a=(.06+.62*f+.16*sul+.03*scan+sweep*.08)*uAlpha*uDim; gl_FragColor=vec4(c,a); }`
+});
+const brain=new THREE.Group(); scene.add(brain);
+[-1,1].forEach(s=>brain.add(new THREE.Mesh(hemisphere(s),glass)));
+const cb=new THREE.Mesh(cerebellum(),glass); brain.add(cb);
+const st=new THREE.Mesh(stem(),glass); brain.add(st);
+brain.children.forEach(m=>m.renderOrder=10);
+
+// ---------- 发光贴图 ----------
+const gc=document.createElement('canvas'); gc.width=gc.height=128; const gx=gc.getContext('2d');
+const rg=gx.createRadialGradient(64,64,0,64,64,64); rg.addColorStop(0,'rgba(255,255,255,1)'); rg.addColorStop(.25,'rgba(255,255,255,.55)'); rg.addColorStop(1,'rgba(255,255,255,0)');
+gx.fillStyle=rg; gx.fillRect(0,0,128,128); const glowTex=new THREE.CanvasTexture(gc);
+function glowSprite(col,size){const m=new THREE.SpriteMaterial({map:glowTex,color:col,transparent:true,depthWrite:false,depthTest:false,blending:THREE.AdditiveBlending}); const s=new THREE.Sprite(m); s.scale.setScalar(size); s.renderOrder=20; return s;}
+
+// ---------- 四个脑区（左右各一） ----------
+const V=(x,y,z)=>new THREE.Vector3(x,y,z);
+const R={
+  vm:{n:1,name:'VMPFC',c:'#c8283f',g:'#ff4a64',p:[V(-0.74,-0.20,0.13)],size:.55},
+  na:{n:2,name:'伏隔核',c:'#b8740f',g:'#ffb13b',p:[V(-0.30,-0.12,0.11)],size:.2},
+  am:{n:3,name:'杏仁核',c:'#8f0f24',g:'#ff2d4b',p:[V(-0.20,-0.33,0.30)],size:.24},
+  hi:{n:4,name:'海马',c:'#5a3f92',g:'#a98bff',p:[V(0.12,-0.27,0.27)],size:.2}
+};
+Object.values(R).forEach(r=>{const a=r.p[0]; r.p.push(V(a.x,a.y,-a.z)); r.e=0; r.f=0; r.obj=[];});
+const inner=new THREE.Group(); scene.add(inner);
+const coreGeo=new THREE.SphereGeometry(1,32,24);
+function coreMat(c){return new THREE.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:.6,roughness:.25,metalness:.1});}
+scene.add(new THREE.HemisphereLight(0xffffff,0x553344,1.4)); const kl=new THREE.DirectionalLight(0xffffff,1.6); kl.position.set(-2,3,4); scene.add(kl);
+['na','am'].forEach(k=>{const r=R[k]; r.p.forEach(p=>{const m=new THREE.Mesh(coreGeo,coreMat(r.g)); m.position.copy(p); m.scale.set(k==='am'?.065:.05,k==='am'?.05:.05,k==='am'?.05:.05); m.renderOrder=5; inner.add(m); r.obj.push(m);});});
+// 海马：弯曲的管子
+const hiMats=[];
+[1,-1].forEach(s=>{
+  const c=new THREE.CatmullRomCurve3([V(-0.17,-0.33,0.29*s),V(0.02,-0.31,0.28*s),V(0.20,-0.22,0.25*s),V(0.30,-0.06,0.19*s),V(0.27,0.06,0.13*s)]);
+  const m=new THREE.MeshStandardMaterial({color:R.hi.g,emissive:R.hi.g,emissiveIntensity:.55,roughness:.3});
+  const t=new THREE.Mesh(new THREE.TubeGeometry(c,60,0.032,16,false),m); t.renderOrder=5; inner.add(t); R.hi.obj.push(t); hiMats.push(m);
+});
+// 光晕
+Object.entries(R).forEach(([k,r])=>{r.glows=r.p.map(p=>{const s=glowSprite(new THREE.Color(r.g),r.size); s.position.copy(p); inner.add(s); return s;});});
+// 参照结构：胼胝体、丘脑（淡）
+const refMat=new THREE.MeshBasicMaterial({color:0xffd9cc,transparent:true,opacity:.12,depthWrite:false});
+const ccCurve=new THREE.CatmullRomCurve3([V(-0.42,-0.02,0),V(-0.36,0.18,0),V(-0.05,0.26,0),V(0.30,0.20,0),V(0.40,0.04,0)]);
+const cc=new THREE.Mesh(new THREE.TubeGeometry(ccCurve,60,0.045,12,false),refMat); cc.scale.z=3.2; inner.add(cc);
+const th=new THREE.Mesh(new THREE.SphereGeometry(1,24,16),refMat); th.scale.set(.15,.1,.2); th.position.set(0.02,-0.02,0); inner.add(th);
+
+// ---------- 神经光点 ----------
+const NP=reduce?0:1800, pp=new Float32Array(NP*3), ph=new Float32Array(NP);
+for(let i=0;i<NP;i++){let x,y,z; do{x=Math.random()*2-1;y=Math.random()*2-1;z=Math.random()*2-1;}while(x*x+y*y+z*z>1); const s=Math.random()<.5?1:-1;
+  pp[i*3]=x*0.92; pp[i*3+1]=y*0.6+0.02; pp[i*3+2]=s*(Math.abs(z)*0.36+0.06); ph[i]=Math.random()*6.28;}
+const pg=new THREE.BufferGeometry(); pg.setAttribute('position',new THREE.BufferAttribute(pp,3)); pg.setAttribute('ph',new THREE.BufferAttribute(ph,1));
+const PU={uTime:{value:0},uCol:{value:new THREE.Color()},uSize:{value:1},uDim:{value:1}};
+const pts=new THREE.Points(pg,new THREE.ShaderMaterial({uniforms:PU,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
+  vertexShader:`attribute float ph; uniform float uTime,uSize; varying float vA;
+    void main(){ vec3 p=position; float a=uTime*.25+ph; p.x+=.035*sin(a+p.y*6.); p.y+=.03*cos(a*1.3+p.x*5.);
+      vec4 mv=modelViewMatrix*vec4(p,1.); vA=.35+.65*pow(.5+.5*sin(uTime*1.7+ph*3.),6.); gl_PointSize=uSize*(2.+3.*vA)/(-mv.z); gl_Position=projectionMatrix*mv; }`,
+  fragmentShader:`uniform vec3 uCol; uniform float uDim; varying float vA; void main(){ float d=length(gl_PointCoord-.5); if(d>.5) discard; gl_FragColor=vec4(uCol,(1.-d*2.)*vA*.55*uDim); }`}));
+pts.renderOrder=15; scene.add(pts);
+
+// ---------- 信号通路与脉冲 ----------
+function arc(a,b,lift){const m=a.clone().lerp(b,.5); m.y+=lift; return new THREE.QuadraticBezierCurve3(a,m,b);}
+const LINKS=[];
+[0,1].forEach(h=>{
+  LINKS.push({a:'hi',b:'am',c:arc(R.hi.p[h],R.am.p[h],-.04)});
+  LINKS.push({a:'am',b:'vm',c:arc(R.am.p[h],R.vm.p[h],.10)});
+  LINKS.push({a:'vm',b:'am',c:arc(R.vm.p[h],R.am.p[h],-.08)});
+  LINKS.push({a:'vm',b:'na',c:arc(R.vm.p[h],R.na.p[h],.08)});
+  LINKS.push({a:'am',b:'na',c:arc(R.am.p[h],R.na.p[h],.04)});
+  LINKS.push({a:'na',b:'vm',c:arc(R.na.p[h],R.vm.p[h],-.05)});
+});
+const lineMats=LINKS.map(l=>{const m=new THREE.LineDashedMaterial({color:R[l.a].g,dashSize:.02,gapSize:.025,transparent:true,opacity:.18,depthWrite:false});
+  const ln=new THREE.Line(new THREE.BufferGeometry().setFromPoints(l.c.getPoints(40)),m); ln.computeLineDistances(); ln.renderOrder=6; inner.add(ln); l.line=ln; return m;});
+const related={vm:['vm','am'],na:['na'],am:['am','hi','vm'],hi:['hi']};
+const isRel=(l,f)=>!f||l.a===f||l.b===f;
+const pulses=[];
+function fire(l){const sp=[]; for(let j=0;j<9;j++){const s=glowSprite(new THREE.Color(R[l.a].g),j?.05*(1-j/12):.11); s.material.opacity=1-j/9; inner.add(s); sp.push(s);} pulses.push({l,t:0,sp,v:.6+Math.random()*.3});}
+const story=[0,6,1,7,2,8,3,9,4,10,5,11]; let si=0, nextT=.5;
+
+// ---------- 主题 ----------
+function theme(){
+  const dark=root.getAttribute('data-theme')==='dark';
+  if(dark){U.uDeep.value.set('#2a1a1f');U.uRim.value.set('#ffb4a6');U.uFold.value.set('#ff8a8a');U.uAlpha.value=1;glass.blending=THREE.AdditiveBlending;PU.uCol.value.set('#ffc2b4');refMat.color.set('#ffd9cc');refMat.opacity=.05;}
+  else{U.uDeep.value.set('#f3d9d0');U.uRim.value.set('#a8132b');U.uFold.value.set('#c86a6a');U.uAlpha.value=.9;glass.blending=THREE.NormalBlending;PU.uCol.value.set('#c8283f');refMat.color.set('#c9a296');refMat.opacity=.25;}
+  glass.needsUpdate=true; stage.classList.toggle('dark',dark);
+}
+theme(); new MutationObserver(theme).observe(root,{attributes:true,attributeFilter:['data-theme']});
+
+// ---------- 标签（HTML，跟随 3D 位置） ----------
+Object.entries(R).forEach(([k,r])=>{const d=document.createElement('div'); d.className='b3-lab'; d.innerHTML='<i style="background:'+r.c+'">'+r.n+'</i><span>'+r.name+'</span>'; labs.appendChild(d); r.lab=d;});
+
+// ---------- 镜头与拖动 ----------
+let W=0,H=0;
+function size(){const w=stage.clientWidth; if(!w) return; W=w; H=Math.round(w*0.78); stage.style.height=H+'px'; renderer.setSize(W,H,false); camera.aspect=W/H; camera.updateProjectionMatrix(); PU.uSize.value=renderer.getPixelRatio()*Math.min(W,700)/90; if(reduce) draw(0);}
+new ResizeObserver(size).observe(stage); size();
+const cam={yaw:-0.35,pitch:0.18,dist:3.9,tx:-0.05,ty:-0.18,tz:0}, goal={...cam};
+let drag=null, idle=0, focus=null;
+canvas.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,yaw:goal.yaw,pitch:goal.pitch,id:e.pointerId}; hint.classList.add('gone');});
+addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id) return; goal.yaw=drag.yaw-(e.clientX-drag.x)*0.008; if(e.pointerType==='mouse') goal.pitch=Math.max(-.5,Math.min(.8,drag.pitch+(e.clientY-drag.y)*0.006)); idle=0;});
+addEventListener('pointerup',()=>{drag=null;}); addEventListener('pointercancel',()=>{drag=null;});
+
+window.__brainFocus=f=>{focus=f||null;
+  if(focus){const p=R[focus].p[0]; goal.tx=p.x; goal.ty=p.y; goal.tz=p.z*.5; goal.dist=2.5; LINKS.filter(l=>isRel(l,focus)).slice(0,4).forEach((l,j)=>setTimeout(()=>fire(l),j*240));}
+  else{goal.tx=-0.05; goal.ty=-0.18; goal.tz=0; goal.dist=3.9;}
+};
+
+// ---------- 渲染循环 ----------
+let T=0,last=0;
+const tmp=new THREE.Vector3();
+function draw(ts){
+  const dt=Math.min(.05,(ts-last)/1000||0); last=ts; T+=dt; idle+=dt;
+  if(!reduce&&!drag&&idle>3&&!focus) goal.yaw=-0.35+0.55*Math.sin(T*.18);
+  const k=Math.min(1,dt*3.2);
+  for(const key in cam) cam[key]+=(goal[key]-cam[key])*(reduce?1:k);
+  camera.position.set(cam.tx+cam.dist*Math.sin(cam.yaw)*Math.cos(cam.pitch),cam.ty+cam.dist*Math.sin(cam.pitch),cam.tz+cam.dist*Math.cos(cam.yaw)*Math.cos(cam.pitch));
+  camera.lookAt(cam.tx,cam.ty,cam.tz);
+  U.uTime.value=T; PU.uTime.value=T;
+  const dim=focus?.45:1; U.uDim.value+=(dim-U.uDim.value)*k; PU.uDim.value=U.uDim.value;
+
+  if(!reduce&&T>nextT){fire(focus?LINKS.filter(l=>isRel(l,focus))[Math.random()*LINKS.filter(l=>isRel(l,focus)).length|0]:LINKS[story[si++%story.length]]); nextT=T+(focus?.55:.75)+Math.random()*.6;}
+  for(let i=pulses.length-1;i>=0;i--){const p=pulses[i]; p.t+=dt*p.v;
+    p.sp.forEach((s,j)=>{const tt=Math.max(0,Math.min(1,p.t-j*.025)); s.position.copy(p.l.c.getPoint(tt)); s.visible=p.t-j*.025>0;});
+    if(p.t>1.25){R[p.l.b].e=Math.min(1,R[p.l.b].e+.9); p.sp.forEach(s=>{inner.remove(s); s.material.dispose();}); pulses.splice(i,1);}}
+  for(const key in R){const r=R[key]; r.f+=((focus===key?1:0)-r.f)*k; r.e*=Math.pow(.2,dt);
+    const fadeO=focus&&focus!==key?.25:1;
+    const beat=key==='am'?.5+.5*Math.pow(Math.sin(T*2.4),8):.5+.5*Math.sin(T*1.5+r.n);
+    r.glows.forEach(g=>{g.material.opacity=Math.min(1,(.45+.3*beat+.7*r.e+.4*r.f))*fadeO; g.scale.setScalar(r.size*(1+.15*beat+.35*r.e+.3*r.f));});
+    r.obj.forEach(o=>{o.material.emissiveIntensity=.45+.4*beat+r.e+.5*r.f; o.material.transparent=true; o.material.opacity=Math.max(.3,fadeO);});
+    // 标签：取离镜头更近的一侧
+    const p=r.p.reduce((a,b)=>a.distanceTo(camera.position)<b.distanceTo(camera.position)?a:b);
+    tmp.copy(p).project(camera); const x=(tmp.x*.5+.5)*W, y=(-tmp.y*.5+.5)*H;
+    r.lab.style.transform='translate('+x.toFixed(1)+'px,'+y.toFixed(1)+'px)';
+    r.lab.classList.toggle('on',r.f>.5); r.lab.style.opacity=focus&&focus!==key?.35:1;
+  }
+  LINKS.forEach((l,i)=>{lineMats[i].opacity=focus?(isRel(l,focus)?.6:.05):.18;});
+  renderer.render(scene,camera);
+}
+if(reduce){draw(0); return;}
+let vis=true, raf=0;
+function loop(ts){draw(ts); raf=vis?requestAnimationFrame(loop):0;}
+new IntersectionObserver(es=>{vis=es[0].isIntersecting; if(vis&&!raf){last=performance.now(); raf=requestAnimationFrame(loop);}}).observe(stage);
+raf=requestAnimationFrame(loop);
 })();
 </script>
 </body>
