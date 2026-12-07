@@ -102,5 +102,18 @@
     "tint": "#dcece4",
     "symbol": "P",
     "order": 8
+  },
+  {
+    "id": "psychology",
+    "name": "心理与行为",
+    "nameEn": "Psychology & Behavior",
+    "nameTrad": "心理與行為",
+    "description": "心理学流派、人物、心理治疗、情绪、认知与经典实验",
+    "descriptionTrad": "心理學流派、人物、心理治療、情緒、認知與經典實驗",
+    "descriptionEn": "Schools of psychology, key figures, psychotherapy, emotion, cognition and classic experiments",
+    "accent": "#8A4F7D",
+    "tint": "#efe1ea",
+    "symbol": "Ψ",
+    "order": 9
   }
 ]
