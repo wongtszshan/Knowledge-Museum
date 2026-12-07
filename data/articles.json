@@ -778,5 +778,31 @@
     "updated": "2026-12-04",
     "featured": false,
     "type": "html"
+  },
+  {
+    "id": "psychology-map",
+    "title": "心理学地图",
+    "subtitle": "学派、人物、疗法、领域、经典实验与争议｜附学派时间轴",
+    "file": "psychology-map.html",
+    "categories": [
+      "science"
+    ],
+    "tags": [
+      "心理学",
+      "心理学史",
+      "精神分析",
+      "行为主义",
+      "人本主义",
+      "认知心理学",
+      "心理治疗",
+      "社会心理学",
+      "经典实验",
+      "重复危机"
+    ],
+    "summary": "从冯特实验室到今天，按学派、人物、疗法、领域梳理心理学，讲清各派主张与批评，并复盘 14 个经典实验在今天的评价。",
+    "created": "2026-12-08",
+    "updated": "2026-12-08",
+    "featured": false,
+    "type": "html"
   }
 ]

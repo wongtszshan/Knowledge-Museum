@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>心理学地图</title>
+<meta name="claude:search" content="一份中文心理学科普长文页面，像科学期刊的专题综述。读者可以沿着时间轴了解心理学各学派的兴衰，查阅人物、研究领域、心理治疗流派、经典实验和核心概念，并看到心理学的科学性争议与重复危机。页面白底黑字配红色强调，每段内容都标有已核实、推断、观点或发展中标签，并附来源链接。">
+<style>
+/* VOICE everyday learning, read slowly like a journal special issue
+   IDEA a science-magazine review article: rules, section numbers in red, figures with captions
+   PICTURE a true-scale time band of psychology's schools, 1870 to today, each one a bar that fades when it stops leading
+   COLOUR white paper, black ink, journal red accent; five muted camp colours; warm grey blocks
+   TYPE system sans (PingFang / YaHei) for everything, heavy weights for heads
+   LAYOUT laptop: title band, then the full-width time band; phone: title, band, then sections stacked */
+:root{color-scheme:light;--bg:#fff;--ink:#141414;--mut:#5b5b5b;--rule:#e2dfd9;--acc:#b3121f;--blk:#f6f3ee;--blk2:#fbeff0;--card:#fff;
+--c1:#3f3d9e;--c2:#a6402a;--c3:#9a6a0e;--c4:#b23a6a;--c5:#4b5563;
+--tv:#e5f1ea;--tvi:#1d5c3d;--ti:#fbf0d9;--tii:#7a5300;--to:#eeeafb;--toi:#4b2f9a;--td:#fde7e7;--tdi:#a11b1b;
+--fs:clamp(18px,calc(1rem + .7vw),26px);--sm:clamp(13px,calc(.62rem + .34vw),18px);--sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC","Source Han Sans SC","Helvetica Neue",Arial,sans-serif}
+:root[data-theme=dark]{color-scheme:dark;--bg:#121212;--ink:#ececea;--mut:#a9a9a6;--rule:#2d2c2a;--acc:#ff5d63;--blk:#1c1a18;--blk2:#251719;--card:#181818;
+--c1:#9d9bf0;--c2:#ec8a6f;--c3:#e0b057;--c4:#f08ab3;--c5:#a9b2bf;
+--tv:#173325;--tvi:#9fdcba;--ti:#3a2c0d;--tii:#f2cf86;--to:#27204a;--toi:#c9bcff;--td:#3d1515;--tdi:#ffaaaa}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 var(--fs)/1.75 var(--sans);overflow-x:clip}
+h1,h2,h3,h4{font-weight:800;line-height:1.25;letter-spacing:-.01em;margin:0;text-wrap:balance}
+h2{font-size:clamp(24px,calc(1rem + 1.3vw),38px)}
+h3{font-size:clamp(19px,calc(.9rem + .75vw),29px)}
+p{margin:.6em 0}
+a{color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding-left:max(16px,4vw,env(safe-area-inset-left));padding-right:max(16px,4vw,env(safe-area-inset-right))}
+.sec{padding-block:clamp(36px,5vw,80px);border-top:1px solid var(--rule)}
+.sec.tint{background:var(--blk)}
+.num{color:var(--acc);font-weight:800;font-size:var(--sm);display:block;margin-bottom:.4em}
+.lede{color:var(--mut);max-width:38em}
+.prose{max-width:40em}
+.tag{display:inline-block;font-size:var(--sm);font-weight:700;line-height:1.4;padding:.2em .6em;border-radius:6px;white-space:nowrap}
+.v{background:var(--tv);color:var(--tvi)}.i{background:var(--ti);color:var(--tii)}.o{background:var(--to);color:var(--toi)}.d{background:var(--td);color:var(--tdi)}
+.note{display:grid;grid-template-columns:6.2em minmax(0,1fr);gap:.2em 1em;margin:1.1em 0;max-width:46em}
+.note>.tag{justify-self:start;margin-top:.35em}
+.src{display:inline-flex;align-items:center;min-height:44px;padding:0 .2em;font-size:var(--sm);font-weight:700;color:var(--acc);text-decoration:none;white-space:nowrap}
+.src:hover{text-decoration:underline}
+.src:focus-visible,button:focus-visible,input:focus-visible,nav a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,26em),1fr));gap:clamp(12px,1.6vw,24px)}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17em),1fr));gap:clamp(12px,1.4vw,20px)}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:clamp(16px,1.6vw,28px)}
+.sec.tint .card{border-color:transparent}
+.meta{font-size:var(--sm);color:var(--mut)}
+dl.kv{margin:.6em 0 0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:.25em 1em;font-size:.92em}
+dl.kv dt{color:var(--mut);white-space:nowrap}dl.kv dd{margin:0}
+table{border-collapse:collapse;width:100%;font-size:.9em}
+th,td{text-align:left;vertical-align:top;padding:.7em .8em;border-bottom:1px solid var(--rule)}
+th{font-size:var(--sm);color:var(--mut);font-weight:700;white-space:nowrap}
+@media (max-width:640px){.note{grid-template-columns:1fr}.note>.tag{margin-top:0}th,td{padding:.6em .5em}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-top:max(14px,env(safe-area-inset-top));padding-bottom:14px;border-bottom:3px solid var(--ink)}
+.mast{font-weight:900;font-size:clamp(17px,calc(.8rem + .5vw),24px);letter-spacing:.02em}
+.mast b{color:var(--acc)}
+.tbtn{min-height:44px;min-width:44px;padding:0 14px;border:1px solid var(--rule);background:var(--card);color:var(--ink);border-radius:999px;font:700 var(--sm)/1 var(--sans);cursor:pointer}
+.hero{padding-block:clamp(24px,4vw,56px) clamp(12px,2vw,24px)}
+.hero h1{font-size:clamp(30px,calc(1rem + 2.4vw),54px);max-width:24em;word-break:keep-all}
+.hero .lede{margin-top:.7em;font-size:1em}
+</style>
+<header class="wrap">
+  <div class="top">
+    <div class="mast">心理学<b>地图</b> <span class="meta" style="font-weight:400">· 科普专题</span></div>
+    <button class="tbtn" id="theme" type="button" aria-label="切换深色模式">深色</button>
+  </div>
+  <div class="hero">
+    <h1>心理学到底在研究什么：学派、人物、疗法、实验与争议</h1>
+    <p class="lede">一门学科、十几个学派、几百种疗法、几十个分支领域。这一页先把它们分门别类，再顺着时间讲清每一派在回答什么问题、留下了什么、又被怎样批评。每段都标明哪些是已核实的事实，哪些是推断或观点。</p>
+  </div>
+</header>
+
+<style>
+nav.bar{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:saturate(1.4) blur(8px);-webkit-backdrop-filter:saturate(1.4) blur(8px);border-bottom:1px solid var(--rule)}
+nav.bar .in{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+nav.bar .in::-webkit-scrollbar{display:none}
+nav.bar a{flex:none;display:flex;align-items:center;min-height:48px;padding:0 .75em;font-size:var(--sm);font-weight:700;text-decoration:none;color:var(--mut);border-bottom:3px solid transparent;white-space:nowrap}
+nav.bar a.on{color:var(--ink);border-bottom-color:var(--acc)}
+nav.bar .gl{flex:none;display:flex;align-items:center;font-size:var(--sm);font-weight:400;color:var(--mut);opacity:.75;padding:0 .2em 0 1em;margin-left:.4em;border-left:1px solid var(--rule);white-space:nowrap}
+nav.bar .gl:first-child{border-left:0;margin-left:0;padding-left:0}
+.figt{font-size:1.05em;font-weight:800;margin:0 0 .8em}
+</style>
+<nav class="bar" aria-label="章节导航"><div class="wrap in" id="navin">
+  <span class="gl">总览</span><a href="#map">学派时间轴</a><a href="#kinds">四类名词</a>
+  <span class="gl">四类分别看</span><a href="#schools">学派</a><a href="#people">人物</a><a href="#therapy">疗法</a><a href="#fields">领域</a>
+  <span class="gl">深入</span><a href="#exps">经典实验</a><a href="#concepts">核心概念</a><a href="#science">科学性</a>
+  <span class="gl">实用</span><a href="#jobs">谁能帮你</a><a href="#books">延伸阅读</a><a href="#sources">来源</a>
+</div></nav>
+
+<style>
+.fig{margin-top:clamp(8px,1.5vw,20px)}
+.tl{display:grid;grid-template-columns:7.2em minmax(0,1fr);row-gap:6px;font-size:var(--sm)}
+.tl .lb{display:flex;align-items:center;font-weight:700;line-height:1.25;padding-right:.6em}
+.tl .tr{position:relative;height:clamp(22px,2vw,30px);background:repeating-linear-gradient(90deg,transparent 0 calc(12.5% - 1px),var(--rule) calc(12.5% - 1px) 12.5%)}
+.tl .bar{position:absolute;top:18%;bottom:18%;border-radius:4px}
+.tl .tail{position:absolute;top:42%;height:16%;border-radius:4px;opacity:.35}
+.tl .now{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--acc)}
+.ticks{position:relative;height:1.6em;color:var(--mut)}
+.ticks span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.legend{display:flex;flex-wrap:wrap;gap:.4em 1.2em;font-size:var(--sm);color:var(--mut);margin-top:1em}
+.legend i{display:inline-block;width:1.4em;height:.7em;border-radius:3px;margin-right:.4em;vertical-align:middle}
+figcaption{font-size:var(--sm);color:var(--mut);margin-top:.8em;max-width:52em}
+@media (max-width:640px){.tl{grid-template-columns:6em minmax(0,1fr)}.ticks span:nth-child(even){display:none}}
+</style>
+<section class="sec" id="map" style="border-top:0;padding-top:clamp(12px,2vw,24px)">
+  <div class="wrap">
+    <figure class="fig" style="margin-left:0;margin-right:0">
+      <h2 class="figt">图 1 · 学派时间轴：只画学派，不含人物、领域和疗法</h2>
+      <div class="tl" id="tl" role="img" aria-label="心理学主要学派从1879年到今天的时间轴"></div>
+      <div class="tl" style="margin-top:4px"><div></div><div class="ticks" id="ticks"></div></div>
+      <div class="legend">
+        <span><i style="background:var(--c1)"></i>意识与认知</span>
+        <span><i style="background:var(--c2)"></i>潜意识</span>
+        <span><i style="background:var(--c3)"></i>行为</span>
+        <span><i style="background:var(--c4)"></i>人本与存在</span>
+        <span><i style="background:var(--c5)"></i>生物与进化</span>
+        <span><i style="background:var(--acc);width:2px"></i>今天</span>
+      </div>
+      <figcaption>实色段表示该学派作为主要研究取向活跃的时期，细线表示影响仍在延续。起止年份取各派公认的代表性事件，例如冯特实验室 1879 年、华生的行为主义宣言 1913 年，只是近似时间。</figcaption>
+    </figure>
+    <div class="note"><span class="tag v">已核实</span><div>心理学成为独立学科，一般以冯特 1879 年在莱比锡大学建立心理学实验室为标志。此后各学派大多是因为不满意前一个学派而出现的：行为主义反对研究看不见的意识，人本主义同时反对精神分析和行为主义，认知心理学又把“脑子里发生了什么”带回研究中心。<a class="src" href="https://query.libretexts.org/%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87/%E5%9B%BE%E4%B9%A6%EF%BC%9A%E5%BF%83%E7%90%86%E5%AD%A6%E5%85%A5%E9%97%A8_1e%EF%BC%88OpenStax%EF%BC%89/01:_1%EF%BC%9A%E5%BF%83%E7%90%86%E5%AD%A6%E6%A6%82%E8%AE%BA/1.03:_%E5%BF%83%E7%90%86%E5%AD%A6%E5%8F%B2" target="_blank" rel="noopener">↗ OpenStax 心理学史</a></div></div>
+  </div>
+</section>
+
+<style>
+.kinds{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13em),1fr));gap:clamp(10px,1.4vw,20px);margin-top:1.2em}
+.kind{border-top:4px solid var(--ink);padding-top:.7em}
+.kind h3{font-size:1.05em}
+.kind p{margin:.3em 0 0;color:var(--mut);font-size:.92em}
+.ids{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,22em),1fr));gap:clamp(12px,1.4vw,20px);margin-top:1.6em}
+</style>
+<section class="sec tint" id="kinds">
+  <div class="wrap">
+    <span class="num">第 1 部分</span>
+    <h2>先分清四种东西</h2>
+    <p class="lede">心理学里常一起出现的名词，其实分属不同类别。弄混它们，是入门时最常见的困惑。</p>
+    <div class="kinds">
+      <div class="kind"><h3>学派</h3><p>一套看待“人是什么”的基本假设，像一副眼镜。例：精神分析、行为主义、人本主义。</p></div>
+      <div class="kind"><h3>人物</h3><p>提出或推动某个理论的人。例：弗洛伊德开创了精神分析，津巴多是做社会心理学实验的学者。</p></div>
+      <div class="kind"><h3>领域</h3><p>研究的题目或应用场景，不是立场。例：社会心理学、发展心理学、临床心理学。</p></div>
+      <div class="kind"><h3>疗法</h3><p>把某个学派的理论用于帮助人。例：认知行为疗法、来访者中心疗法、格式塔疗法。</p></div>
+    </div>
+    <div class="ids">
+      <div class="card"><h3>存在主义</h3><p class="meta">源自哲学 → 后来成为心理学取向和疗法</p><p>来自克尔凯郭尔、萨特等哲学家，关心死亡、自由、孤独与意义。弗兰克尔、罗洛·梅、亚隆把它带进心理治疗，通常归在人本主义阵营。</p></div>
+      <div class="card"><h3>格式塔</h3><p class="meta">学派 · 同名的两件事</p><p>格式塔心理学（1912 年起）研究知觉，主张“整体不等于部分之和”。格式塔疗法（1950 年代，皮尔斯）是一种强调此时此刻觉察的心理疗法。两者借用了同一个德语词，内容差别很大。</p></div>
+      <div class="card"><h3>弗洛伊德</h3><p class="meta">人物 · 精神分析创始人</p><p>提出潜意识、本我、自我、超我、防御机制等概念。他的很多具体主张今天已不被接受，但“早年经历和未被意识到的动机影响行为”这个方向，留在了心理动力学疗法中。</p></div>
+      <div class="card"><h3>津巴多</h3><p class="meta">人物 · 社会心理学领域，不是学派</p><p>以 1971 年斯坦福监狱实验闻名，研究情境如何影响行为。这个实验今天受到强烈质疑，详见第 6 部分。</p></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.sch{display:grid;gap:clamp(14px,1.6vw,24px);margin-top:1.4em}
+.sc{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr);gap:.4em clamp(16px,2.4vw,40px);padding-block:clamp(14px,1.6vw,24px);border-top:1px solid var(--rule)}
+.sc .hd{border-left:5px solid var(--cc);padding-left:.7em}
+.sc .hd h3{font-size:1.15em}
+.sc .hd .meta{margin-top:.2em}
+.sc .bd p:first-child{margin-top:0}
+.pill{display:inline-block;font-size:var(--sm);font-weight:700;color:var(--cc);margin-top:.3em}
+@media (max-width:760px){.sc{grid-template-columns:1fr}}
+</style>
+<section class="sec" id="schools">
+  <div class="wrap">
+    <span class="num">第 2 部分</span>
+    <h2>学派：每一派在回答什么问题</h2>
+    <p class="lede">按出现时间排列。每一派都写了它的核心问题、方法、留下的东西，以及主要批评。</p>
+    <div class="note"><span class="tag v">已核实</span><div>本部分年份、人物与主张均为心理学史教材中的通识内容。<a class="src" href="https://opentextbc.ca/h5ppsychology/chapter/history-of-psychology/" target="_blank" rel="noopener">↗ OpenStax 英文版</a> <a class="src" href="https://query.libretexts.org/%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87/%E5%BF%83%E7%90%86%E5%AD%A6%E5%85%A5%E9%97%A8_2e_(OpenStax)/01%3A_1%EF%BC%9A%E5%BF%83%E7%90%86%E5%AD%A6%E6%A6%82%E8%AE%BA/1.03%3A_%E5%BF%83%E7%90%86%E5%AD%A6%E5%8F%B2" target="_blank" rel="noopener">↗ 中文版</a></div></div>
+    <div class="sch">
+      <div class="sc" style="--cc:var(--c1)"><div class="hd"><h3>构造主义</h3><div class="meta">1879 年起 · 冯特、铁钦纳</div><span class="pill">已成为历史</span></div>
+        <div class="bd"><p><b>核心问题：</b>意识由哪些最基本的元素组成？就像化学把物质拆成元素。</p><p><b>方法：</b>让受过训练的观察者在严格控制的条件下报告自己的感受（内省），同时测量反应时间。</p><p><b>留下的东西：</b>心理学实验室和“用实验研究心理”的传统。<b>衰落原因：</b>内省报告很难在不同实验室之间得到一致结果；铁钦纳 1927 年去世后，这一派随之淡出。</p></div></div>
+      <div class="sc" style="--cc:var(--c1)"><div class="hd"><h3>机能主义</h3><div class="meta">1890 年代 · 詹姆斯、杜威</div><span class="pill">已融入后来的心理学</span></div>
+        <div class="bd"><p><b>核心问题：</b>心理活动有什么用？它怎样帮助人适应环境？受达尔文进化论影响。</p><p><b>代表作：</b>詹姆斯 1890 年的《心理学原理》，提出“意识流”。</p><p><b>留下的东西：</b>对个体差异、学习和教育的关注，推动了应用心理学。</p></div></div>
+      <div class="sc" style="--cc:var(--c2)"><div class="hd"><h3>精神分析</h3><div class="meta">1900 年起 · 弗洛伊德</div><span class="pill">演变为心理动力学，仍在使用</span></div>
+        <div class="bd"><p><b>核心主张：</b>行为受潜意识里的冲突与欲望驱动；人格由本我（本能）、自我（现实）、超我（道德）三部分互相拉扯；为了减轻焦虑，人会使用压抑、投射、合理化等防御机制。</p><p><b>方法：</b>自由联想、释梦、分析来访者对治疗师的“移情”。代表作《梦的解析》（1900）。</p><p><b>分支：</b>荣格（分析心理学：集体潜意识、原型、内外向）和阿德勒（个体心理学：自卑与超越）先后与弗洛伊德分道扬镳；后来又有自我心理学、客体关系学派（克莱因、温尼科特），以及鲍尔比的依恋理论。</p><p><b>主要批评：</b>很多概念难以用实验检验，早期理论建立在少量个案上。</p></div></div>
+      <div class="sc" style="--cc:var(--c1)"><div class="hd"><h3>格式塔心理学</h3><div class="meta">1912 年起 · 韦特海默、苛勒、考夫卡</div><span class="pill">思想融入知觉与认知研究</span></div>
+        <div class="bd"><p><b>核心主张：</b>人感知的是整体，整体不等于部分简单相加。韦特海默从“似动现象”出发：两盏灯先后闪烁，看起来像一个光点在移动。</p><p><b>知觉组织原则：</b>接近、相似、闭合、连续、图形与背景。苛勒还观察到黑猩猩解决问题时的“顿悟”。</p><p><b>命运：</b>代表人物在纳粹时期移居美国，加上行为主义当时在美国占主导，这一派在美国的影响受限。但它的思想进入了知觉研究、认知心理学和人本主义。</p></div></div>
+      <div class="sc" style="--cc:var(--c3)"><div class="hd"><h3>行为主义</h3><div class="meta">1913 年起 · 巴甫洛夫、华生、桑代克、斯金纳</div><span class="pill">20 世纪中期在美国占主导</span></div>
+        <div class="bd"><p><b>核心主张：</b>心理学要成为科学，就只研究能观察到的刺激和反应，不谈意识。</p><p><b>两种学习：</b>经典条件反射（巴甫洛夫：铃声与食物配对后，铃声本身就能引起流口水）；操作条件反射（斯金纳：行为之后的奖励或惩罚，改变这个行为再出现的可能）。</p><p><b>留下的东西：</b>行为疗法、暴露疗法、应用行为分析，以及教育和训练中的强化方法。</p><p><b>主要批评：</b>无法很好解释语言、思维这类内部过程。1959 年乔姆斯基对斯金纳《言语行为》的批评，常被看作认知革命的信号之一。</p></div></div>
+      <div class="sc" style="--cc:var(--c3)"><div class="hd"><h3>社会学习理论</h3><div class="meta">1960 年代 · 班杜拉</div><span class="pill">发展为社会认知理论</span></div>
+        <div class="bd"><p><b>核心主张：</b>人不必亲身受到奖惩，也能通过观察别人学习。这是行为主义和认知心理学之间的桥梁。</p><p><b>代表研究：</b>1961 年的波波玩偶实验；后来提出“自我效能感”，即一个人相信自己能做成某事的程度。</p></div></div>
+      <div class="sc" style="--cc:var(--c4)"><div class="hd"><h3>人本主义</h3><div class="meta">1950–60 年代 · 马斯洛、罗杰斯</div><span class="pill">“第三势力”</span></div>
+        <div class="bd"><p><b>核心主张：</b>人有自由意志和成长的倾向。人本主义反对精神分析的悲观决定论，也反对行为主义把人当作机器。</p><p><b>代表理论：</b>马斯洛的需求层次（生理、安全、归属、尊重、自我实现）；罗杰斯的来访者中心疗法，强调真诚、无条件积极关注、共情。</p><p><b>留下的东西：</b>今天几乎所有心理咨询都重视治疗关系，这一点很大程度上来自罗杰斯。</p></div></div>
+      <div class="sc" style="--cc:var(--c4)"><div class="hd"><h3>存在主义心理学</h3><div class="meta">1940 年代起 · 弗兰克尔、罗洛·梅、亚隆</div><span class="pill">疗法取向</span></div>
+        <div class="bd"><p><b>核心主张：</b>人终将面对几个无法回避的问题。亚隆把它们归纳为死亡、自由、孤独和无意义；焦虑往往来自对这些问题的回避。</p><p><b>代表：</b>弗兰克尔根据纳粹集中营经历写成《活出生命的意义》（1946），创立意义疗法；亚隆著《存在主义心理治疗》（1980）。</p></div></div>
+      <div class="sc" style="--cc:var(--c1)"><div class="hd"><h3>认知心理学</h3><div class="meta">1950 年代后期起 · 米勒、奈塞尔等</div><span class="pill">今天的主流</span></div>
+        <div class="bd"><p><b>核心主张：</b>把心智看作信息加工系统：信息怎样被注意、编码、储存、提取和使用。</p><p><b>标志：</b>米勒 1956 年关于短时记忆容量“7±2”的论文；奈塞尔 1967 年出版《认知心理学》，为这个方向命名。皮亚杰的认知发展理论也是重要来源。</p><p><b>今天：</b>与神经科学结合成认知神经科学，与经济学结合出行为经济学；认知行为疗法也建立在它之上。</p></div></div>
+      <div class="sc" style="--cc:var(--c5)"><div class="hd"><h3>生物心理学</h3><div class="meta">1940 年代起 · 赫布、斯佩里等</div><span class="pill">快速发展中</span></div>
+        <div class="bd"><p><b>核心主张：</b>从大脑、神经递质、激素和基因解释心理与行为。</p><p><b>代表：</b>赫布 1949 年提出神经元之间“一起放电，就会连在一起”的学习原理；斯佩里的裂脑研究在 1981 年获诺贝尔生理学或医学奖。脑成像技术让这一方向迅速扩展。</p></div></div>
+      <div class="sc" style="--cc:var(--c5)"><div class="hd"><h3>进化心理学</h3><div class="meta">1990 年代起 · 科斯米德斯、图比、巴斯</div><span class="pill">有争议</span></div>
+        <div class="bd"><p><b>核心主张：</b>心理机制和身体器官一样，是自然选择留下的适应。比如对蛇的快速恐惧、择偶偏好。</p><p><b>主要批评：</b>有些解释像是事后编出来的故事，很难用实验验证。</p></div></div>
+      <div class="sc" style="--cc:var(--c4)"><div class="hd"><h3>积极心理学</h3><div class="meta">1998 年起 · 塞利格曼</div><span class="pill">研究方向</span></div>
+        <div class="bd"><p><b>核心主张：</b>心理学不只要修补问题，也要研究什么让人过得好，比如幸福感、品格优势、心流。塞利格曼在担任美国心理学会主席期间倡导了这一方向。</p><p><b>主要批评：</b>部分流行的干预方法，效果在后续研究中被认为比最初宣传的小。</p></div></div>
+    </div>
+    <div class="note"><span class="tag i">推断</span><div>学过绘画的人会发现，格式塔的接近、相似、闭合、图形与背景，和构图、版式设计里常说的原则几乎一一对应。设计领域经常直接借用这些格式塔原则。</div></div>
+    <div class="note"><span class="tag o">观点</span><div>学术界对马斯洛需求层次的常见评价是：这个想法影响很大，但“必须先满足低层需求，才会追求高层需求”的严格顺序，缺少有力的实证支持。</div></div>
+  </div>
+</section>
+
+<style>
+.flt{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:1.2em 0}
+.flt input{flex:1 1 14em;min-height:48px;font:16px var(--sans);padding:0 14px;border:1px solid var(--rule);border-radius:10px;background:var(--card);color:var(--ink)}
+.chip{min-height:44px;padding:0 14px;border:1px solid var(--rule);border-radius:999px;background:var(--card);color:var(--ink);font:700 var(--sm)/1 var(--sans);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.plist{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,19em),1fr));gap:clamp(10px,1.2vw,18px)}
+.pc{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:14px 16px;border-top:4px solid var(--cc)}
+.pc h4{font-size:1.05em}
+.pc .meta{margin:.15em 0 .4em}
+.pc p{margin:0;font-size:.92em}
+.cnt{font-size:var(--sm);color:var(--mut)}
+</style>
+<section class="sec tint" id="people">
+  <div class="wrap">
+    <span class="num">第 3 部分</span>
+    <h2>人物：常被提起的 34 位</h2>
+    <p class="lede">可以按阵营筛选，也可以搜索名字或关键词。颜色对应图 1 的阵营。</p>
+    <div class="note"><span class="tag v">已核实</span><div>2002 年一项研究综合期刊引用、入门教材引用和同行问卷，评出“20 世纪最杰出的心理学家”，前四名依次是斯金纳、皮亚杰、弗洛伊德、班杜拉。<a class="src" href="https://www.apa.org/monitor/julaug02/studyranks" target="_blank" rel="noopener">↗ APA Monitor</a></div></div>
+    <div class="flt" role="group" aria-label="人物筛选">
+      <input id="pq" type="search" placeholder="搜索：依恋、荣格、记忆…" aria-label="搜索人物">
+      <button class="chip" data-c="" aria-pressed="true" type="button">全部</button>
+      <button class="chip" data-c="1" aria-pressed="false" type="button">意识与认知</button>
+      <button class="chip" data-c="2" aria-pressed="false" type="button">潜意识</button>
+      <button class="chip" data-c="3" aria-pressed="false" type="button">行为</button>
+      <button class="chip" data-c="4" aria-pressed="false" type="button">人本与存在</button>
+      <button class="chip" data-c="6" aria-pressed="false" type="button">社会与发展</button>
+    </div>
+    <p class="cnt" id="pcnt"></p>
+    <div class="plist" id="plist"></div>
+  </div>
+</section>
+
+<style>
+.same{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,20em),1fr));gap:clamp(10px,1.2vw,18px);margin-top:1em}
+.same .card{border-left:5px solid var(--cc)}
+.same q{display:block;font-weight:700;margin:.5em 0;quotes:"“" "”"}
+.say{font-size:1.15em;font-weight:800;padding:.8em 1em;background:var(--blk2);border-radius:12px;display:inline-block;margin-top:1em}
+</style>
+<section class="sec" id="therapy">
+  <div class="wrap">
+    <span class="num">第 4 部分</span>
+    <h2>心理治疗：几百种疗法，五大类</h2>
+    <div class="note"><span class="tag v">已核实</span><div>一种常见说法是心理疗法可能多达 400 种，但多数治疗师只遵循少数几种取向；在教材引用的一项调查里，比例最高的是“折衷”和“认知”取向。<a class="src" href="https://digfir-published.macmillanusa.com/gray7e/asset/img_ch17/c17_fig02.html" target="_blank" rel="noopener">↗ Gray《心理学》图 17.2</a></div></div>
+    <div class="note"><span class="tag v">已核实</span><div>美国心理学会把心理治疗取向归为五大类：精神分析与心理动力学、行为疗法、认知疗法、人本主义疗法、整合或整体疗法。很多治疗师会把几种取向结合起来，按来访者的需要调整。<a class="src" href="https://www.apa.org/topics/psychotherapy/approaches" target="_blank" rel="noopener">↗ APA</a> <a class="src" href="https://query.libretexts.org/%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87/%E5%BF%83%E7%90%86%E5%AD%A6%E5%85%A5%E9%97%A8_2e_(OpenStax)/16%3A_%E6%B2%BB%E7%96%97%E5%92%8C%E6%B2%BB%E7%96%97/16.03%3A_%E6%B2%BB%E7%96%97%E7%B1%BB%E5%9E%8B" target="_blank" rel="noopener">↗ OpenStax 中文</a></div></div>
+    <p class="say">来访者说：“我总觉得自己不够好。”</p>
+    <p class="meta">下面五张卡是示意，展示不同取向的治疗师可能从哪里切入，不是真实对话记录。</p>
+    <div class="same">
+      <div class="card" style="--cc:var(--c2)"><h3>心理动力学</h3><q>这种感觉最早什么时候出现？小时候家里是怎样的？</q><dl class="kv"><dt>看哪里</dt><dd>过去、潜意识、关系模式</dd><dt>治疗师</dt><dd>帮你看见没意识到的东西</dd><dt>节奏</dt><dd>通常较长</dd></dl></div>
+      <div class="card" style="--cc:var(--c3)"><h3>行为疗法</h3><q>在哪些情况下你会回避？我们从小目标开始练习。</q><dl class="kv"><dt>看哪里</dt><dd>可观察的行为和环境</dd><dt>技术</dt><dd>暴露、系统脱敏、强化</dd><dt>节奏</dt><dd>短程、结构化</dd></dl></div>
+      <div class="card" style="--cc:var(--c1)"><h3>认知 / 认知行为疗法</h3><q>“不够好”的证据是什么？有没有反例？</q><dl class="kv"><dt>看哪里</dt><dd>自动出现的想法和思维偏差</dd><dt>技术</dt><dd>思维记录、行为实验、家庭作业</dd><dt>节奏</dt><dd>短程，实证研究最多</dd></dl></div>
+      <div class="card" style="--cc:var(--c4)"><h3>人本主义</h3><q>听起来你一直对自己要求很严……那一定很累。</q><dl class="kv"><dt>看哪里</dt><dd>此刻的感受与自我接纳</dd><dt>技术</dt><dd>共情、无条件积极关注</dd><dt>包括</dt><dd>来访者中心、格式塔疗法、存在主义疗法</dd></dl></div>
+      <div class="card" style="--cc:var(--c5)"><h3>整合 / 折衷</h3><q>我们先处理眼前的想法，再看看它从哪里来。</q><dl class="kv"><dt>看哪里</dt><dd>按人和问题组合方法</dd><dt>现状</dt><dd>最常见的执业方式</dd></dl></div>
+    </div>
+    <div class="grid2" style="margin-top:clamp(20px,2.4vw,36px)">
+      <div><h3>五大类之外，常听到的</h3>
+        <p><b>CBT 的“第三浪潮”：</b>辩证行为疗法（DBT，林内翰）、接纳承诺疗法（ACT，海斯）、正念认知疗法（MBCT）。共同点是不只改变想法，也练习接纳和觉察。</p>
+        <p><b>家庭与系统治疗：</b>不把问题放在某一个人身上，而是看整个家庭或关系的互动。</p>
+        <p><b>表达性疗法：</b>艺术、音乐、戏剧、沙盘等。这些更多是治疗的形式，背后通常依托上面某一类理论。</p></div>
+      <div><h3>哪种疗法最好？</h3>
+        <div class="note" style="margin-top:.4em"><span class="tag v">已核实</span><div>Psychology Today 的疗法指南写道：对很多种困扰来说，不同疗法的效果可能相当接近。<a class="src" href="https://www.psychologytoday.com/us/basics/therapy/therapy-types-and-modalities" target="_blank" rel="noopener">↗ Psychology Today</a></div></div>
+        <div class="note"><span class="tag o">观点</span><div>学界有一种“共同因素”观点：治疗关系、来访者的期待、治疗师的投入等各疗法共有的因素，对效果的贡献很大。所以选治疗师时，你和对方合不合得来，往往和流派一样重要。</div></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec tint" id="fields">
+  <div class="wrap">
+    <span class="num">第 5 部分</span>
+    <h2>研究领域：心理学比你想的大得多</h2>
+    <div class="note"><span class="tag v">已核实</span><div>美国心理学会有 54 个分会。有的对应分支学科，比如实验、社会、临床心理学；有的按主题划分，比如老龄化、少数族裔、创伤。<a class="src" href="https://www.apa.org/about/division" target="_blank" rel="noopener">↗ APA</a></div></div>
+    <h3 style="margin-top:1.2em">基础研究：弄清规律</h3>
+    <div class="grid3" id="fbase" style="margin-top:.8em"></div>
+    <h3 style="margin-top:1.6em">应用领域：把规律用起来</h3>
+    <div class="grid3" id="fapp" style="margin-top:.8em"></div>
+  </div>
+</section>
+
+<style>
+.ex{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:.3em clamp(14px,2vw,32px);padding-block:clamp(14px,1.6vw,22px);border-top:1px solid var(--rule)}
+.ex .yr{font-weight:800;color:var(--acc);font-variant-numeric:tabular-nums;white-space:nowrap}
+.ex h3{font-size:1.08em}
+.ex p{margin:.35em 0 0}
+.ex .now{margin-top:.5em;padding:.6em .8em;background:var(--blk);border-radius:8px;font-size:.92em}
+.ex .now .tag{margin-right:.5em}
+@media (max-width:640px){.ex{grid-template-columns:1fr}}
+</style>
+<section class="sec" id="exps">
+  <div class="wrap">
+    <span class="num">第 6 部分</span>
+    <h2>经典实验：教科书里的 14 个故事，以及今天怎么看它们</h2>
+    <p class="lede">很多实验今天看来存在伦理问题，或者在重复研究中没有得到同样强的结果。灰色框里是后来的评价。</p>
+    <div id="exlist"></div>
+  </div>
+</section>
+
+<style>
+.cc{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,24em),1fr));gap:clamp(12px,1.6vw,24px);margin-top:1.2em}
+.cc .card h3{font-size:1.1em;margin-bottom:.3em}
+.cc ul{margin:.4em 0 0;padding-left:1.1em}
+.cc li{margin:.3em 0}
+</style>
+<section class="sec tint" id="concepts">
+  <div class="wrap">
+    <span class="num">第 7 部分</span>
+    <h2>核心概念：前面没讲到的几块拼图</h2>
+    <p class="lede">学派之外，心理学积累了一批跨学派的研究成果。下面是入门教材里几乎都会讲的部分。</p>
+    <div class="cc">
+      <div class="card"><h3>记忆：不是录像，是重建</h3><ul>
+        <li>艾宾浩斯 1885 年用无意义音节测出“遗忘曲线”：刚学完后忘得最快，之后逐渐变慢。</li>
+        <li>多重存储模型（1968）：感觉记忆 → 短时记忆 → 长时记忆。1974 年提出的“工作记忆”把短时记忆看作可以加工信息的工作台。</li>
+        <li>洛夫特斯 1974 年的车祸实验：问题里用“撞碎”（smashed）的人，一周后有 16% 说看到了碎玻璃，用“碰到”（hit）的只有 7%，而录像里根本没有碎玻璃。<a class="src" href="https://www.nationalacademies.org/read/10746/chapter/7" target="_blank" rel="noopener">↗ 美国国家科学院出版社</a></li></ul>
+        <div class="note" style="margin-bottom:0"><span class="tag v">已核实</span><div>这一系列研究让法庭更谨慎地对待目击证词。</div></div></div>
+      <div class="card"><h3>判断与决策：人不是完全理性的</h3><ul>
+        <li>卡尼曼与特沃斯基发现，人会用“启发式”走捷径，例如锚定效应、可得性启发，结果系统性地偏离概率原则。</li>
+        <li>前景理论：同样数额，损失带来的痛苦大于收益带来的快乐（损失厌恶）。</li>
+        <li>卡尼曼因把心理学研究引入经济学，获 2002 年诺贝尔经济学奖；特沃斯基已于 1996 年去世，未能同获。<a class="src" href="https://www.nobelprize.org/prizes/economic-sciences/2002/press-release/" target="_blank" rel="noopener">↗ 诺贝尔奖官网</a></li></ul></div>
+      <div class="card"><h3>人格：大五与 MBTI</h3><ul>
+        <li>研究界最常用的是“大五”模型：开放性、尽责性、外向性、宜人性、神经质。每一项都是连续的分数，而不是非此即彼的类型。</li>
+        <li>MBTI 把人分成 16 种类型，在大众中很流行，借用了荣格的类型概念，但不是荣格设计的。</li></ul>
+        <div class="note"><span class="tag d">发展中</span><div>批评者指出 MBTI 重测结果常常不同，类型划分缺乏统计支持；MBTI 的推广机构则回应说，最新版本信度良好，争议源于“类型论”与“特质论”的分歧。<a class="src" href="https://www.psychologytoday.com/us/blog/give-and-take/201309/goodbye-to-mbti-the-fad-that-wont-die" target="_blank" rel="noopener">↗ 批评方</a> <a class="src" href="https://www.myersbriggs.org/research-and-library/validity-reliability" target="_blank" rel="noopener">↗ 回应方</a></div></div></div>
+      <div class="card"><h3>智力：一个数字说不清</h3><ul>
+        <li>比奈和西蒙 1905 年编出第一套实用智力测验，最初是为了找出需要额外帮助的学生。</li>
+        <li>智商（IQ）是相对于同龄人群的标准分数，平均设为 100。</li>
+        <li>加德纳 1983 年提出“多元智能”（语言、逻辑数学、空间、音乐、身体动觉、人际、内省等）。</li></ul>
+        <div class="note" style="margin-bottom:0"><span class="tag o">观点</span><div>多元智能在教育界很受欢迎，但不少研究者认为它缺乏实证支持，更像对不同才能的分类，而不是相互独立的“智能”。</div></div></div>
+      <div class="card"><h3>情绪：先有身体反应，还是先有感受？</h3><ul>
+        <li>詹姆斯-兰格理论（1880 年代）：身体先反应，我们感知到身体变化才产生情绪，“因为发抖所以害怕”。</li>
+        <li>坎农-巴德理论（1920 年代）：身体反应和情绪体验同时发生。</li>
+        <li>沙赫特-辛格两因素理论（1962）：身体唤起加上对情境的解释，共同决定我们感到的是哪种情绪。</li></ul></div>
+      <div class="card"><h3>动机与发展</h3><ul>
+        <li>自我决定理论（德西、瑞安）：人有自主、胜任、关系三种基本心理需要，满足它们更容易产生内在动机。</li>
+        <li>皮亚杰的认知发展四阶段：感知运动期、前运算期、具体运算期、形式运算期。</li>
+        <li>埃里克森的人生八阶段：每个阶段面对一对核心冲突，例如青春期的“同一性对角色混乱”。</li>
+        <li>依恋类型：安斯沃思区分出安全型、回避型、矛盾型，后来研究者又补充了紊乱型。</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.big{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,11em),1fr));gap:clamp(10px,1.4vw,20px);margin:1.2em 0}
+.big div{border-top:4px solid var(--ink);padding-top:.5em}
+.big b{display:block;font-size:clamp(34px,calc(1rem + 2.6vw),60px);line-height:1.05;font-weight:900;font-variant-numeric:tabular-nums}
+.big b.r{color:var(--acc)}
+.big span{font-size:var(--sm);color:var(--mut)}
+.meth{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15em),1fr));gap:clamp(10px,1.2vw,18px);margin-top:1em}
+.meth div{padding:1em;background:var(--blk);border-radius:12px}
+.meth h4{font-size:1em}
+.meth p{margin:.3em 0 0;font-size:.9em}
+</style>
+<section class="sec" id="science">
+  <div class="wrap">
+    <span class="num">第 8 部分</span>
+    <h2>心理学是科学吗：方法、重复危机与改革</h2>
+    <h3 style="margin-top:1em">四种主要研究方法</h3>
+    <div class="meth">
+      <div><h4>实验</h4><p>随机分组、只改变一个条件，可以推断因果。缺点是实验室情境可能不像真实生活。</p></div>
+      <div><h4>相关研究</h4><p>看两个变量是否一起变化。相关不等于因果：吃冰淇淋多的季节溺水也多，背后是天气热。</p></div>
+      <div><h4>追踪研究</h4><p>长期跟踪同一批人，看早期特征怎样预测后来的结果，例如棉花糖实验的后续研究。</p></div>
+      <div><h4>个案与访谈</h4><p>深入了解少数个体，能提出新问题，但难以推广到所有人。</p></div>
+    </div>
+    <h3 style="margin-top:1.6em">2015 年：100 项研究重做一遍</h3>
+    <div class="big">
+      <div><b>100</b><span>项发表在三本心理学期刊上的研究被重新做一遍</span></div>
+      <div><b>97%</b><span>原研究报告了统计显著的结果</span></div>
+      <div><b class="r">36%</b><span>重复研究得到统计显著的结果</span></div>
+      <div><b class="r">½</b><span>重复研究的效应大小约为原研究的一半</span></div>
+    </div>
+    <div class="note"><span class="tag v">已核实</span><div>数据来自开放科学合作组织 2015 年发表在《科学》上的大规模重复项目。<a class="src" href="https://pubmed.ncbi.nlm.nih.gov/26315443/" target="_blank" rel="noopener">↗ PubMed 摘要</a></div></div>
+    <div class="note"><span class="tag d">发展中</span><div>此后心理学界推动了一系列改革：研究前公开登记假设和分析计划（预注册）、公开数据、多个实验室联合做大样本重复。改革仍在进行，不同领域进展不一。</div></div>
+    <div class="note"><span class="tag i">推断</span><div>读到“心理学研究发现……”时，可以问三个问题：样本多大？有没有被独立重复过？是实验还是相关研究？这三个问题能过滤掉不少夸大的说法。</div></div>
+  </div>
+</section>
+
+<style>
+.stack td::before{content:none}
+@media (max-width:640px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{border:0;padding:3px 0}.stack td::before{content:attr(data-l);display:block;font-size:var(--sm);color:var(--mut);font-weight:700}}
+</style>
+<section class="sec tint" id="jobs">
+  <div class="wrap">
+    <span class="num">第 9 部分</span>
+    <h2>心理学家、精神科医生、心理咨询师有什么不同</h2>
+    <div class="note"><span class="tag v">已核实</span><div>一个关键区别是：精神科医生是医学院毕业的医生，可以开药；心理学家通常有硕士或博士学位，做心理治疗和心理测验，在多数地区不能开药。<a class="src" href="https://www.merckmanuals.com/home/multimedia/table/types-of-mental-health-care-professionals" target="_blank" rel="noopener">↗ 默沙东诊疗手册</a> <a class="src" href="https://www.psychologytoday.com/us/therapy-guide/psychologist-vs-psychiatrist" target="_blank" rel="noopener">↗ Psychology Today</a></div></div>
+    <div class="scroll">
+      <table class="stack">
+        <thead><tr><th>职业</th><th>典型训练</th><th>主要工作</th><th>能否开药</th></tr></thead>
+        <tbody>
+          <tr><td data-l="职业"><b>精神科医生</b></td><td data-l="典型训练">医学院 + 精神科专科训练</td><td data-l="主要工作">诊断精神障碍、药物治疗，部分也做心理治疗</td><td data-l="能否开药">可以</td></tr>
+          <tr><td data-l="职业"><b>临床心理学家</b></td><td data-l="典型训练">心理学硕士或博士 + 临床实习</td><td data-l="主要工作">心理评估与测验、心理治疗、研究</td><td data-l="能否开药">多数地区不可以</td></tr>
+          <tr><td data-l="职业"><b>心理咨询师</b></td><td data-l="典型训练">通常为咨询、心理或社工相关硕士 + 督导实习</td><td data-l="主要工作">处理压力、关系、生活适应等问题</td><td data-l="能否开药">不可以</td></tr>
+          <tr><td data-l="职业"><b>临床社工</b></td><td data-l="典型训练">社会工作硕士 + 临床训练</td><td data-l="主要工作">心理社会评估、咨询、连接社区资源</td><td data-l="能否开药">不可以</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="note"><span class="tag i">推断</span><div>各国和地区对这些职业的资格要求差别很大，表中是常见的大致情况。实际选择时，可以先确认对方的执照和受训背景。</div></div>
+  </div>
+</section>
+
+<style>
+.books{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,20em),1fr));gap:clamp(10px,1.2vw,18px);margin-top:1em}
+.bk{padding:1em 1.1em;border:1px solid var(--rule);border-radius:12px;background:var(--card)}
+.bk h4{font-size:1.02em}
+.bk p{margin:.3em 0 0;font-size:.9em;color:var(--mut)}
+</style>
+<section class="sec" id="books">
+  <div class="wrap">
+    <span class="num">第 10 部分</span>
+    <h2>延伸阅读：从哪里继续</h2>
+    <div class="note"><span class="tag o">观点</span><div>下面都是教材或领域经典，不是励志书，按入门顺序排列。</div></div>
+    <div class="books">
+      <div class="bk"><h4>《心理学与生活》</h4><p>格里格、津巴多著。经典入门教材，覆盖本页几乎所有主题。</p></div>
+      <div class="bk"><h4>《心理学》</h4><p>迈尔斯著。另一本常用入门教材，案例多，适合自学。</p></div>
+      <div class="bk"><h4>《社会心理学》</h4><p>迈尔斯著。从众、服从、偏见、说服等主题的系统讲解。</p></div>
+      <div class="bk"><h4>《思考，快与慢》</h4><p>卡尼曼著。启发式、偏差和前景理论，由研究者本人写成。</p></div>
+      <div class="bk"><h4>《存在主义心理治疗》</h4><p>亚隆著。存在主义疗法的系统著作，适合想深入了解疗法的读者。</p></div>
+      <div class="bk"><h4>心理学史教材</h4><p>例如赫根汉的《心理学史导论》，按学派讲清来龙去脉。</p></div>
+    </div>
+  </div>
+</section>
+
+<style>
+#sources table{font-size:.85em}
+#sources td:first-child{white-space:nowrap;color:var(--mut);font-variant-numeric:tabular-nums}
+#sources a{color:var(--acc);font-weight:700;text-decoration:none;display:inline-flex;align-items:center;min-height:44px}
+#sources a:hover{text-decoration:underline}
+footer{padding-block:28px calc(28px + env(safe-area-inset-bottom));color:var(--mut);font-size:var(--sm);border-top:3px solid var(--ink)}
+.totop{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:calc(20px + env(safe-area-inset-bottom));width:52px;height:52px;border-radius:50%;border:1px solid var(--rule);background:var(--card);color:var(--ink);font:800 20px/1 var(--sans);cursor:pointer;opacity:0;pointer-events:none;transform:translateY(8px);transition:opacity .25s,transform .25s;z-index:30}
+.totop.show{opacity:1;pointer-events:auto;transform:none}
+</style>
+<section class="sec tint" id="sources">
+  <div class="wrap">
+    <span class="num">附录</span>
+    <h2>来源汇总</h2>
+    <p class="lede">页面中“已核实”的内容来自以下资料。中文资料优先使用 OpenStax 开放教材的中文版。</p>
+    <div class="scroll">
+      <table class="stack">
+        <thead><tr><th>#</th><th>来源</th><th>类型</th><th>语言</th><th>用于</th></tr></thead>
+        <tbody id="srcbody"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+<footer class="wrap">心理学地图 · 科普专题。内容整理于 2026 年 12 月；人物生卒、学派年份取自通行教材，研究争议部分可能随新研究更新。</footer>
+<button class="totop" id="totop" type="button" aria-label="回到顶部">↑</button>
+
+<script>
+{
+const root=document.documentElement;
+const tb=document.getElementById('theme');
+const setT=t=>{root.dataset.theme=t;tb.textContent=t==='dark'?'浅色':'深色';tb.setAttribute('aria-label',t==='dark'?'切换浅色模式':'切换深色模式');try{localStorage.setItem('psy-theme',t)}catch(e){}};
+let saved=null;try{saved=localStorage.getItem('psy-theme')}catch(e){}
+setT(saved==='dark'?'dark':(root.dataset.theme==='dark'&&!saved?'dark':'light'));
+tb.addEventListener('click',()=>setT(root.dataset.theme==='dark'?'light':'dark'));
+
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const A=1870,Z=2030,NOW=2026,pct=y=>((y-A)/(Z-A)*100).toFixed(2);
+const TL=[['构造主义',1879,1927,1927,1],['机能主义',1890,1930,1930,1],['精神分析',1900,1960,Z,2],['格式塔',1912,1950,Z,1],['行为主义',1913,1965,Z,3],['生物心理学',1949,Z,Z,5],['存在主义',1946,Z,Z,4],['人本主义',1955,1985,Z,4],['认知心理学',1956,Z,Z,1],['进化心理学',1990,Z,Z,5],['积极心理学',1998,Z,Z,4]];
+document.getElementById('tl').innerHTML=TL.map(([n,s,p,e,c])=>'<div class="lb">'+n+'</div><div class="tr"><span class="tail" style="left:'+pct(s)+'%;width:'+(pct(e)-pct(s)).toFixed(2)+'%;background:var(--c'+c+')"></span><span class="bar" style="left:'+pct(s)+'%;width:'+(pct(p)-pct(s)).toFixed(2)+'%;background:var(--c'+c+')"></span><span class="now" style="left:'+pct(NOW)+'%"></span></div>').join('');
+document.getElementById('ticks').innerHTML=[1890,1910,1930,1950,1970,1990,2010].map(y=>'<span style="left:'+pct(y)+'%">'+y+'</span>').join('');
+
+const P=[
+['冯特','Wilhelm Wundt','1832–1920 · 德国',1,'1879 年建立第一个心理学实验室，被称为“实验心理学之父”。'],
+['詹姆斯','William James','1842–1910 · 美国',1,'机能主义代表，《心理学原理》作者，提出“意识流”。'],
+['艾宾浩斯','Hermann Ebbinghaus','1850–1909 · 德国',1,'第一个用实验研究记忆的人，测出遗忘曲线。'],
+['比奈','Alfred Binet','1857–1911 · 法国',1,'与西蒙编制第一套实用智力测验（1905）。'],
+['弗洛伊德','Sigmund Freud','1856–1939 · 奥地利',2,'精神分析创始人：潜意识、本我/自我/超我、防御机制、释梦。'],
+['荣格','Carl Jung','1875–1961 · 瑞士',2,'分析心理学：集体潜意识、原型、内向与外向。'],
+['阿德勒','Alfred Adler','1870–1937 · 奥地利',2,'个体心理学：自卑与超越、社会兴趣。'],
+['埃里克森','Erik Erikson','1902–1994 · 德裔美国',2,'人生八阶段心理社会发展理论，提出“同一性危机”。'],
+['温尼科特','Donald Winnicott','1896–1971 · 英国',2,'客体关系学派，“足够好的母亲”“过渡性客体”。'],
+['巴甫洛夫','Ivan Pavlov','1849–1936 · 俄国',3,'经典条件反射；1904 年因消化生理研究获诺贝尔奖。'],
+['桑代克','Edward Thorndike','1874–1949 · 美国',3,'迷笼实验，提出“效果律”：带来满意结果的行为会被加强。'],
+['华生','John B. Watson','1878–1958 · 美国',3,'1913 年发表行为主义宣言；做过小艾伯特实验。'],
+['斯金纳','B. F. Skinner','1904–1990 · 美国',3,'操作条件反射、强化程序、斯金纳箱。'],
+['班杜拉','Albert Bandura','1925–2021 · 加拿大/美国',3,'观察学习、波波玩偶实验、自我效能感。'],
+['韦特海默','Max Wertheimer','1880–1943 · 德国',1,'格式塔心理学创始人之一，研究似动现象。'],
+['皮亚杰','Jean Piaget','1896–1980 · 瑞士',1,'儿童认知发展四阶段，强调儿童主动建构知识。'],
+['维果茨基','Lev Vygotsky','1896–1934 · 苏联',6,'社会文化理论，“最近发展区”。'],
+['米勒','George A. Miller','1920–2012 · 美国',1,'1956 年论文提出短时记忆容量约“7±2”，认知革命代表人物。'],
+['奈塞尔','Ulric Neisser','1928–2012 · 德裔美国',1,'1967 年出版《认知心理学》，为该领域命名。'],
+['卡尼曼','Daniel Kahneman','1934–2024 · 以色列/美国',1,'与特沃斯基研究启发式与偏差、前景理论；2002 年诺贝尔经济学奖。'],
+['洛夫特斯','Elizabeth Loftus','1944 年生 · 美国',1,'错误信息效应、虚假记忆研究，深刻影响了法庭对目击证词的看法。'],
+['马斯洛','Abraham Maslow','1908–1970 · 美国',4,'人本主义代表，需求层次理论、自我实现。'],
+['罗杰斯','Carl Rogers','1902–1987 · 美国',4,'来访者中心疗法：真诚、无条件积极关注、共情。'],
+['弗兰克尔','Viktor Frankl','1905–1997 · 奥地利',4,'集中营幸存者，意义疗法创始人。'],
+['亚隆','Irvin Yalom','1931 年生 · 美国',4,'存在主义心理治疗、团体治疗，也写心理小说。'],
+['贝克','Aaron Beck','1921–2021 · 美国',1,'认知疗法创始人，常被称为 CBT 之父。'],
+['塞利格曼','Martin Seligman','1942 年生 · 美国',4,'习得性无助研究；倡导积极心理学。'],
+['鲍尔比','John Bowlby','1907–1990 · 英国',6,'依恋理论创始人。'],
+['安斯沃思','Mary Ainsworth','1913–1999 · 美国/加拿大',6,'陌生情境实验，划分依恋类型。'],
+['勒温','Kurt Lewin','1890–1947 · 德裔美国',6,'社会心理学奠基人之一，“行为是人与环境的函数”。'],
+['费斯汀格','Leon Festinger','1919–1989 · 美国',6,'认知失调理论。'],
+['阿希','Solomon Asch','1907–1996 · 美国',6,'从众实验。'],
+['米尔格拉姆','Stanley Milgram','1933–1984 · 美国',6,'服从权威实验。'],
+['津巴多','Philip Zimbardo','1933–2024 · 美国',6,'斯坦福监狱实验；与格里格合著入门教材《心理学与生活》。']
+];
+const pl=document.getElementById('plist'),pc=document.getElementById('pcnt'),pq=document.getElementById('pq');
+let cat='';
+const ccol=c=>c===6?'var(--acc)':'var(--c'+c+')';
+const drawP=()=>{const q=pq.value.trim().toLowerCase();const r=P.filter(p=>(!cat||String(p[3])===cat)&&(!q||p.join(' ').toLowerCase().includes(q)));pc.textContent='显示 '+r.length+' / '+P.length+' 位';pl.innerHTML=r.length?r.map(p=>'<div class="pc" style="--cc:'+ccol(p[3])+'"><h4>'+esc(p[0])+' <span class="meta" style="font-weight:400">'+esc(p[1])+'</span></h4><div class="meta">'+esc(p[2])+'</div><p>'+esc(p[4])+'</p></div>').join(''):'<p class="meta">没有找到，换个关键词试试。</p>'};
+pq.addEventListener('input',drawP);
+document.querySelectorAll('.flt .chip').forEach(b=>b.addEventListener('click',()=>{cat=b.dataset.c;document.querySelectorAll('.flt .chip').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));drawP()}));
+drawP();
+
+const FB=[['实验/普通心理学','感知、学习、记忆、注意等基本规律'],['认知心理学','注意、记忆、语言、推理与决策'],['生理/神经心理学','大脑、激素、基因与行为的关系'],['发展心理学','从婴儿到老年的一生变化'],['社会心理学','他人在场如何改变我们：从众、服从、偏见、说服'],['人格心理学','人为什么彼此不同，如大五人格'],['比较心理学','动物行为，以及它与人类的异同'],['跨文化心理学','文化如何塑造心理，如个人主义与集体主义'],['心理测量学','设计测验与问卷，检验它们是否可靠有效']];
+const FA=[['临床/变态心理学','心理障碍的评估、诊断与治疗'],['咨询心理学','压力、关系、职业与生活适应'],['健康心理学','心理与身体疾病、生活习惯的关系'],['教育/学校心理学','学习效果与学生的心理支持'],['工业与组织心理学','招聘、领导力、团队与工作动机'],['司法/犯罪心理学','目击证词、犯罪行为、法庭评估'],['运动心理学','比赛压力、专注与动机'],['消费与广告心理学','人为什么买、怎样被说服'],['行为经济学','人在经济决策中的系统性偏差']];
+const fcard=f=>'<div class="card"><h4 style="font-size:1em">'+esc(f[0])+'</h4><p class="meta" style="margin:.3em 0 0">'+esc(f[1])+'</p></div>';
+document.getElementById('fbase').innerHTML=FB.map(fcard).join('');
+document.getElementById('fapp').innerHTML=FA.map(fcard).join('');
+
+const X=[
+['1890s','巴甫洛夫的狗','巴甫洛夫','每次喂食前响铃，多次之后，狗只听到铃声就会分泌唾液。','经典条件反射的基础，至今仍是学习理论的核心内容。','v',''],
+['1920','小艾伯特实验','华生、雷纳','让一名不到 1 岁的婴儿每次看到白鼠时都听到巨响，之后他见到白鼠就害怕，并泛化到其他毛茸茸的东西。','今天被视为严重违反研究伦理的例子，也没有为孩子消除恐惧。','o',''],
+['1930s','斯金纳箱','斯金纳','动物按下杠杆就得到食物，研究不同的奖励频率怎样塑造行为。','操作条件反射的基础，影响了教育、训练和行为疗法。','v',''],
+['1951','从众实验','阿希','比较线段长短。同组其他人都是实验助手，故意给出明显错误的答案，看真正的被试会不会跟着错。','许多人至少有一次跟随了多数人的错误答案，但也有不少人始终坚持正确答案。','v',''],
+['1958','恒河猴依恋实验','哈洛','幼猴可以选择有奶瓶的铁丝“母亲”，或柔软的布“母亲”。它们大部分时间抱着布母亲。','说明依恋不只是因为喂食，还有身体接触与安全感；这些实验也引发强烈的动物伦理争议。','o',''],
+['1959','认知失调实验','费斯汀格、卡尔史密斯','被试做完无聊任务后，收 1 美元或 20 美元去告诉别人“很有趣”。收 1 美元的人事后更倾向于真的认为任务有趣。','理由不足以解释自己的言行时，人会改变态度来减轻失调感。','v',''],
+['1961','波波玩偶实验','班杜拉等','儿童看到成人打充气玩偶后，自己也更会模仿着攻击它。','观察学习的经典证据。批评者指出，打玩偶不等同于真实的攻击行为。','v',''],
+['1961–63','服从实验','米尔格拉姆','实验者命令被试对答错题的“学生”施加越来越强的电击（实际是假的，“学生”是演员）。首次正式实验中，40 人里有 26 人（65%）一直加到最高的 450 伏。','结果在多个国家的变体实验中大体相近；欺骗被试、造成痛苦等伦理问题受到批评。','d','https://www.psy.miami.edu/_assets/pdf/rpo-articles/milgram-1963.pdf'],
+['1967','习得性无助','塞利格曼、迈尔','狗反复遭受无法逃避的电击后，即使后来可以逃，也常常不再尝试。','曾被用来解释抑郁。2016 年两位作者重新解读：被动其实是默认反应，人和动物学到的是“控制”。','d',''],
+['1968','旁观者效应','达利、拉塔内','让被试通过对讲机听到另一位参与者似乎突然发病。被试以为听到的人越多，就越少、越晚出手帮忙。','责任分散效应被广泛重复验证，也有研究指出真实冲突中常常有人出手。','v',''],
+['1970s','陌生情境实验','安斯沃思','观察 1 岁左右的婴儿在母亲离开、陌生人出现、母亲回来时的反应。','据此划分安全型、回避型、矛盾型依恋，后来又补充了紊乱型；至今仍是依恋研究的标准方法。','v',''],
+['1970s','棉花糖实验','米歇尔等','孩子可以马上吃一颗糖，也可以等一会儿得到两颗。追踪发现，能等更久的孩子后来平均表现更好。','2018 年一项用更大、更多样样本的研究发现，考虑家庭背景等因素后，预测力明显变小。','d','https://www.psychologicalscience.org/publications/observer/obsonline/a-new-approach-to-the-marshmallow-test-yields-complex-findings.html'],
+['1971','斯坦福监狱实验','津巴多','大学生被随机分成“看守”和“囚犯”，在地下室的模拟监狱生活。原计划两周，第 6 天提前终止。','2019 年勒特克西耶根据档案指出，看守曾被引导要表现得强硬，数据收集也不完整；这项实验不再被视为“情境必然让人变坏”的证据。','d','https://doi.org/10.1037/amp0000401'],
+['1974','车祸记忆实验','洛夫特斯、帕尔默','看完车祸录像后，问题措辞不同（“撞碎”还是“碰到”），被试估计的车速和“看到碎玻璃”的比例都不同。','记忆会被事后信息改写，这一发现深刻影响了法庭对目击证词的处理。','v','https://www.nationalacademies.org/read/10746/chapter/7']
+];
+const TG={v:['已核实','v'],o:['观点','o'],d:['发展中','d']};
+document.getElementById('exlist').innerHTML=X.map(x=>{const t=TG[x[5]];return '<div class="ex"><div class="yr">'+esc(x[0])+'</div><div><h3>'+esc(x[1])+' <span class="meta" style="font-weight:400">'+esc(x[2])+'</span></h3><p>'+esc(x[3])+'</p><div class="now"><span class="tag '+t[1]+'">'+t[0]+'</span>'+esc(x[4])+(x[6]?' <a class="src" href="'+esc(x[6])+'" target="_blank" rel="noopener">↗ 来源</a>':'')+'</div></div></div>'}).join('');
+
+const S=[
+['OpenStax《心理学导论》中文版 1.3 心理学史','开放教材','中文','学派历史、冯特、格式塔、行为主义','https://query.libretexts.org/%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87/%E5%BF%83%E7%90%86%E5%AD%A6%E5%85%A5%E9%97%A8_2e_(OpenStax)/01%3A_1%EF%BC%9A%E5%BF%83%E7%90%86%E5%AD%A6%E6%A6%82%E8%AE%BA/1.03%3A_%E5%BF%83%E7%90%86%E5%AD%A6%E5%8F%B2'],
+['OpenStax《心理学导论》中文版 16.3 治疗类型','开放教材','中文','心理治疗类型','https://query.libretexts.org/%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87/%E5%BF%83%E7%90%86%E5%AD%A6%E5%85%A5%E9%97%A8_2e_(OpenStax)/16%3A_%E6%B2%BB%E7%96%97%E5%92%8C%E6%B2%BB%E7%96%97/16.03%3A_%E6%B2%BB%E7%96%97%E7%B1%BB%E5%9E%8B'],
+['OpenStax Psychology: History of Psychology','开放教材','英文','学派历史','https://opentextbc.ca/h5ppsychology/chapter/history-of-psychology/'],
+['APA: Different approaches to psychotherapy','学会官网','英文','五大类治疗取向','https://www.apa.org/topics/psychotherapy/approaches'],
+['Gray《Psychology》图 17.2','教材','英文','“约 400 种疗法”与治疗师取向调查','https://digfir-published.macmillanusa.com/gray7e/asset/img_ch17/c17_fig02.html'],
+['Psychology Today: Therapy Types and Modalities','专业媒体','英文','不同疗法效果相近','https://www.psychologytoday.com/us/basics/therapy/therapy-types-and-modalities'],
+['APA Divisions','学会官网','英文','54 个分会','https://www.apa.org/about/division'],
+['APA Monitor: Study ranks the top 20th century psychologists','学会刊物','英文','最杰出心理学家排名','https://www.apa.org/monitor/julaug02/studyranks'],
+['Stanford Report: Philip Zimbardo 讣告','大学官网','英文','津巴多生平','https://news.stanford.edu/stories/2024/10/philip-zimbardo-the-psychologist-behind-stanford-prison-experiment-dies-at-age-91'],
+['Le Texier (2019) Debunking the Stanford Prison Experiment, American Psychologist','学术论文','英文','斯坦福监狱实验的批评','https://doi.org/10.1037/amp0000401'],
+['Milgram (1963) Behavioral Study of Obedience','原始论文','英文','服从实验','https://www.psy.miami.edu/_assets/pdf/rpo-articles/milgram-1963.pdf'],
+['APS Observer: A new approach to the marshmallow test','学会刊物','英文','棉花糖实验重复研究','https://www.psychologicalscience.org/publications/observer/obsonline/a-new-approach-to-the-marshmallow-test-yields-complex-findings.html'],
+['National Academies Press: Memory, the key to consciousness','科学院出版物','英文','洛夫特斯车祸记忆实验','https://www.nationalacademies.org/read/10746/chapter/7'],
+['NobelPrize.org: 2002 经济学奖新闻稿','官方','英文','卡尼曼获奖','https://www.nobelprize.org/prizes/economic-sciences/2002/press-release/'],
+['Open Science Collaboration (2015), Science · PubMed','学术论文','英文','重复危机数据','https://pubmed.ncbi.nlm.nih.gov/26315443/'],
+['Psychology Today: Goodbye to MBTI（Adam Grant）','专业媒体','英文','MBTI 批评方','https://www.psychologytoday.com/us/blog/give-and-take/201309/goodbye-to-mbti-the-fad-that-wont-die'],
+['Myers & Briggs Foundation: Validity and reliability','机构官网','英文','MBTI 回应方','https://www.myersbriggs.org/research-and-library/validity-reliability'],
+['Merck Manual: Types of mental health care professionals','医学手册','英文','职业区别','https://www.merckmanuals.com/home/multimedia/table/types-of-mental-health-care-professionals'],
+['Psychology Today: Psychologist vs psychiatrist','专业媒体','英文','职业区别','https://www.psychologytoday.com/us/therapy-guide/psychologist-vs-psychiatrist']
+];
+document.getElementById('srcbody').innerHTML=S.map((s,i)=>'<tr><td data-l="#">'+(i+1)+'</td><td data-l="来源"><a href="'+esc(s[4])+'" target="_blank" rel="noopener">'+esc(s[0])+' ↗</a></td><td data-l="类型">'+esc(s[1])+'</td><td data-l="语言">'+esc(s[2])+'</td><td data-l="用于">'+esc(s[3])+'</td></tr>').join('');
+
+const tt=document.getElementById('totop');
+const onS=()=>tt.classList.toggle('show',window.scrollY>300);
+window.addEventListener('scroll',onS,{passive:true});onS();
+tt.addEventListener('click',()=>window.scrollTo({top:0,behavior:'smooth'}));
+
+const links=[...document.querySelectorAll('#navin a')];
+const secs=links.map(a=>document.querySelector(a.getAttribute('href'))).filter(Boolean);
+if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){links.forEach(a=>{const on=a.getAttribute('href')==='#'+e.target.id;a.classList.toggle('on',on);if(on&&a.scrollIntoView)a.parentElement.scrollTo({left:a.offsetLeft-16,behavior:'smooth'})})}})},{rootMargin:'-30% 0px -60% 0px'});secs.forEach(s=>io.observe(s))}
+}
+</script>
+</body>
+</html>
