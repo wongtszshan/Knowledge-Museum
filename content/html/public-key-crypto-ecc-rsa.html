@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>公钥密码图解：椭圆曲线与 RSA</title>
+<style>
+:root{
+--bg:#F6F5F9;--ink:#2B2734;--ink2:#6D6779;--ink3:#A49EAF;--line:#E7E3EE;--block:#F1EEF6;--block2:#FBF0F3;--card:#FFFFFF;--plot:#FBFAFD;
+--accent:#C0425E;--onaccent:#FFFFFF;--plum:#7A5BA8;--plumL:#D8CCEA;--ochre:#C58A2B;--dot:#3D3747;--mute:#DAD5E2;
+--t-fix-bg:#EDEAF2;--t-fix:#4A4555;--t-rand-bg:#EEE6F8;--t-rand:#5E3F8E;--t-calc-bg:#FBF1DF;--t-calc:#86591A;--t-any-bg:#FFFFFF;--t-any:#6D6779;
+--i-ver-bg:#EEE6F8;--i-ver:#5E3F8E;
+--shadow:0 1px 2px rgba(43,31,64,.04),0 10px 30px -12px rgba(43,31,64,.14);
+--shadow-lg:0 2px 4px rgba(43,31,64,.04),0 24px 60px -24px rgba(60,35,90,.22);
+--fs:clamp(18px, 14px + 0.85vw, 26px);--col:36em;
+}
+[data-theme=dark]{
+--bg:#16131C;--ink:#EEEAF4;--ink2:#B3ABC0;--ink3:#7E768C;--line:#2D2837;--block:#221E2B;--block2:#2A1E27;--card:#1E1A26;--plot:#1A1721;
+--accent:#F2809A;--onaccent:#1E1A26;--plum:#BDA2E6;--plumL:#4D3E66;--ochre:#EBBA68;--dot:#E8E3EF;--mute:#3A3446;
+--t-fix-bg:#2C2736;--t-fix:#DCD6E6;--t-rand-bg:#362A4C;--t-rand:#DCCBF6;--t-calc-bg:#3D301A;--t-calc:#F1D094;--t-any-bg:#1E1A26;--t-any:#B3ABC0;
+--i-ver-bg:#362A4C;--i-ver:#DCCBF6;
+--shadow:0 1px 2px rgba(0,0,0,.3),0 12px 32px -14px rgba(0,0,0,.6);
+--shadow-lg:0 2px 4px rgba(0,0,0,.3),0 24px 60px -24px rgba(0,0,0,.7);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC","Source Han Sans SC","Helvetica Neue",Arial,sans-serif;font-size:var(--fs);line-height:1.85;overflow-x:hidden;padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right);font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+h1,h2,h3{line-height:1.32;letter-spacing:.01em;color:var(--ink)}
+h1{font-size:clamp(28px, 20px + 1.5vw, 44px);font-weight:600;margin:0 0 .3em;letter-spacing:.02em}
+h2{font-size:clamp(22px, 17px + .9vw, 32px);font-weight:600;margin:0 0 .6em}
+h3{font-size:clamp(19px, 15px + .55vw, 26px);font-weight:600;margin:1.7em 0 .5em}
+p{margin:.75em 0}
+a{color:var(--accent);text-underline-offset:3px}
+b{font-weight:600}
+:focus-visible{outline:2.5px solid var(--plum);outline-offset:2px;border-radius:8px}
+.wrap{max-width:1040px;margin:0 auto;padding:0 22px}
+section>p,section>ul,section>h2,section>h3,section>.callout,section>.info,section>.legend,.parthead p{max-width:var(--col)}
+
+/* hero */
+.herobg{position:relative;overflow:hidden}
+.herobg::before{content:"";position:absolute;inset:-30% -10% auto auto;width:70vw;max-width:900px;aspect-ratio:1;background:radial-gradient(closest-side,rgba(192,66,94,.14),rgba(122,91,168,.10) 55%,transparent 75%);pointer-events:none;z-index:0}
+[data-theme=dark] .herobg::before{background:radial-gradient(closest-side,rgba(242,128,154,.16),rgba(189,162,230,.10) 55%,transparent 75%)}
+header.top{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:32px;align-items:center;padding:56px 0 44px}
+.hero-sub{font-size:1.06em;color:var(--plum);margin:.1em 0 1em;font-weight:500}
+.lede{color:var(--ink2)}
+.hero-links{display:flex;flex-wrap:wrap;gap:12px;margin-top:1.4em}
+.hero-fig{background:color-mix(in srgb,var(--card) 78%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid color-mix(in srgb,var(--card) 60%,var(--line));border-radius:32px;padding:20px;box-shadow:var(--shadow-lg)}
+.hero-fig svg{width:100%;display:block}
+.hero-cap{font-size:.72em;color:var(--ink2);margin:.6em .3em 0;line-height:1.65}
+
+/* nav */
+nav.bar{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 80%,transparent);-webkit-backdrop-filter:saturate(1.5) blur(18px);backdrop-filter:saturate(1.5) blur(18px);border-bottom:1px solid color-mix(in srgb,var(--line) 70%,transparent);padding-top:env(safe-area-inset-top)}
+nav.bar .in{max-width:1040px;margin:0 auto;display:flex;align-items:center;gap:8px;padding:0 12px}
+nav.bar .links{display:flex;gap:2px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;flex:1;min-width:0;padding:6px 0}
+nav.bar .links::-webkit-scrollbar{display:none}
+nav.bar a{display:flex;align-items:center;min-height:40px;padding:0 13px;border-radius:999px;white-space:nowrap;text-decoration:none;color:var(--ink2);font-size:clamp(14px, 12.5px + .25vw, 17px);font-weight:500;transition:background .2s,color .2s}
+nav.bar a:hover{color:var(--ink)}
+nav.bar a.active{color:var(--plum);background:var(--t-rand-bg)}
+nav.bar .sep{flex:0 0 1px;align-self:center;height:18px;background:var(--line);margin:0 6px}
+.themebtn{flex:0 0 auto;min-height:44px;min-width:44px;border:1px solid var(--line);background:var(--card);color:var(--ink2);border-radius:999px;font-size:14px;cursor:pointer;padding:0 14px;font-family:inherit;box-shadow:var(--shadow)}
+
+/* sections */
+section{padding:60px 0 8px}
+.secno{display:inline-flex;align-items:center;justify-content:center;min-width:1.75em;height:1.75em;padding:0 .45em;margin-right:.55em;border-radius:999px;background:linear-gradient(135deg,var(--accent),var(--plum));color:#fff;font-size:.6em;font-weight:600;vertical-align:.2em;box-shadow:0 4px 12px -4px color-mix(in srgb,var(--accent) 60%,transparent)}
+.parthead{position:relative;overflow:hidden;margin:72px 0 0;padding:44px 40px 40px;border-radius:36px;background:linear-gradient(135deg,#2E2640 0%,#4B3260 55%,#6B3552 100%);color:#F6F2FA;box-shadow:var(--shadow-lg)}
+.parthead::after{content:"";position:absolute;right:-80px;top:-80px;width:320px;height:320px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,255,255,.16),transparent);pointer-events:none}
+.parthead h2{color:#FFFFFF;margin-bottom:.3em;position:relative}
+.parthead .kicker{color:#E7D9F3;font-size:.72em;font-weight:500;margin-bottom:.4em;position:relative}
+.parthead .lede{color:#E9E1F1;position:relative}
+.kicker{font-size:.72em;font-weight:500;color:var(--plum)}
+
+/* tags */
+.tag{display:inline-block;font-size:.6em;line-height:1.6;padding:1px 10px;border-radius:999px;font-weight:600;white-space:nowrap;vertical-align:.16em;letter-spacing:.02em}
+.fix{background:var(--t-fix-bg);color:var(--t-fix)}
+.rand{background:var(--t-rand-bg);color:var(--t-rand)}
+.calc{background:var(--t-calc-bg);color:var(--t-calc)}
+.any{background:var(--t-any-bg);color:var(--t-any);box-shadow:inset 0 0 0 1px var(--ink3)}
+.ver{background:var(--i-ver-bg);color:var(--i-ver)}
+.legend{display:flex;flex-wrap:wrap;gap:10px 18px;margin:1em 0;font-size:.8em;color:var(--ink2)}
+
+/* roles */
+.roles{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin:1.5em 0}
+.role{background:var(--card);border-radius:24px;padding:20px 20px 18px;display:flex;flex-direction:column;gap:6px;box-shadow:var(--shadow)}
+.role .sym{font-size:1.22em;font-weight:600;letter-spacing:.02em;order:2}
+.role .tag{align-self:flex-start;order:1}
+.role p{margin:0;font-size:.8em;color:var(--ink2);line-height:1.75;order:3}
+
+/* callout */
+.callout{border-radius:24px;padding:18px 22px;margin:1.6em 0;background:linear-gradient(135deg,var(--block2),var(--block));color:var(--ink)}
+
+/* figures */
+.fig{border-radius:30px;padding:20px 20px 18px;margin:24px 0 30px;background:var(--card);box-shadow:var(--shadow-lg)}
+.figlab{font-size:.74em;color:var(--ink2);margin:2px 4px 14px;display:flex;gap:.7em;align-items:baseline}
+.figlab b{color:var(--plum);font-weight:600}
+.fig svg{width:100%;max-width:560px;display:block;margin:0 auto;background:var(--plot);border-radius:20px;touch-action:manipulation}
+.cap{font-size:.74em;color:var(--ink2);margin:.8em auto 0;text-align:center;max-width:36em;line-height:1.65}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:14px 0}
+.btn{min-height:44px;padding:6px 20px;font-size:max(16px,.74em);border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;cursor:pointer;font-family:inherit;font-weight:500;transition:background .2s,border-color .2s,box-shadow .2s,transform .1s}
+.btn:hover{border-color:var(--ink3);box-shadow:var(--shadow)}
+.btn:active{transform:scale(.98)}
+.btn.pri{background:linear-gradient(135deg,#3A2F4B,#5A3B6E);color:#fff;border-color:transparent;box-shadow:0 8px 20px -10px rgba(74,50,96,.7)}
+[data-theme=dark] .btn.pri{background:linear-gradient(135deg,#BDA2E6,#F2809A);color:#1E1A26}
+.btn.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#s4chips,#s5chips,#r9sizes{background:var(--block);border-radius:22px;padding:5px;gap:2px;display:inline-flex;flex-wrap:wrap;max-width:100%}
+#s4chips .btn,#s5chips .btn,#r9sizes .btn{border:0;background:transparent;white-space:nowrap;padding:6px 15px;color:var(--ink2)}
+#s4chips .btn:hover,#s5chips .btn:hover,#r9sizes .btn:hover{box-shadow:none;color:var(--ink)}
+#s4chips .btn.on,#s5chips .btn.on{background:var(--card);color:var(--plum);box-shadow:var(--shadow)}
+input[type=range]{flex:1;min-width:150px;height:44px;accent-color:var(--plum)}
+input[type=text]{min-height:44px;font-size:max(16px,.76em);padding:6px 18px;border:1px solid var(--line);border-radius:999px;background:var(--plot);color:var(--ink);font-family:inherit;flex:1;min-width:0;transition:border-color .2s,box-shadow .2s}
+input[type=text]:focus{outline:none;border-color:var(--plum);box-shadow:0 0 0 4px color-mix(in srgb,var(--plum) 15%,transparent)}
+.sel{min-height:44px;font-size:max(16px,.76em);padding:4px 14px;border:1px solid var(--line);border-radius:999px;background:var(--plot);color:var(--ink);font-family:inherit}
+.lab{font-size:.76em;color:var(--ink2);min-width:4.5em}
+.chk{display:flex;align-items:center;gap:8px;min-height:44px;font-size:.76em;color:var(--ink2);cursor:pointer}
+.chk input{width:20px;height:20px;accent-color:var(--plum)}
+.log{background:var(--block);border-radius:20px;padding:16px 18px;font-size:.78em;line-height:1.8;margin-top:14px;min-height:3.4em;overflow-wrap:anywhere}
+.log b{color:var(--accent);font-weight:600}
+.err{color:var(--accent);font-size:.74em;min-height:1.3em;padding-left:6px}
+ul{padding-left:1.2em}li{margin:.35em 0}
+li::marker{color:var(--plum)}
+
+/* tables */
+.tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:18px 0;border-radius:24px;background:var(--card);box-shadow:var(--shadow)}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:.78em}
+th,td{text-align:left;padding:13px 16px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--plum);background:var(--block)}
+tr:last-child td{border-bottom:0}
+td:first-child{font-weight:500}
+.mono{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:.86em;overflow-wrap:anywhere;word-break:break-all}
+
+/* bars */
+.bars{display:flex;flex-direction:column;gap:18px;margin:20px 0;background:var(--card);border-radius:26px;padding:22px 22px 20px;box-shadow:var(--shadow)}
+.barrow .bl{font-size:.78em;font-weight:500}
+.barrow .bt{height:10px;background:var(--block);border-radius:6px;overflow:hidden;margin:7px 0 4px}
+.barrow .bf{height:100%;background:linear-gradient(90deg,var(--plumL),var(--plum));border-radius:6px}
+.barrow:last-child .bf{background:linear-gradient(90deg,var(--plum),var(--accent))}
+.barrow .bm{font-size:.72em;color:var(--ink2)}
+
+/* info rows */
+.info{display:flex;gap:16px;align-items:flex-start;padding:16px 0;border-bottom:1px solid var(--line)}
+.info:last-of-type{border-bottom:0}
+.info .tc{flex:0 0 5em;padding-top:.15em}
+.info .tx{flex:1;min-width:0}
+.src{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;padding:0 12px;margin-left:6px;border:1px solid var(--line);border-radius:999px;text-decoration:none;font-size:.72em;color:var(--plum);background:var(--card);vertical-align:middle;transition:box-shadow .2s}
+.src:hover{box-shadow:var(--shadow)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+.two svg{max-width:100%}
+.svg-t{fill:var(--ink);font-family:inherit}
+.svg-t2{fill:var(--ink2);font-family:inherit}
+#totop{position:fixed;right:max(16px, env(safe-area-inset-right));bottom:calc(18px + env(safe-area-inset-bottom));width:50px;height:50px;border-radius:50%;border:0;background:linear-gradient(135deg,#3A2F4B,#5A3B6E);color:#fff;font-size:20px;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .3s;z-index:30;box-shadow:0 10px 24px -8px rgba(74,50,96,.6)}
+#totop.show{opacity:1;pointer-events:auto}
+#src{padding-bottom:20px}
+footer{padding:36px 0 calc(96px + env(safe-area-inset-bottom));color:var(--ink3);font-size:.7em;margin-top:40px}
+@media (max-width:760px){
+ header.top{grid-template-columns:minmax(0,1fr);padding:30px 0 28px;gap:22px}
+ .herobg::before{width:140vw;inset:auto -40% 0 auto}
+ .two{grid-template-columns:minmax(0,1fr)}
+ .info{flex-direction:column;gap:6px}
+ .info .tc{flex:none}
+ .fig{padding:14px 12px 14px;margin:20px -8px 24px;border-radius:24px}
+ .fig svg{border-radius:16px}
+ section{padding:46px 0 4px}
+ .parthead{padding:32px 24px 28px;border-radius:28px;margin-top:56px}
+ .role{border-radius:20px}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+a.btn{display:inline-flex;align-items:center;text-decoration:none}
+</style>
+</head>
+<body>
+
+<div class="herobg"><div class="wrap">
+<header class="top">
+<div>
+<h1>公钥密码图解</h1>
+<p class="hero-sub">椭圆曲线与 RSA：正着算很快，反着推很难</p>
+<p class="lede">第一篇从一个 11 格的时钟讲到比特币用的椭圆曲线，第二篇讲网站证书常用的 RSA。每个字母都会标明它是固定不变的，还是每个人随机选的，还是算出来的。</p>
+<div class="hero-links"><a class="btn pri" href="#partA">从椭圆曲线开始</a><a class="btn" href="#partB">直接看 RSA</a></div>
+</div>
+<figure class="hero-fig" style="margin:0">
+<svg id="heroClock" viewBox="0 0 320 320" role="img" aria-label="11 格时钟，从 2 出发每步乘 2 取余，红线显示最近几步的跳跃"></svg>
+<figcaption class="hero-cap">从 2 出发，每一步乘 2，再除以 11 取余。往前走很容易；只看现在停在哪一格，却说不出走了几步。</figcaption>
+</figure>
+</header>
+</div></div>
+
+<nav class="bar" aria-label="章节导航">
+<div class="in">
+<div class="links">
+<a href="#s0">0 角色</a><a href="#s1">1 时钟</a><a href="#s2">2 对照</a><a href="#s3">3 加法</a><a href="#s4">4 折叠</a><a href="#s5">5 从 G 出发</a><a href="#s6">6 2²⁵⁶</a><a href="#s7">7 猜私钥</a><span class="sep" aria-hidden="true"></span><a href="#s8">8 RSA 角色</a><a href="#s9">9 乘与拆</a><a href="#s10">10 时钟乘方</a><a href="#s11">11 造钥匙</a><a href="#s12">12 攻击者</a><a href="#s13">13 规模</a><a href="#s14">14 对照</a><a href="#src">来源</a>
+</div>
+<button class="themebtn" id="theme" aria-label="切换深色模式">深色</button>
+</div>
+</nav>
+
+<main class="wrap">
+<div class="parthead" id="partA"><div class="kicker">第一篇</div><h2 style="padding-top:0">椭圆曲线：知道终点，猜不出走了几步</h2></div>
+
+<section id="s0">
+<h2><span class="secno">0</span>先认识所有角色</h2>
+<p>下面这些字母会反复出现。看颜色标签就知道它是哪一类：</p>
+<div class="legend">
+<span><span class="tag fix">固定</span> 全世界一样，永远不变</span>
+<span><span class="tag rand">每人随机</span> 每个钱包随机抽一次，抽完就不变</span>
+<span><span class="tag calc">算出来的</span> 由别的值决定，不用选</span>
+<span><span class="tag any">随便选</span> 只是教学示范用</span>
+</div>
+<div class="roles">
+<div class="role"><span class="sym">y² = x³ + 7</span><span class="tag fix">固定</span><p>曲线的公式。比特币从诞生到现在一直用这一条，从来没变过，也不会因为某个人而改变。</p></div>
+<div class="role"><span class="sym">p</span><span class="tag fix">固定</span><p>“时钟有多少格”，也就是取余数时除以的那个数。比特币里是一个 78 位的质数；本页演示用 11、17、97 这样的小数字。</p></div>
+<div class="role"><span class="sym">G</span><span class="tag fix">固定</span><p>起点。曲线上一个公开的点，所有人都从同一个 G 出发。</p></div>
+<div class="role"><span class="sym">n</span><span class="tag fix">固定</span><p>从 G 出发一直加 G，加 n 次会回到“零点”，再加一次又回到 G。n 就是“绕一圈要几步”。</p></div>
+<div class="role"><span class="sym">k</span><span class="tag rand">每人随机</span><p>私钥。从 1 到 n−1 里随机抽一个数。你的钱包抽一次，以后一直用这个数。不同的人抽到不同的 k。</p></div>
+<div class="role"><span class="sym">K = kG</span><span class="tag calc">算出来的</span><p>公钥：把 G 加自己 k 次得到的点。k 定了，K 就定了。</p></div>
+<div class="role"><span class="sym">P、Q</span><span class="tag any">随便选</span><p>第 3、4 部分用来教“点怎么相加”的两个点。它们和你的钱包无关，换成任何点都行。</p></div>
+<div class="role"><span class="sym">第几层</span><span class="tag calc">算出来的</span><p>第 4 部分讲“折叠”时，每个点属于哪一层。由点的坐标算出来，不是随机的。</p></div>
+</div>
+<div class="callout"><b>最重要的一句：</b>曲线、p、G、n 永远不变。人和人之间唯一的不同，是自己随机抽到的 k，以及由 k 算出来的公钥 K。<br>所谓“离散对数问题”，永远是这一道题：<b>已知 G 和 K，求 k</b>。</div>
+</section>
+
+<section id="s1">
+<h2><span class="secno">1</span>最简单的版本：11 格时钟</h2>
+<p>先只用普通乘法。规则：从 2 开始，每一步都 <b>乘以 2</b>；结果如果 ≥ 11，就 <b>除以 11 只留余数</b>（这叫“取余”或“模 11”）。比如 16 ÷ 11 = 1 余 5，就留下 5。</p>
+<p>这里 <span class="tag fix">固定</span> 的是：格数 11、起点 2、操作“乘 2”。<span class="tag calc">算出来的</span> 是每一步落在哪一格。真正“会变的”只有一个：<b>乘了几次</b>。</p>
+<div class="fig"><div class="figlab"><b>图 1</b><span>11 格时钟：一直乘 2</span></div>
+<svg id="clock" viewBox="0 0 320 320" role="img" aria-label="11 格时钟，数字 1 到 10 围成一圈，箭头显示每次乘 2 后跳到哪一格"></svg>
+<div class="row"><button class="btn pri" id="c-step">乘 2 一次</button><button class="btn" id="c-auto">自动播放</button><button class="btn" id="c-reset">重置</button></div>
+<div class="log" id="c-log"></div>
+</div>
+<p>注意看箭头：数字是按 2、4、8、5、10、9、7、3、6、1 的顺序跳的，<b>忽远忽近，没有规律</b>。第 10 次回到 1，第 11 次又回到 2，开始新的一圈。所以这个时钟“绕一圈要 10 步”。</p>
+<h3>小练习：只看结果，猜乘了几次</h3>
+<p>如果告诉你“结果是 3”，乘了几次？这就是“离散对数”。在 11 格的时钟上，你翻一下记录就知道；格子多到天文数字时，就没法翻了。</p>
+<div class="row"><input type="text" id="c-q" inputmode="numeric" placeholder="输入次数" aria-label="猜乘了几次"><button class="btn" id="c-chk">检查</button></div>
+<div class="err" id="c-err"></div>
+<div class="log" id="c-ans">答案会显示在这里。</div>
+</section>
+
+<section id="s2">
+<h2><span class="secno">2</span>从时钟换成曲线：只换了“操作”</h2>
+<p>椭圆曲线密码的结构和时钟<b>完全一样</b>，只是把“乘以 2”换成了一种叫“加 G”的操作，把“时钟上的数字”换成了“曲线上的点”。</p>
+<div class="tablewrap"><table>
+<tr><th>概念</th><th>11 格时钟</th><th>比特币的椭圆曲线</th></tr>
+<tr><td>可以落脚的地方 <span class="tag fix">固定</span></td><td>数字 1 到 10</td><td>曲线 y² = x³ + 7（模 p）上的所有点</td></tr>
+<tr><td>起点 <span class="tag fix">固定</span></td><td>2</td><td>G</td></tr>
+<tr><td>每一步的操作 <span class="tag fix">固定</span></td><td>乘以 2，再取余</td><td>加 G（第 3 部分讲怎么“加”），再取余</td></tr>
+<tr><td>绕一圈的步数 <span class="tag fix">固定</span></td><td>10</td><td>n（一个 78 位的数）</td></tr>
+<tr><td>做了几步 <span class="tag rand">每人随机</span></td><td>乘了 k 次</td><td>加了 k 次，k 就是私钥</td></tr>
+<tr><td>结果 <span class="tag calc">算出来的</span></td><td>2 乘 k 次后的余数</td><td>K = kG，就是公钥</td></tr>
+<tr><td>难题</td><td>知道结果，求 k</td><td>知道公钥 K，求私钥 k</td></tr>
+</table></div>
+<p class="cap">表格在手机上可以左右滑动。</p>
+<div class="callout">写成“kG”只是一个记号，意思是“G 加自己 k 次”，不是普通的乘法。同样，“2 的 256 次方”是另一回事，第 6 部分会专门讲。</div>
+</section>
+
+<section id="s3">
+<h2><span class="secno">3</span>曲线上的“加法”怎么做</h2>
+<p>先在普通的光滑曲线上看规则（这里还没有取余）。拖动滑块选两个点 P、Q <span class="tag any">随便选</span>，再点“演示”。</p>
+<div class="fig"><div class="figlab"><b>图 2</b><span>光滑曲线上的 P + Q</span></div>
+<svg id="s3svg" viewBox="0 0 360 290" role="img" aria-label="光滑的椭圆曲线 y²=x³+7，演示过 P、Q 画直线，找到第三个交点，再上下翻转得到 P+Q"></svg>
+<div class="row"><span class="lab">P 的位置</span><input type="range" id="s3p" min="-1.85" max="2.6" step="0.05" value="-1.2" aria-label="P 的位置"></div>
+<div class="row"><span class="lab">Q 的位置</span><input type="range" id="s3q" min="-1.85" max="2.6" step="0.05" value="0.6" aria-label="Q 的位置"></div>
+<div class="row"><button class="btn pri" id="s3play">演示 P + Q</button><button class="btn" id="s3flip">Q 换到下半边</button></div>
+<div class="log" id="s3log"></div>
+</div>
+<p><b>规则只有三步：</b>① 过 P、Q 画一条直线；② 这条直线一定会在曲线上碰到第三个点；③ 把第三个点上下翻转，就得到 P + Q。</p>
+<p>如果 P 和 Q 是同一个点（把两个滑块拖到一样），就画这一点的<b>切线</b>，结果叫 2P，也就是“P 加 P”。“从 G 出发一直加 G”，用的就是这套规则：第一步用切线算 G + G，之后每次都用直线算“上一个点 + G”。</p>
+</section>
+
+<section id="s4">
+<h2><span class="secno">4</span>加上“取余”：曲线被折成一层层</h2>
+<p>密码学不用光滑曲线，而是像时钟一样<b>取余</b>：只看 0 到 p−1 之间的整数坐标。效果就像把一张无限大的纸，按 p × p 的方格<b>折叠</b>成一小块。原本的曲线，以及它被往上平移 p、2p、3p……的许多“复制品”，都被折进同一个方格里。</p>
+<p>所以曲线没有消失，只是变成了很多层。<b>每一个整数点，都正好落在其中某一层上</b>。</p>
+<div class="fig"><div class="figlab"><b>图 3</b><span>取余之后：曲线被折成一层层</span></div>
+<div class="row" id="s4chips" role="group" aria-label="选择 p"></div>
+<div class="row"><label class="chk"><input type="checkbox" id="s4lay" checked>显示隐藏的曲线层</label><label class="chk"><input type="checkbox" id="s4mir" checked>显示对称线</label></div>
+<svg id="s4svg" viewBox="0 0 340 340" role="img" aria-label="模 p 的椭圆曲线：整数点落在一层层折叠后的曲线上"></svg>
+<p class="cap">玫红色粗线是原本那条曲线（第 0 层）。<b>点任意一个黑点</b>，可以看它在第几层。</p>
+<div class="log" id="s4log"></div>
+</div>
+<p>从“模 7”一路点到“模 97”：层数大约是 p² 那么多，越来越密。到了模 97 已经画不清了。比特币的 p 有 78 位，层数多到天文数字，所以点看起来完全是随机撒的。</p>
+<p>唯一能一眼看出的规律是<b>上下对称</b>：y 和 p − y 平方后余数一样，所以点总是成对出现。这对应第 3 部分曲线本身的上下对称。</p>
+
+<h3>在折叠后的纸上做加法（模 17）</h3>
+<p>加法规则<b>完全不变</b>，还是“画直线 → 找第三点 → 翻转”。唯一的区别：直线碰到边框，会从对面穿回来，像贪吃蛇穿墙。所以一条直线看起来是好几段平行的斜线，其实是同一条。</p>
+<div class="fig"><div class="figlab"><b>图 4</b><span>在折叠的纸上做加法</span></div>
+<div class="row"><label class="chk"><input type="checkbox" id="s4blay" checked>背景显示曲线层</label></div>
+<svg id="s4bsvg" viewBox="0 0 340 340" role="img" aria-label="模 17 下的点加法：绕圈的直线穿过 P、Q 和第三点，再翻转得到 P+Q"></svg>
+<div class="row"><button class="btn pri" id="s4bnext">下一步</button><button class="btn" id="s4bnew">换一组 P、Q</button></div>
+<div class="log" id="s4blog"></div>
+</div>
+</section>
+
+<section id="s5">
+<h2><span class="secno">5</span>从 G 出发，一直加 G：算出公钥</h2>
+<p>这一部分最像第 1 部分的时钟。<span class="tag fix">固定</span> 的是曲线、p 和起点 G。每按一次，就做一次“现在的点 + G”。按了 k 次，红点所在的位置就是 <b>kG</b>。如果 k 是你的私钥，这个点就是你的公钥。</p>
+<div class="fig"><div class="figlab"><b>图 5</b><span>从 G 出发，一直加 G</span></div>
+<div class="row" id="s5chips" role="group" aria-label="选择 p"></div>
+<div class="two">
+<div><svg id="s5ring" viewBox="0 0 320 320" role="img" aria-label="步数环：k 从 1 到 n 整齐地绕一圈"></svg><p class="cap">左：步数 k，整齐地一格格往前走</p></div>
+<div><svg id="s5svg" viewBox="0 0 340 340" role="img" aria-label="曲线上的点：kG 的位置乱跳"></svg><p class="cap">右：kG 在曲线上的位置，乱跳</p></div>
+</div>
+<div class="row"><label class="chk"><input type="checkbox" id="s5con" checked>显示这一步的画法（直线 + 翻转）</label></div>
+<div class="row"><button class="btn pri" id="s5step">再加一次 G</button><button class="btn" id="s5auto">自动播放</button><button class="btn" id="s5reset">重置</button></div>
+<div class="log" id="s5log"></div>
+</div>
+<div class="callout">看左右两张图的对比：<b>步数 k 是整齐地一格格走的</b>（左），但<b>点的位置在曲线上乱跳</b>（右）。只给你右边的终点，你没办法从位置推出它在左边是第几格，这就是难题的本质。</div>
+</section>
+
+<section id="s6">
+<h2><span class="secno">6</span>2²⁵⁶ 到底是什么意思？</h2>
+<p><b>先说结论：不是要加 2²⁵⁶ 次。</b>2²⁵⁶ 指的是“<b>私钥有多少种可能</b>”，就像一个抽奖箱里有多少个号码球。</p>
+<p>2²⁵⁶ 就是 2 自己乘自己 256 次，写出来是一个 78 位数：</p>
+<p class="log mono" id="s6big"></p>
+<p>常见的估计是，可观测宇宙大约有 10⁸⁰ 个原子。2²⁵⁶ 约等于 1.16 × 10⁷⁷，和这个数量级差不多。</p>
+<p>对照第 1 部分：11 格时钟的抽奖箱只有 10 个号码；第 7 部分的小游戏有几十个；比特币的抽奖箱约有 2²⁵⁶ 个。</p>
+
+<h3>为什么“算公钥”很快？倍增法</h3>
+<p>你抽到私钥 k 之后，要算 kG。不需要真的一个个加 k 次，可以用<b>翻倍</b>：G → 2G → 4G → 8G……每翻一次倍都只是一次“切线加法”。比如 13 = 8 + 4 + 1，所以 13G = 8G + 4G + G，几步就够了。</p>
+<p>输入一个 k 试试（可以很大），看看用倍增法要几步：</p>
+<div class="fig"><div class="figlab"><b>图 6</b><span>倍增法要几步</span></div>
+<div class="row"><input type="text" id="s6k" inputmode="numeric" value="13" aria-label="输入私钥 k"><button class="btn pri" id="s6go">计算步数</button><button class="btn" id="s6rnd">随机抽一个比特币大小的 k</button></div>
+<div class="err" id="s6err"></div>
+<div class="log" id="s6log"></div>
+</div>
+<p>就算 k 有 78 位，倍增法也只要大约 <b>256 次翻倍 + 约 128 次加法</b>，手机一眨眼就算完。所以<b>正着算（私钥 → 公钥）很快</b>。</p>
+
+<h3>为什么“反过来”很慢？</h3>
+<p>反过来时，你只有终点 K，不知道 k 的二进制长什么样，倍增法用不上。最笨的办法是从 1 开始一个个试，最多要试约 2²⁵⁶ 次。数学家找到的最好通用方法（叫 Pollard rho，原理是让两条随机路线“撞车”）能把这个数开平方，变成约 2¹²⁸ 次，但这仍然大得离谱。</p>
+<div class="info"><div class="tc"><span class="tag ver">已核实</span></div><div class="tx">用普通计算机公开解出的椭圆曲线离散对数纪录：2002 年的 109 位挑战 ECCp-109，由一万多名志愿者分工算了 549 天；2009 年的 112 位曲线 secp112r1，用了 200 多台 PlayStation 3 游戏机，约半年。<a class="src" href="https://en.wikipedia.org/wiki/Discrete_logarithm_records" target="_blank" rel="noopener" aria-label="来源：维基百科 Discrete logarithm records">↗</a></div></div>
+<p>下面统一按“<b>每秒试一万亿次</b>”来算，方便比较：</p>
+<div class="bars" id="s6bars"></div>
+<p class="cap">条的长度代表“2 的几次方”，指数每加 1，工作量就翻一倍。当年创纪录用的机器比“每秒一万亿次”慢，所以实际花的时间更长；不同硬件估算出的时间也会不同。宇宙年龄约 138 亿年。</p>
+</section>
+
+<section id="s7">
+<h2><span class="secno">7</span>小游戏：只给公钥，猜私钥</h2>
+<p>用模 97 的小曲线。电脑偷偷抽一个私钥 k <span class="tag rand">每人随机</span>，算出公钥 K = kG <span class="tag calc">算出来的</span>，只告诉你 K（金色圈）。你来猜 k。</p>
+<div class="fig"><div class="figlab"><b>图 7</b><span>只给公钥，猜私钥</span></div>
+<svg id="s7svg" viewBox="0 0 340 340" role="img" aria-label="模 97 的曲线点，金色圈是公钥"></svg>
+<div class="row"><button class="btn pri" id="s7new">出一道题</button><button class="btn" id="s7brute">让电脑一个个试</button><button class="btn" id="s7show">显示答案</button></div>
+<div class="row"><input type="text" id="s7g" inputmode="numeric" placeholder="输入你猜的 k" aria-label="输入你猜的 k"><button class="btn" id="s7chk">检查</button></div>
+<div class="err" id="s7err"></div>
+<div class="log" id="s7log">点“出一道题”开始。</div>
+</div>
+<p>猜错时，你无法知道该往大猜还是往小猜，因为点的位置和 k 的大小没有关系。电脑一个个试，几十次就能找到；但比特币要试约 2¹²⁸ 次（用最好的方法），这就是安全的来源。</p>
+</section>
+
+<div class="parthead" id="partB"><div class="kicker">第二篇</div><h2 style="padding-top:0">RSA：乘起来容易，拆开难</h2><p class="lede">RSA 是 1977 年由 Rivest、Shamir、Adleman 三人提出的，至今仍广泛用于网站证书、软件签名等。它和椭圆曲线一样在“时钟”上算，只是难题换成了另一种。</p></div>
+
+<section id="s8">
+<h2><span class="secno">8</span>RSA 的角色</h2>
+<p>先认识 RSA 里的字母，颜色标签和第一篇一样。</p>
+<div class="roles">
+<div class="role"><span class="sym">p、q</span><span class="tag rand">每人随机</span><p>两个很大的<b>质数</b>（只能被 1 和自己整除的数，比如 2、3、5、7、11、13……）。每个人随机挑两个，<b>绝对保密</b>。真实世界里每个约有 300 多位。</p></div>
+<div class="role"><span class="sym">n = p × q</span><span class="tag calc">算出来的</span><p>两个质数的乘积，就是“时钟的格数”。<b>公开</b>，是公钥的一部分。</p></div>
+<div class="role"><span class="sym">e</span><span class="tag fix">固定</span><p>加密用的指数。几乎所有人都用同一个数 <b>65537</b>。<b>公开</b>，是公钥的另一部分。</p></div>
+<div class="role"><span class="sym">φ = (p−1)(q−1)</span><span class="tag calc">算出来的</span><p>一个“辅助数”。<b>只有知道 p 和 q 才算得出来</b>，所以它也是秘密。</p></div>
+<div class="role"><span class="sym">d</span><span class="tag calc">算出来的</span><p><b>私钥</b>。由 e 和 φ 算出来，是让“e × d 除以 φ 余 1”的那个数。</p></div>
+<div class="role"><span class="sym">m</span><span class="tag any">随便选</span><p>要加密的消息，先变成一个数字（比如字母 A 的编码是 65），必须小于 n。</p></div>
+<div class="role"><span class="sym">c</span><span class="tag calc">算出来的</span><p>密文：把 m 加密后得到的数字。</p></div>
+</div>
+<div class="callout"><b>和椭圆曲线的最大不同：</b>椭圆曲线里随机抽的是私钥 k 本身；RSA 里随机抽的是两个质数 p、q，私钥 d 是从它们<b>算出来</b>的。<br><b>公钥 = (n, e)，私钥 = d</b>。RSA 的难题永远是这一道：<b>已知 n，求出 p 和 q</b>（叫“因式分解”）。</div>
+</section>
+
+<section id="s9">
+<h2><span class="secno">9</span>乘起来容易，拆开难</h2>
+<p>先感受一下这个“不对称”。选两个质数 <span class="tag rand">每人随机</span>，乘起来只要一次乘法：</p>
+<div class="fig"><div class="figlab"><b>图 8</b><span>一次乘法</span></div>
+<div class="row"><span class="lab">p</span><select id="r9p" class="sel" aria-label="选择质数 p"></select><span class="lab" style="min-width:auto">×　q</span><select id="r9q" class="sel" aria-label="选择质数 q"></select></div>
+<div class="log" id="r9mul"></div>
+</div>
+<p>反过来，只给你 n，要找出是哪两个质数乘的。最直接的办法叫“<b>试除</b>”：用 2、3、5、7、11……一个个去除，直到除得尽。下面让电脑来试。选质数的大小（位数是十进制）：</p>
+<div class="fig"><div class="figlab"><b>图 9</b><span>试除：把 n 拆开</span></div>
+<div class="row" id="r9sizes" role="group" aria-label="选择质数位数"></div>
+<div class="log" id="r9log">点上面的按钮，电脑会随机挑两个这么大的质数，乘起来，再假装不知道答案，从头试除。</div>
+<div class="tablewrap" id="r9tw" style="display:none"><table id="r9tab" style="min-width:0"><tr><th>n 有几位</th><th>拆开要试几次</th><th>花了多久</th></tr></table></div>
+</div>
+<p>看表格：n 每多 2 位，要试的次数大约<b>多 10 倍</b>。这是因为试除最多要试到 n 的平方根。真实的 RSA-2048，n 有 617 位，用试除大约要试 10³⁰⁸ 次。</p>
+<p>数学家有比试除聪明得多的方法（最好的叫“<b>数域筛法</b>”），但面对 617 位的 n 依然拆不开。第 13 部分有具体纪录。</p>
+</section>
+
+<section id="s10">
+<h2><span class="secno">10</span>时钟上的乘方：加密和解密</h2>
+<p>RSA 也在时钟上算，<b>时钟的格数就是 n</b>。规则只有两条：</p>
+<ul>
+<li><b>加密</b>：把消息 m 自己乘自己 e 次，再除以 n 取余数，得到密文 c。</li>
+<li><b>解密</b>：把密文 c 自己乘自己 d 次，再除以 n 取余数，<b>神奇地回到 m</b>。</li>
+</ul>
+<p>用一个只有 33 格的小时钟来看：p = 3、q = 11 <span class="tag rand">每人随机</span>，n = 33 <span class="tag calc">算出来的</span>，e = 3，d = 7 <span class="tag calc">算出来的</span>（第 11 部分会讲 d 怎么算）。<b>点时钟上任意一个数字</b>当作消息 m：</p>
+<div class="fig"><div class="figlab"><b>图 10</b><span>33 格时钟上的加密与解密</span></div>
+<svg id="r10svg" viewBox="0 0 340 340" role="img" aria-label="33 格时钟：点一个数字，红色箭头显示加密后跳到哪里，紫色箭头显示解密后跳回来"></svg>
+<div class="row"><label class="chk"><input type="checkbox" id="r10all">显示全部 33 个数字的加密箭头</label></div>
+<div class="log" id="r10log">点时钟上的一个数字。</div>
+</div>
+<p>打开“显示全部箭头”：加密就是把时钟上的每个数字<b>搬到另一个位置</b>，看起来完全打乱，但用 d 就能一一搬回原位。</p>
+<p>你可能会发现有几个数字加密后不动（比如 0、1、32）。这是小数字时钟的缺点；真实的 RSA 会先给消息加上随机的“填充”再加密，避免这种情况。</p>
+</section>
+
+<section id="s11">
+<h2><span class="secno">11</span>自己造一把 RSA 钥匙</h2>
+<p>一步步来。默认用经典教学例子 p = 61、q = 53，你也可以换成别的质数。</p>
+<div class="fig"><div class="figlab"><b>图 11</b><span>造钥匙、加密、签名</span></div>
+<div class="row"><span class="lab">p</span><select id="r11p" class="sel" aria-label="选择质数 p"></select><span class="lab" style="min-width:auto">q</span><select id="r11q" class="sel" aria-label="选择质数 q"></select></div>
+<div class="err" id="r11err"></div>
+<div class="log" id="r11keys"></div>
+<div class="row"><span class="lab">消息 m</span><input type="text" id="r11m" inputmode="numeric" value="65" aria-label="消息 m"><button class="btn pri" id="r11enc">加密再解密</button><button class="btn" id="r11sig">签名再验证</button></div>
+<div class="err" id="r11merr"></div>
+<div class="log" id="r11log"></div>
+</div>
+<p><b>第 5 步里“倒数”是什么意思？</b>和第 4 部分在折叠的纸上做加法时，“除以宽度差”要换成“乘以它的倒数”是同一回事（比如在模 17 里，2 × 9 = 18 除以 17 余 1，所以 9 就是 2 的倒数）。在时钟上，“d 是 e 的倒数”的意思是：e × d 除以 φ 余 1。正因为这样，“先乘 e 次方、再乘 d 次方”就相当于什么都没做，所以 m 能回来。</p>
+<p><b>签名</b>是反过来用：用私钥 d 做“加密”得到签名 s，任何人都能用公开的 e 把 s 还原成 m，以此确认“这一定是持有私钥的人签的”。软件更新、网站证书都靠这个。</p>
+</section>
+
+<section id="s12">
+<h2><span class="secno">12</span>扮演攻击者：为什么拆开 n 就全完了</h2>
+<p>攻击者能看到的只有公开的东西：<b>n、e 和密文 c</b>（用上面第 11 部分你造的钥匙）。看看他怎么一步步拿到私钥：</p>
+<div class="fig"><div class="figlab"><b>图 12</b><span>攻击者的四步</span></div>
+<div class="row"><button class="btn pri" id="r12go">开始破解</button></div>
+<div class="log" id="r12log">点“开始破解”。</div>
+</div>
+<div class="callout">整个破解链条里，<b>只有第 1 步“拆开 n”是难的</b>。一旦知道 p 和 q，后面的 φ、d、解密全都是几步小学算术。所以 RSA 的安全，完全押在“大数拆不开”这件事上。</div>
+</section>
+
+<section id="s13">
+<h2><span class="secno">13</span>真实的规模</h2>
+<div class="legend"><span><span class="tag ver">已核实</span> 有可靠来源的历史事实</span></div>
+<div class="info"><div class="tc"><span class="tag ver">已核实</span></div><div class="tx">RSA 实验室 1991 年发起“RSA 因式分解挑战”，公开一批 n 让大家拆，2007 年结束。其中 RSA-2048 有 617 位十进制、2048 位二进制，悬赏 20 万美元，至今没有被公开拆开。<a class="src" href="https://en.wikipedia.org/wiki/RSA_Factoring_Challenge" target="_blank" rel="noopener" aria-label="来源：维基百科 RSA Factoring Challenge">↗</a></div></div>
+<div class="info"><div class="tc"><span class="tag ver">已核实</span></div><div class="tx">已经被拆开的最大挑战数：RSA-768（232 位十进制，2009 年 12 月）；RSA-250（250 位十进制、829 位二进制，2020 年 2 月 28 日，由 Boudot、Gaudry 等六位研究者完成）。<a class="src" href="https://en.wikipedia.org/wiki/RSA_Factoring_Challenge" target="_blank" rel="noopener" aria-label="来源：维基百科 RSA Factoring Challenge">↗</a></div></div>
+<div class="bars" id="r13bars"></div>
+<p class="cap">条的长度代表二进制位数。829 位到 2048 位看起来只差两倍多，但难度差的是天文数字。</p>
+
+<h3>为什么 RSA 的密钥要比椭圆曲线长那么多？</h3>
+<p>美国 NIST 的密钥管理指南给出了“同等安全”的对照（“安全强度 128 位”的意思是：破解大约需要 2¹²⁸ 次运算）：</p>
+<div class="tablewrap"><table>
+<tr><th>安全强度</th><th>RSA 的 n 要多长</th><th>椭圆曲线要多长</th></tr>
+<tr><td>112 位</td><td>2048 位</td><td>224–255 位</td></tr>
+<tr><td>128 位</td><td>3072 位</td><td>256–383 位（比特币的 secp256k1 在这一档）</td></tr>
+<tr><td>192 位</td><td>7680 位</td><td>384–511 位</td></tr>
+<tr><td>256 位</td><td>15360 位</td><td>512 位以上</td></tr>
+</table></div>
+<p class="cap">来源：NIST SP 800-57 第 1 部分第 5 版，表 2。<a class="src" href="https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-57pt1r5.pdf" target="_blank" rel="noopener" aria-label="来源：NIST SP 800-57">↗</a></p>
+<p>原因在于两道难题的“捷径”不一样：拆大数有数域筛法这种很聪明的方法，比单纯“开平方”快得多，所以 RSA 只能靠把数字加得很长来补；而椭圆曲线目前公认最好的通用方法只能开平方（第 6 部分讲过），所以 256 位就够了。这也是为什么比特币、手机、新网站越来越多用椭圆曲线：<b>钥匙短、算得快</b>。</p>
+
+<h3>RSA 也用“倍增”的技巧</h3>
+<p>加密要算“m 自乘 65537 次”。和第 6 部分的倍增法一样，不用真的乘 65536 次：65537 = 2¹⁶ + 1，所以只要<b>平方 16 次 + 再乘 1 次</b>，共 17 步。第 11 部分的演示里会显示每次加密用了几次平方、几次乘法。</p>
+</section>
+
+<section id="s14">
+<h2><span class="secno">14</span>椭圆曲线和 RSA 对照</h2>
+<div class="tablewrap"><table>
+<tr><th>比较</th><th>椭圆曲线</th><th>RSA</th></tr>
+<tr><td>在什么上算</td><td>模 p 的曲线上的点</td><td>模 n 的数字</td></tr>
+<tr><td>大家共用的固定值</td><td>曲线公式、p、G、n</td><td>e（通常是 65537）</td></tr>
+<tr><td>每人随机抽的</td><td>私钥 k</td><td>两个质数 p、q</td></tr>
+<tr><td>私钥</td><td>k 本身</td><td>d，由 p、q、e 算出来</td></tr>
+<tr><td>公钥</td><td>K = kG（一个点）</td><td>n 和 e</td></tr>
+<tr><td>难题</td><td>离散对数：知道终点 K，求走了几步 k</td><td>因式分解：知道乘积 n，求 p 和 q</td></tr>
+<tr><td>正着算的捷径</td><td>倍增法（翻倍 + 加）</td><td>平方-乘法（同一招）</td></tr>
+<tr><td>反着算最好的方法</td><td>Pollard rho，相当于开平方</td><td>数域筛法，比开平方快得多</td></tr>
+<tr><td>128 位安全要多长</td><td>256 位</td><td>3072 位</td></tr>
+<tr><td>常见用途</td><td>比特币、以太坊、手机、新网站</td><td>网站证书、软件签名、邮件加密</td></tr>
+<tr><td>量子计算机（Shor 算法）</td><td colspan="2">两个都能破：两道难题都能转成“找周期”，而量子计算机找周期很快</td></tr>
+</table></div>
+<div class="callout">两者说到底是同一个思路：<b>在会绕圈的时钟上，正着算有捷径，反着推只能靠试</b>。区别只在“绕圈”的东西是曲线上的点还是普通数字，以及难题是“数步数”还是“拆乘积”。</div>
+</section>
+
+<section id="src">
+<h2>来源汇总</h2>
+<div class="tablewrap"><table>
+<tr><th>#</th><th>资料</th><th>网站 / 日期</th><th>用在哪里</th><th>链接</th></tr>
+<tr><td>1</td><td>SEC 2: Recommended Elliptic Curve Domain Parameters, Version 2.0</td><td>SECG（Certicom Research），2010-01-27</td><td>secp256k1 的 a = 0、b = 7</td><td><a class="src" href="https://www.secg.org/sec2-v2.pdf" target="_blank" rel="noopener">↗</a></td></tr>
+<tr><td>2</td><td>Secp256k1</td><td>Bitcoin Wiki</td><td>曲线参数、参数透明的说明</td><td><a class="src" href="https://en.bitcoin.it/wiki/Secp256k1" target="_blank" rel="noopener">↗</a></td></tr>
+<tr><td>3</td><td>Discrete logarithm records</td><td>维基百科</td><td>椭圆曲线离散对数的历史纪录（第 6 部分）</td><td><a class="src" href="https://en.wikipedia.org/wiki/Discrete_logarithm_records" target="_blank" rel="noopener">↗</a></td></tr>
+<tr><td>4</td><td>RSA Factoring Challenge</td><td>维基百科</td><td>RSA 挑战数与拆解纪录（第 13 部分）</td><td><a class="src" href="https://en.wikipedia.org/wiki/RSA_Factoring_Challenge" target="_blank" rel="noopener">↗</a></td></tr>
+<tr><td>5</td><td>NIST SP 800-57 Part 1 Rev. 5, Recommendation for Key Management</td><td>美国 NIST，2020-05</td><td>RSA 与椭圆曲线的同等安全密钥长度（第 13 部分）</td><td><a class="src" href="https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-57pt1r5.pdf" target="_blank" rel="noopener">↗</a></td></tr>
+</table></div>
+<p class="cap">页面里的计算（时钟、模 p 曲线、倍增步数、RSA 加解密、试除）都由页面内的程序实时算出，可以自己验证。</p>
+</section>
+</main>
+
+<footer class="wrap">制作日期：2026 年 12 月 10 日。仅为科普学习用途。</footer>
+<button id="totop" aria-label="回到顶部">↑</button>
+
+<script>
+const NS='http://www.w3.org/2000/svg',$=id=>document.getElementById(id);
+function S(tag,attrs,cls){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(cls)e.setAttribute('class',cls);return e}
+function clear(el){while(el.firstChild)el.removeChild(el.firstChild)}
+function txt(x,y,s,size,cls,anchor){const t=S('text',{x,y,'font-size':size||13,'text-anchor':anchor||'start'},cls||'svg-t');t.textContent=s;return t}
+function cssv(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim()}
+
+function makeCurve(p){
+ const md=a=>((a%p)+p)%p;
+ const pw=(b,e)=>{let r=1;b=md(b);while(e>0){if(e&1)r=r*b%p;b=b*b%p;e>>=1}return r};
+ const inv=a=>pw(a,p-2);
+ const pts=[];for(let x=0;x<p;x++){const v=md(x*x*x+7);for(let y=0;y<p;y++)if(y*y%p===v)pts.push({x,y})}
+ function slope(P,Q){if(P.x===Q.x){if(P.y!==Q.y||md(2*P.y)===0)return null;return md(3*P.x*P.x*inv(2*P.y))}return md((Q.y-P.y)*inv(Q.x-P.x))}
+ function add(P,Q){if(!P)return Q;if(!Q)return P;const s=slope(P,Q);if(s===null)return null;const x=md(s*s-P.x-Q.x);return{x,y:md(s*(P.x-x)-P.y)}}
+ function ord(P){let c=P,n=1;while(c){c=add(c,P);n++;if(n>2000)break}return n}
+ let G=pts[0],n=0;for(const q of pts){if(q.y===0)continue;const o=ord(q);if(o>n){n=o;G=q}}
+ const layer=(x,y)=>(y*y-x*x*x-7)/p;
+ return{p,md,inv,pts,slope,add,G,n,layer};
+}
+function frame(svg,p,grid){
+ const c=300/p,X=x=>20+x*c,Y=y=>320-y*c;
+ svg.appendChild(S('rect',{x:20,y:20,width:300,height:300,fill:'none','stroke-width':1},'')).setAttribute('style','stroke:var(--ink3)');
+ if(grid&&p<=31){for(let i=1;i<p;i++){const a=S('line',{x1:X(i),y1:20,x2:X(i),y2:320,'stroke-width':.5});a.setAttribute('style','stroke:var(--line)');svg.appendChild(a);const b=S('line',{x1:20,y1:Y(i),x2:320,y2:Y(i),'stroke-width':.5});b.setAttribute('style','stroke:var(--line)');svg.appendChild(b)}}
+ return{c,X,Y};
+}
+function drawLayers(g,p,X,Y,opts){
+ opts=opts||{};const kmin=Math.ceil((-Math.pow(p,3)-7)/p),kmax=Math.floor((p*p-7)/p);let cnt=0;
+ for(let k=kmin;k<=kmax;k++){
+  const lo=Math.max(0,Math.cbrt(-7-k*p)),hi=Math.min(p,Math.cbrt(p*p-7-k*p));if(!(hi>lo))continue;
+  let d='';const N=28;for(let i=0;i<=N;i++){const x=lo+(hi-lo)*i/N;const v=x*x*x+7+k*p;if(v<0||v>p*p+1e-9)continue;d+=(d?'L':'M')+X(x).toFixed(1)+','+Y(Math.sqrt(Math.max(0,v))).toFixed(1)}
+  if(!d)continue;cnt++;
+  const isZero=k===0,hl=opts.highlight===k;
+  const path=S('path',{d,fill:'none','stroke-width':hl?3:isZero?2.4:.7});
+  path.setAttribute('style','stroke:'+(hl?'var(--ochre)':isZero?'var(--accent)':'var(--plumL)')+';opacity:'+(opts.faint&&!isZero&&!hl?.28:(hl||isZero?1:.6)));
+  g.appendChild(path);
+ }
+ return cnt;
+}
+function wrappedLine(p,X,Y,x0,y0,sr){
+ let d='',prev=null;const N=1200;
+ for(let i=0;i<=N;i++){const x=p*i/N;let y=y0+sr*(x-x0);y=((y%p)+p)%p;
+  if(prev===null||Math.abs(y-prev)>p/2)d+=' M';else d+=' L';d+=X(x).toFixed(1)+','+Y(y).toFixed(1);prev=y}
+ return d.trim();
+}
+function dot(svg,X,Y,q,r,fillVar,extra){const c=S('circle',{cx:X(q.x),cy:Y(q.y),r});c.setAttribute('style','fill:'+fillVar+(extra||''));svg.appendChild(c);return c}
+function ring(svg,X,Y,q,r,colVar,w){const c=S('circle',{cx:X(q.x),cy:Y(q.y),r,fill:'none','stroke-width':w||2.5});c.setAttribute('style','stroke:'+colVar);svg.appendChild(c);return c}
+function label(svg,X,Y,q,s){const t=txt(X(q.x)+9,Y(q.y)-9,s,14);svg.appendChild(t)}
+
+/* ---------- theme & to-top ---------- */
+(function(){
+ let saved=null;try{saved=localStorage.getItem('ec-theme')}catch(e){}
+ const set=m=>{document.documentElement.setAttribute('data-theme',m);$('theme').textContent=m==='dark'?'浅色':'深色';try{localStorage.setItem('ec-theme',m)}catch(e){}};
+ if(saved)set(saved);
+ $('theme').onclick=()=>set(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark');
+ const tt=$('totop');addEventListener('scroll',()=>tt.classList.toggle('show',scrollY>300),{passive:true});tt.onclick=()=>scrollTo({top:0,behavior:'smooth'});
+})();
+
+/* ---------- 1 clock ---------- */
+(function(){
+ const svg=$('clock');let val=2,k=1,hist=[2],lines=['第 1 次：起点就是 <b>2</b>。'],timer=null;
+ const pos=v=>{const a=(-90+(v-1)*36)*Math.PI/180;return[160+118*Math.cos(a),160+118*Math.sin(a)]};
+ function draw(){clear(svg);
+  const defs=S('defs',{});const m=S('marker',{id:'arr',viewBox:'0 0 10 10',refX:9,refY:5,markerWidth:7,markerHeight:7,orient:'auto-start-reverse'});const pa=S('path',{d:'M0,0 L10,5 L0,10 z'});pa.setAttribute('style','fill:var(--accent)');m.appendChild(pa);defs.appendChild(m);svg.appendChild(defs);
+  const o=S('circle',{cx:160,cy:160,r:118,fill:'none','stroke-width':1});o.setAttribute('style','stroke:var(--line)');svg.appendChild(o);
+  for(let i=1;i<hist.length;i++){const[a1,b1]=pos(hist[i-1]),[a2,b2]=pos(hist[i]);const L=Math.hypot(a2-a1,b2-b1);if(L<1)continue;const ux=(a2-a1)/L,uy=(b2-b1)/L;
+   const l=S('line',{x1:a1+ux*20,y1:b1+uy*20,x2:a2-ux*22,y2:b2-uy*22,'stroke-width':i===hist.length-1?2.6:1.4,'marker-end':'url(#arr)'});l.setAttribute('style','stroke:var(--accent);opacity:'+(i===hist.length-1?1:.3));svg.appendChild(l)}
+  for(let v=1;v<=10;v++){const[x,y]=pos(v);const cur=v===val;const c=S('circle',{cx:x,cy:y,r:18,'stroke-width':1.5});c.setAttribute('style',cur?'fill:var(--accent);stroke:var(--accent)':'fill:var(--card);stroke:var(--ink3)');svg.appendChild(c);
+   const t=txt(x,y+5.5,String(v),16,'',"middle");t.setAttribute('style','fill:'+(cur?'var(--onaccent)':'var(--ink)')+';font-weight:700');svg.appendChild(t)}
+  const ct=txt(160,152,'乘了 '+k+' 次',16,'svg-t','middle');ct.setAttribute('font-weight','700');svg.appendChild(ct);
+  svg.appendChild(txt(160,176,'现在在 '+val,14,'svg-t2','middle'));
+  $('c-log').innerHTML=lines.slice(-4).join('<br>');
+ }
+ function step(){
+  if(k>=11){reset();return}
+  const b=val*2,r=b%11;k++;
+  lines.push('第 '+k+' 次：'+val+' × 2 = '+b+(b>=11?'，'+b+' ÷ 11 余 <b>'+r+'</b>':'，不到 11，不用取余，就是 <b>'+r+'</b>')+(r===1?'　（第 10 次回到 1）':'')+(k===11?'　<b>又回到 2，绕完一整圈：这个时钟绕一圈要 10 步。</b>':''));
+  val=r;hist.push(r);draw();
+ }
+ function reset(){val=2;k=1;hist=[2];lines=['第 1 次：起点就是 <b>2</b>。'];draw()}
+ $('c-step').onclick=step;$('c-reset').onclick=()=>{stopAuto();reset()};
+ function stopAuto(){if(timer){clearInterval(timer);timer=null;$('c-auto').textContent='自动播放'}}
+ $('c-auto').onclick=()=>{if(timer){stopAuto()}else{timer=setInterval(()=>{if(k>=11){stopAuto();return}step()},900);$('c-auto').textContent='暂停'}};
+ draw();
+ $('c-q').oninput=()=>$('c-err').textContent='';
+ $('c-chk').onclick=()=>{const v=$('c-q').value.trim();if(!/^\d+$/.test(v)){$('c-err').textContent='请输入一个正整数';return}
+  const g=parseInt(v,10);let x=2;for(let i=1;i<g;i++)x=x*2%11;
+  $('c-ans').innerHTML=x===3?'答对了！乘 <b>'+g+'</b> 次得到 3。'+(g!==8?'（最小的答案是 8；因为每 10 次一圈，8、18、28……都对。）':'这就是一次“离散对数”。'):'不对：乘 '+g+' 次得到的是 '+x+'，不是 3。可以点上面的“乘 2 一次”翻翻看。'};
+})();
+
+/* ---------- 3 smooth addition ---------- */
+(function(){
+ const svg=$('s3svg'),W=360,H=290,xmin=-3,xmax=5,ymin=-9,ymax=9;
+ const sx=x=>(x-xmin)/(xmax-xmin)*W,sy=y=>H-(y-ymin)/(ymax-ymin)*H,f=x=>Math.sqrt(Math.max(0,x*x*x+7)),root=-Math.cbrt(7);
+ let qs=1,raf=null;
+ const ax1=S('line',{x1:0,y1:sy(0),x2:W,y2:sy(0),'stroke-width':.8});ax1.setAttribute('style','stroke:var(--line)');svg.appendChild(ax1);
+ const ax2=S('line',{x1:sx(0),y1:0,x2:sx(0),y2:H,'stroke-width':.8});ax2.setAttribute('style','stroke:var(--line)');svg.appendChild(ax2);
+ let up=[],lo=[];for(let x=root;x<=xmax;x+=.01){up.push(sx(x).toFixed(1)+','+sy(f(x)).toFixed(1));lo.push(sx(x).toFixed(1)+','+sy(-f(x)).toFixed(1))}
+ const cv=S('path',{d:'M'+lo.reverse().join(' L')+' L'+up.join(' L'),fill:'none','stroke-width':2.4});cv.setAttribute('style','stroke:var(--ink)');svg.appendChild(cv);
+ svg.appendChild(txt(sx(3.3),sy(7.6),'y² = x³ + 7',13,'svg-t2'));
+ const ln=S('line',{'stroke-width':1.8});ln.setAttribute('style','stroke:var(--ochre)');svg.appendChild(ln);
+ const vl=S('line',{'stroke-width':1.8,'stroke-dasharray':'5 4'});vl.setAttribute('style','stroke:var(--accent)');svg.appendChild(vl);
+ const cR=S('circle',{r:6,fill:'none','stroke-width':2.5});cR.setAttribute('style','stroke:var(--ochre)');svg.appendChild(cR);
+ const mk=(fill,lab)=>{const c=S('circle',{r:6.5});c.setAttribute('style','fill:'+fill);svg.appendChild(c);const t=txt(0,0,lab,14);svg.appendChild(t);return[c,t]};
+ const[cP,tP]=mk('var(--plum)','P'),[cQ,tQ]=mk('var(--plum)','Q'),[cS,tS]=mk('var(--accent)','P+Q');
+ const tR=txt(0,0,'第三点',12,'svg-t2');svg.appendChild(tR);
+ const place=(c,t,x,y,vis,dy)=>{c.setAttribute('cx',sx(x));c.setAttribute('cy',sy(y));c.style.opacity=vis?1:0;if(t){t.setAttribute('x',sx(x)+9);t.setAttribute('y',sy(y)+(dy||-9));t.style.opacity=vis?1:0}};
+ function draw(t){
+  const x1=+$('s3p').value,y1=f(x1),x2=+$('s3q').value,y2=qs*f(x2);
+  place(cP,tP,x1,y1,1);place(cQ,tQ,x2,y2,1,16);
+  let s,inf=false;if(Math.abs(x1-x2)<1e-9){if(Math.abs(y1+y2)<1e-9)inf=true;else s=3*x1*x1/(2*y1)}else s=(y2-y1)/(x2-x1);
+  if(inf){ln.setAttribute('x1',sx(x1));ln.setAttribute('x2',sx(x1));ln.setAttribute('y1',0);ln.setAttribute('y2',H);[cR,cS,tS,vl,tR].forEach(e=>e.style.opacity=0);
+   $('s3log').innerHTML='P 和 Q 上下对称，连线是竖直的，碰不到第三个点。规定这时 P + Q = “零点”（也叫无穷远点）。';return}
+  const x3=s*s-x1-x2,yr=y1+s*(x3-x1),y3=-yr,k=Math.min(1,t),a=x1-k*(x1-xmin),b=x1+k*(xmax-x1);
+  ln.setAttribute('x1',sx(a));ln.setAttribute('y1',sy(y1+s*(a-x1)));ln.setAttribute('x2',sx(b));ln.setAttribute('y2',sy(y1+s*(b-x1)));
+  place(cR,tR,x3,yr,t>=1.2,yr>0?-10:18);
+  const v=Math.max(0,Math.min(1,t-1.5));vl.setAttribute('x1',sx(x3));vl.setAttribute('x2',sx(x3));vl.setAttribute('y1',sy(yr));vl.setAttribute('y2',sy(yr+(y3-yr)*v));vl.style.opacity=t>=1.5?1:0;
+  place(cS,tS,x3,y3,t>=2.5,y3>0?-10:18);
+  const out=Math.abs(y3)>9||x3>5;
+  $('s3log').innerHTML=(Math.abs(x1-x2)<1e-9?'P、Q 重合：画的是<b>切线</b>，结果是 2P。<br>':'')+'P = ('+x1.toFixed(2)+', '+y1.toFixed(2)+')　Q = ('+x2.toFixed(2)+', '+y2.toFixed(2)+')<br>第三点 = ('+x3.toFixed(2)+', '+yr.toFixed(2)+') → 翻转 → <b>P + Q = ('+x3.toFixed(2)+', '+y3.toFixed(2)+')</b>'+(out?'（跑出画面了，把 P、Q 拖近一点试试）':'');
+ }
+ function play(){cancelAnimationFrame(raf);const st=performance.now();const go=n=>{const t=(n-st)/900;draw(t);if(t<3.2)raf=requestAnimationFrame(go)};raf=requestAnimationFrame(go)}
+ $('s3p').oninput=$('s3q').oninput=()=>{cancelAnimationFrame(raf);draw(3)};
+ $('s3play').onclick=play;
+ $('s3flip').onclick=()=>{qs=-qs;$('s3flip').textContent=qs>0?'Q 换到下半边':'Q 换到上半边';cancelAnimationFrame(raf);draw(3)};
+ draw(3);
+})();
+
+/* ---------- 4a folding ---------- */
+(function(){
+ const PS=[7,11,17,23,31,43,53,97];let P=11,hl=null;
+ PS.forEach(v=>{const b=document.createElement('button');b.className='btn';b.textContent='模 '+v;b.id='s4c'+v;b.onclick=()=>{P=v;hl=null;draw()};$('s4chips').appendChild(b)});
+ function draw(){
+  PS.forEach(v=>$('s4c'+v).classList.toggle('on',v===P));
+  const svg=$('s4svg');clear(svg);const cv=makeCurve(P);const{X,Y}=frame(svg,P,true);
+  const gl=S('g',{});svg.appendChild(gl);let nl=0;
+  if($('s4lay').checked&&P<=53)nl=drawLayers(gl,P,X,Y,{highlight:hl?hl.k:undefined});
+  if($('s4mir').checked){const m=S('line',{x1:20,y1:Y(P/2),x2:320,y2:Y(P/2),'stroke-width':1.6,'stroke-dasharray':'7 5'});m.setAttribute('style','stroke:var(--ink3)');svg.appendChild(m)}
+  const r=P<=23?5:P<=53?3.4:2.4;
+  cv.pts.forEach(q=>{const sel=hl&&hl.x===q.x&&hl.y===q.y;dot(svg,X,Y,q,sel?r+3:r,sel?'var(--ochre)':'var(--dot)');
+   const hit=S('circle',{cx:X(q.x),cy:Y(q.y),r:Math.max(9,r+5),fill:'transparent'});hit.style.cursor='pointer';hit.addEventListener('click',()=>{hl={x:q.x,y:q.y,k:cv.layer(q.x,q.y)};draw()});svg.appendChild(hit)});
+  let t='模 '+P+'：曲线上有 <b>'+cv.pts.length+'</b> 个整数点。';
+  if($('s4lay').checked)t+=P<=53?'紫色细线是被折进来的一层层曲线，共 '+nl+' 层；每一层的公式是 y² = x³ + 7 + '+P+' × 层号。':'模 97 的层数太多（约九千层），画出来是一片，就不画了。';
+  if($('s4mir').checked)t+=' 虚线是对称线：y 和 '+P+' − y 总是成对出现。';
+  if(hl){const v=hl.y*hl.y-hl.x*hl.x*hl.x-7;t+='<br>你点的是 <b>('+hl.x+', '+hl.y+')</b>：y² − x³ − 7 = '+hl.y*hl.y+' − '+hl.x*hl.x*hl.x+' − 7 = '+v+' = '+P+' × ('+hl.k+')，所以它在<b>第 '+hl.k+' 层</b>'+(P<=53&&$('s4lay').checked?'（已用金色标出）':'')+'。层号是算出来的，不是随机的。'}
+  $('s4log').innerHTML=t;
+ }
+ $('s4lay').onchange=draw;$('s4mir').onchange=draw;draw();
+})();
+
+/* ---------- 4b addition on folded paper ---------- */
+(function(){
+ const cv=makeCurve(17),p=17;let A,B,stage=0,info;
+ function pick(){
+  do{A=cv.pts[Math.floor(Math.random()*cv.pts.length)];B=cv.pts[Math.floor(Math.random()*cv.pts.length)]}while(A.x===B.x);
+  if(A.x>B.x){const t=A;A=B;B=t}
+  const dx=B.x-A.x,dy=B.y-A.y,ivx=cv.inv(dx),s=cv.md(dy*ivx),sr=s>p/2?s-p:s,x3=cv.md(s*s-A.x-B.x),yR=cv.md(A.y+sr*(x3-A.x)),y3=cv.md(p-yR);
+  info={dx,dy,ivx,s,sr,x3,yR,y3,raw:A.y+sr*(x3-A.x)};stage=0;draw();
+ }
+ function draw(){
+  const svg=$('s4bsvg');clear(svg);const{X,Y}=frame(svg,p,true);
+  if($('s4blay').checked){const g=S('g',{});svg.appendChild(g);drawLayers(g,p,X,Y,{faint:true})}
+  const m=S('line',{x1:20,y1:Y(p/2),x2:320,y2:Y(p/2),'stroke-width':1.2,'stroke-dasharray':'7 5'});m.setAttribute('style','stroke:var(--ink3)');svg.appendChild(m);
+  if(stage>=1){const l=S('path',{d:wrappedLine(p,X,Y,A.x,A.y,info.sr),fill:'none','stroke-width':2.2});l.setAttribute('style','stroke:var(--ochre)');svg.appendChild(l)}
+  cv.pts.forEach(q=>dot(svg,X,Y,q,4.2,'var(--dot)',';opacity:.55'));
+  dot(svg,X,Y,A,7,'var(--plum)');label(svg,X,Y,A,'P');dot(svg,X,Y,B,7,'var(--plum)');label(svg,X,Y,B,'Q');
+  const R={x:info.x3,y:info.yR},Sm={x:info.x3,y:info.y3};
+  if(stage>=2){ring(svg,X,Y,R,9,'var(--ochre)',3);label(svg,X,Y,R,'第三点')}
+  if(stage>=3){const v=S('line',{x1:X(R.x),y1:Y(R.y),x2:X(Sm.x),y2:Y(Sm.y),'stroke-width':2.2,'stroke-dasharray':'5 4'});v.setAttribute('style','stroke:var(--accent)');svg.appendChild(v);dot(svg,X,Y,Sm,7.5,'var(--accent)');label(svg,X,Y,Sm,'P+Q')}
+  const I=info,dir=I.sr>0?'往上 '+I.sr+' 格':'往下 '+(-I.sr)+' 格';
+  const T=['<b>第 1 步</b>：随便选两个点 <b>P = ('+A.x+', '+A.y+')</b>、<b>Q = ('+B.x+', '+B.y+')</b>。点“下一步”。',
+  '<b>第 2 步</b>：过 P、Q 画直线。斜率 = 高度差 ÷ 宽度差 = ('+I.dy+') ÷ '+I.dx+'。在模 17 的世界里，“÷ '+I.dx+'”要换成“× '+I.ivx+'”，因为 '+I.dx+' × '+I.ivx+' = '+I.dx*I.ivx+'，除以 17 余 1。算下来斜率相当于：<b>每往右 1 格，'+dir+'</b>。碰到边框就从对面穿回来，所以看起来是几段平行线。',
+  '<b>第 3 步</b>：沿着这条线走到 x = '+I.x3+'：高度 = '+A.y+' + ('+I.sr+') × ('+I.x3+' − '+A.x+') = '+I.raw+'，取余后是 <b>'+I.yR+'</b>。点 ('+I.x3+', '+I.yR+') 正好在曲线上，这就是<b>第三点</b>。',
+  '<b>第 4 步</b>：上下翻转：17 − '+I.yR+' = '+I.y3+'（17 − 0 记为 0）。所以 <b>P + Q = ('+I.x3+', '+I.y3+')</b>。规则和第 3 部分的光滑曲线一模一样。'];
+  $('s4blog').innerHTML=T[stage];
+ }
+ $('s4bnext').onclick=()=>{stage=(stage+1)%4;draw()};$('s4bnew').onclick=pick;$('s4blay').onchange=draw;pick();
+})();
+
+/* ---------- 5 walk from G ---------- */
+(function(){
+ const PS=[17,31,61,97];let cv,cur,prev,k,trail,timer=null;
+ PS.forEach(v=>{const b=document.createElement('button');b.className='btn';b.textContent='模 '+v;b.id='s5c'+v;b.onclick=()=>{stop();init(v)};$('s5chips').appendChild(b)});
+ function init(p){cv=makeCurve(p);PS.forEach(v=>$('s5c'+v).classList.toggle('on',v===p));cur=cv.G;prev=null;k=1;trail=[cv.G];draw()}
+ function stop(){if(timer){clearInterval(timer);timer=null;$('s5auto').textContent='自动播放'}}
+ function step(){prev=cur;if(cur===null){cur=cv.G;k=1;trail=[cv.G];prev=null}else{cur=cv.add(cur,cv.G);k++;if(cur)trail.push(cur);if(trail.length>5)trail.shift()}draw()}
+ function draw(){
+  const n=cv.n,p=cv.p;
+  const rs=$('s5ring');clear(rs);
+  const o=S('circle',{cx:160,cy:160,r:120,fill:'none','stroke-width':1});o.setAttribute('style','stroke:var(--line)');rs.appendChild(o);
+  for(let i=1;i<=n;i++){const a=(-90+(i-1)*360/n)*Math.PI/180,x=160+120*Math.cos(a),y=160+120*Math.sin(a);const on=(cur===null&&i===n)||(cur!==null&&i===k);
+   const c=S('circle',{cx:x,cy:y,r:on?8:(n>60?2.6:4)});c.setAttribute('style','fill:'+(on?'var(--accent)':i<=k?'var(--ink2)':'var(--mute)'));rs.appendChild(c)}
+  const big=txt(160,150,cur===null?'k = '+n:'k = '+k,22,'svg-t','middle');big.setAttribute('font-weight','700');rs.appendChild(big);
+  rs.appendChild(txt(160,178,'绕一圈 n = '+n+' 步',14,'svg-t2','middle'));
+  rs.appendChild(txt(160,26,'起点',12,'svg-t2','middle'));
+  const svg=$('s5svg');clear(svg);const{X,Y}=frame(svg,p,true);
+  const con=$('s5con').checked&&p<=31&&prev&&cur;
+  if(con){const sl=cv.slope(prev,cv.G),sr=sl>p/2?sl-p:sl;const l=S('path',{d:wrappedLine(p,X,Y,prev.x,prev.y,sr),fill:'none','stroke-width':1.8});l.setAttribute('style','stroke:var(--ochre);opacity:.85');svg.appendChild(l)}
+  cv.pts.forEach(q=>dot(svg,X,Y,q,p<=31?4:2.4,'var(--dot)',';opacity:.5'));
+  for(let i=1;i<trail.length;i++){const a=trail[i-1],b=trail[i];const l=S('line',{x1:X(a.x),y1:Y(a.y),x2:X(b.x),y2:Y(b.y),'stroke-width':1.6});l.setAttribute('style','stroke:var(--plum);opacity:'+(0.25+0.6*i/trail.length));svg.appendChild(l)}
+  dot(svg,X,Y,cv.G,7,'var(--ink)');label(svg,X,Y,cv.G,'G');
+  if(con){const R={x:cur.x,y:cv.md(-cur.y)};ring(svg,X,Y,R,8,'var(--ochre)',2.5);const v=S('line',{x1:X(R.x),y1:Y(R.y),x2:X(cur.x),y2:Y(cur.y),'stroke-width':2,'stroke-dasharray':'5 4'});v.setAttribute('style','stroke:var(--accent)');svg.appendChild(v)}
+  if(cur){dot(svg,X,Y,cur,7.5,'var(--accent)');label(svg,X,Y,cur,k+'G')}
+  let t;
+  if(cur===null)t='第 '+n+' 步：上一个点和 G 上下对称，连线是竖直的，结果是“零点”。<b>绕完一整圈</b>。再加一次 G 就回到起点，和 11 格时钟第 11 次回到 2 一样。';
+  else if(k===1)t='起点：<b>1G = G = ('+cv.G.x+', '+cv.G.y+')</b>。曲线 y² = x³ + 7、模 '+p+'、起点 G 都是固定的。';
+  else t='第 '+k+' 步：'+(k===2?'G + G（用切线）':(k-1)+'G + G（过 '+(k-1)+'G 和 G 画直线）')+' → <b>'+k+'G = ('+cur.x+', '+cur.y+')</b>，它在第 '+cv.layer(cur.x,cur.y)+' 层。';
+  if($('s5con').checked&&p>31)t+='<br>（模 '+p+' 的格子太密，画法线就不画了，可以切到模 17 或 31 看。）';
+  else if(con)t+='<br>金色线是这一步的直线（会绕圈），金色圈是第三点，玫红虚线是翻转。';
+  t+='<br>如果你的私钥是 k = '+(cur===null?n:k)+'，那你的公钥就是这个红点。';
+  $('s5log').innerHTML=t;
+ }
+ $('s5step').onclick=step;$('s5reset').onclick=()=>{stop();init(cv.p)};$('s5con').onchange=draw;
+ $('s5auto').onclick=()=>{if(timer)stop();else{timer=setInterval(step,900);$('s5auto').textContent='暂停'}};
+ init(31);
+})();
+
+/* ---------- 6 2^256 ---------- */
+(function(){
+ $('s6big').innerHTML='<span style="font-family:inherit">2²⁵⁶ = </span>'+(1n<<256n).toString();
+ const N=BigInt('0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEBAAEDCE6AF48A03BBFD25E8CD0364141');
+ function sci(b){const s=b.toString();if(s.length<=12)return Number(b).toLocaleString('zh-CN');return '约 '+s[0]+'.'+s.slice(1,3)+' × 10<sup>'+(s.length-1)+'</sup>'}
+ function run(kb){
+  const bin=kb.toString(2),dbl=bin.length-1,adds=[...bin].filter(c=>c==='1').length-1,naive=kb-1n;
+  let h='k = <span class="mono">'+kb.toString()+'</span>（'+kb.toString().length+' 位数）<br>二进制：<span class="mono">'+bin+'</span>（'+bin.length+' 位）<br>';
+  h+='倍增法：<b>'+dbl+' 次翻倍 + '+adds+' 次加 G = 共 '+(dbl+adds)+' 步</b><br>一个个加：要'+sci(naive)+' 次';
+  if(kb<=4096n&&kb>1n){let m=1n,steps=['从 G 开始（1G）'];for(let i=1;i<bin.length;i++){m*=2n;steps.push('翻倍 → '+m+'G');if(bin[i]==='1'){m+=1n;steps.push('加 G → '+m+'G')}}h+='<br><br>过程：'+steps.join('　→　')}
+  $('s6log').innerHTML=h;
+ }
+ $('s6k').oninput=()=>$('s6err').textContent='';
+ $('s6go').onclick=()=>{const v=$('s6k').value.trim();if(!/^\d+$/.test(v)){$('s6err').textContent='请输入一个正整数';return}const kb=BigInt(v);if(kb<1n){$('s6err').textContent='k 至少是 1';return}if(kb>=N){$('s6err').textContent='比特币的私钥必须小于 n（约 1.16 × 10⁷⁷），请输入小一点的数';return}run(kb)};
+ $('s6rnd').onclick=()=>{const a=new Uint8Array(32);crypto.getRandomValues(a);let b=0n;a.forEach(x=>b=(b<<8n)+BigInt(x));b=b%(N-1n)+1n;$('s6k').value=b.toString();$('s6err').textContent='';run(b)};
+ run(13n);
+ const rows=[[7,'本页第 7 部分的小游戏（模 97）'],[54.5,'2002 年的 109 位纪录（约 2⁵⁴·⁵ 步）'],[56,'2009 年的 112 位纪录（约 2⁵⁶ 步）'],[128,'用目前公认最好的方法破 secp256k1（约 2¹²⁸）'],[256,'把私钥一个个猜一遍（2²⁵⁶）']];
+ const sup=n=>String(n).split('').map(d=>d==='.'?'·':'⁰¹²³⁴⁵⁶⁷⁸⁹'[d]).join('');
+ function fmt(sec){if(sec<1)return '不到 1 秒';if(sec<60)return Math.round(sec)+' 秒';if(sec<3600)return Math.round(sec/60)+' 分钟';if(sec<86400)return (sec/3600).toFixed(1)+' 小时';if(sec<3.156e7)return Math.round(sec/86400)+' 天';
+  const y=sec/3.156e7;if(y<1e5)return Math.round(y).toLocaleString('zh-CN')+' 年';const e=Math.floor(Math.log10(y));let s='约 '+(y/Math.pow(10,e)).toFixed(1)+' × 10'+sup(e)+' 年';if(y>1.38e10){const r=y/1.38e10;s+='（宇宙年龄的 '+(r<1e5?Math.round(r).toLocaleString('zh-CN'):'约 10'+sup(Math.floor(Math.log10(r))))+' 倍）'}return s}
+ const box=$('s6bars');rows.forEach(([e,l])=>{const d=document.createElement('div');d.className='barrow';d.innerHTML='<div class="bl">'+l+'</div><div class="bt"><div class="bf" style="width:'+Math.max(2,e/256*100)+'%"></div></div><div class="bm">2'+sup(e)+' 步 → 每秒一万亿次要 '+fmt(Math.pow(2,e)/1e12)+'</div>';box.appendChild(d)});
+})();
+
+/* ---------- 7 game ---------- */
+(function(){
+ const cv=makeCurve(97),p=97;let secret=0,target=null,tries=0,tried=[],timer=null,found=false;
+ function draw(cur){const svg=$('s7svg');clear(svg);const{X,Y}=frame(svg,p,false);
+  cv.pts.forEach(q=>dot(svg,X,Y,q,2.6,'var(--dot)',';opacity:.55'));
+  tried.forEach(q=>dot(svg,X,Y,q,3.2,'var(--plum)',';opacity:.7'));
+  dot(svg,X,Y,cv.G,6,'var(--ink)');label(svg,X,Y,cv.G,'G');
+  if(target){ring(svg,X,Y,target,10,'var(--ochre)',3);label(svg,X,Y,target,'公钥 K')}
+  if(cur)dot(svg,X,Y,cur,6,'var(--accent)');
+ }
+ function stop(){if(timer){clearInterval(timer);timer=null}}
+ $('s7new').onclick=()=>{stop();secret=2+Math.floor(Math.random()*(cv.n-3));let c=cv.G;for(let i=1;i<secret;i++)c=cv.add(c,cv.G);target=c;tries=0;tried=[];found=false;$('s7err').textContent='';$('s7g').value='';
+  $('s7log').innerHTML='公钥 K = <b>('+c.x+', '+c.y+')</b>（金色圈）。私钥 k 在 2 到 '+(cv.n-1)+' 之间，猜猜看？';draw()};
+ $('s7g').oninput=()=>$('s7err').textContent='';
+ $('s7chk').onclick=()=>{if(!target){$('s7err').textContent='先点“出一道题”';return}const v=$('s7g').value.trim();if(!/^\d+$/.test(v)){$('s7err').textContent='请输入一个正整数';return}
+  const g=parseInt(v,10);if(g<1||g>=cv.n){$('s7err').textContent='请输入 1 到 '+(cv.n-1)+' 之间的数';return}
+  tries++;let c=cv.G;for(let i=1;i<g;i++)c=cv.add(c,cv.G);
+  if(c&&c.x===target.x&&c.y===target.y)$('s7log').innerHTML='<b>猜对了！k = '+g+'</b>，你试了 '+tries+' 次。这里只有 '+(cv.n-1)+' 种可能；比特币约有 2²⁵⁶ 种。';
+  else{tried.push(c);$('s7log').innerHTML='不对。k = '+g+' 得到的点是 ('+c.x+', '+c.y+')（紫点）。它离答案远还是近？看不出来，也不能告诉你该往大猜还是往小猜。已试 '+tries+' 次。';draw()}};
+ $('s7show').onclick=()=>{if(!target){$('s7err').textContent='先点“出一道题”';return}$('s7log').innerHTML='答案：<b>k = '+secret+'</b>。';};
+ $('s7brute').onclick=()=>{if(!target){$('s7err').textContent='先点“出一道题”';return}stop();tried=[];let c=null,i=0;
+  timer=setInterval(()=>{c=cv.add(c,cv.G);i++;if(c)tried.push(c);draw(c);$('s7log').innerHTML='电脑正在试：k = '+i+' → ('+(c?c.x:'∞')+', '+(c?c.y:'∞')+')';
+   if(c&&c.x===target.x&&c.y===target.y){stop();$('s7log').innerHTML='电脑试到 <b>k = '+i+'</b> 时找到了，共试了 '+i+' 次。<br>小曲线很快；比特币就算用最好的方法，也要约 2¹²⁸ 次，见第 6 部分的条形图。'}},60)};
+ draw();
+})();
+
+/* ================= RSA ================= */
+const R={};
+function gcd(a,b){while(b){[a,b]=[b,a%b]}return a}
+function invMod(e,phi){let r0=phi,r1=e,t0=0,t1=1;while(r1){const q=Math.floor(r0/r1);[r0,r1]=[r1,r0-q*r1];[t0,t1]=[t1,t0-q*t1]}return((t0%phi)+phi)%phi}
+function mpow(b,e,m){b=BigInt(b);m=BigInt(m);const bits=BigInt(e).toString(2);let r=1n,sq=0,mul=0;for(let i=0;i<bits.length;i++){if(i>0){r=r*r%m;sq++}if(bits[i]==='1'){if(i===0)r=b%m;else{r=r*b%m;mul++}}}return{r,sq,mul}}
+function isPrime(n){if(n<2)return false;if(n%2===0)return n===2;for(let i=3;i*i<=n;i+=2)if(n%i===0)return false;return true}
+function primesBetween(a,b){const r=[];for(let i=a;i<=b;i++)if(isPrime(i))r.push(i);return r}
+function randPrime(d){const lo=Math.pow(10,d-1),hi=Math.pow(10,d)-1;for(;;){const x=lo+Math.floor(Math.random()*(hi-lo+1));if(isPrime(x))return x}}
+function fillSel(sel,list,def){list.forEach(v=>{const o=document.createElement('option');o.value=v;o.textContent=v;if(v===def)o.selected=true;sel.appendChild(o)})}
+const fmtN=x=>Number(x).toLocaleString('zh-CN');
+
+/* 9 multiply vs factor */
+(function(){
+ const ps=primesBetween(2,997);fillSel($('r9p'),ps,61);fillSel($('r9q'),ps,53);
+ const showMul=()=>{const p=+$('r9p').value,q=+$('r9q').value;$('r9mul').innerHTML=p+' × '+q+' = <b>'+fmtN(p*q)+'</b>　　只要 1 次乘法，瞬间完成。'};
+ $('r9p').onchange=$('r9q').onchange=showMul;showMul();
+ let timer=null;
+ [2,3,4,5,6,7].forEach(d=>{const b=document.createElement('button');b.className='btn';b.textContent='各 '+d+' 位';b.onclick=()=>run(d);$('r9sizes').appendChild(b)});
+ function addRow(n,tries,ms){$('r9tw').style.display='';const tr=document.createElement('tr');tr.innerHTML='<td>'+String(n).length+' 位（'+fmtN(n)+'）</td><td>'+fmtN(tries)+' 次</td><td>'+(ms<1?'不到 1 毫秒':ms.toFixed(0)+' 毫秒')+'</td>';const rows=[...$('r9tab').querySelectorAll('tr')].slice(1);const len=String(n).length;const after=rows.find(r=>+r.dataset.len>len);tr.dataset.len=len;if(after)$('r9tab').insertBefore(tr,after);else $('r9tab').appendChild(tr)}
+ function run(d){
+  if(timer){clearInterval(timer);timer=null}
+  let p=randPrime(d),q=randPrime(d);while(q===p)q=randPrime(d);const n=p*q;
+  if(d<=2){let t=2,tries=0;const lines=[];
+   timer=setInterval(()=>{tries++;const r=n%t;lines.push(fmtN(n)+' ÷ '+t+(r===0?' = '+fmtN(n/t)+'，<b>除尽了！</b>':' 余 '+r));
+    $('r9log').innerHTML='p、q 是两个 '+d+' 位质数，n = <b>'+fmtN(n)+'</b>。电脑在试除：<br>'+lines.slice(-4).join('<br>');
+    if(r===0){clearInterval(timer);timer=null;$('r9log').innerHTML+='<br>找到了：'+fmtN(n)+' = <b>'+t+' × '+fmtN(n/t)+'</b>，试了 '+tries+' 次。';addRow(n,tries,0)}
+    else t=t===2?3:t+2},140);
+   return}
+  const t0=performance.now();let t=2,tries=1;if(n%2!==0){t=3;while(n%t!==0){t+=2;tries++}tries++}
+  const ms=performance.now()-t0;
+  $('r9log').innerHTML='p、q 是两个 '+d+' 位质数，n = <b>'+fmtN(n)+'</b>（'+String(n).length+' 位）。<br>电脑从 2 开始试除，试到 '+fmtN(t)+' 时除尽：'+fmtN(n)+' = <b>'+fmtN(t)+' × '+fmtN(n/t)+'</b>。<br>共试了 '+fmtN(tries)+' 次。';
+  addRow(n,tries,ms);
+ }
+})();
+
+/* 10 clock 33 */
+(function(){
+ const N=33,E=3,D=7,svg=$('r10svg');let sel=null;
+ const pos=v=>{const a=(-90+v*360/N)*Math.PI/180;return[170+138*Math.cos(a),170+138*Math.sin(a)]};
+ const enc=m=>Number(mpow(m,E,N).r);
+ function chord(a,b,col,w,op,arrow){const[x1,y1]=pos(a),[x2,y2]=pos(b);const L=Math.hypot(x2-x1,y2-y1);if(L<1)return;const ux=(x2-x1)/L,uy=(y2-y1)/L;
+  const l=S('line',{x1:x1+ux*12,y1:y1+uy*12,x2:x2-ux*13,y2:y2-uy*13,'stroke-width':w});if(arrow)l.setAttribute('marker-end','url(#'+arrow+')');l.setAttribute('style','stroke:'+col+';opacity:'+op);svg.appendChild(l)}
+ function draw(){clear(svg);
+  const defs=S('defs',{});[['ra','var(--accent)'],['rb','var(--plum)']].forEach(([id,c])=>{const m=S('marker',{id,viewBox:'0 0 10 10',refX:9,refY:5,markerWidth:6,markerHeight:6,orient:'auto-start-reverse'});const pa=S('path',{d:'M0,0 L10,5 L0,10 z'});pa.setAttribute('style','fill:'+c);m.appendChild(pa);defs.appendChild(m)});svg.appendChild(defs);
+  const o=S('circle',{cx:170,cy:170,r:138,fill:'none','stroke-width':1});o.setAttribute('style','stroke:var(--line)');svg.appendChild(o);
+  if($('r10all').checked)for(let m=0;m<N;m++){const c=enc(m);if(c!==m)chord(m,c,'var(--accent)',1,.35)}
+  let c=null;if(sel!==null){c=enc(sel);if(c!==sel){chord(sel,c,'var(--accent)',2.6,1,'ra');chord(c,sel,'var(--plum)',2,0.9,'rb')}}
+  for(let v=0;v<N;v++){const[x,y]=pos(v);const isM=v===sel,isC=c!==null&&v===c&&c!==sel;
+   const ci=S('circle',{cx:x,cy:y,r:11,'stroke-width':1.3});ci.setAttribute('style',isM?'fill:var(--plum);stroke:var(--plum)':isC?'fill:var(--accent);stroke:var(--accent)':'fill:var(--card);stroke:var(--ink3)');ci.style.cursor='pointer';svg.appendChild(ci);
+   const t=txt(x,y+4,String(v),11,'','middle');t.setAttribute('style','fill:'+(isM||isC?'var(--onaccent)':'var(--ink)')+';font-weight:700;pointer-events:none');svg.appendChild(t);
+   const hit=S('circle',{cx:x,cy:y,r:16,fill:'transparent'});hit.style.cursor='pointer';hit.addEventListener('click',()=>{sel=v;draw()});svg.appendChild(hit)}
+  const ct=txt(170,160,'n = 33',18,'svg-t','middle');ct.setAttribute('font-weight','700');svg.appendChild(ct);
+  svg.appendChild(txt(170,186,'e = 3　d = 7',14,'svg-t2','middle'));
+  if(sel!==null){const m3=BigInt(sel)**3n,c7=BigInt(c)**7n;
+   $('r10log').innerHTML='消息 m = <b>'+sel+'</b>（紫色）<br>加密：'+sel+'³ = '+m3+'，'+m3+' ÷ 33 余 <b>'+c+'</b> → 密文 c = '+c+'（红色）<br>解密：'+c+'⁷ = '+c7+'，'+c7+' ÷ 33 余 <b>'+Number(c7%33n)+'</b> → 回到 m 了'+(c===sel?'<br>（这个数加密后没变，是小时钟的特殊情况）':'')}
+ }
+ $('r10all').onchange=draw;draw();
+})();
+
+/* 11 keygen */
+(function(){
+ const ps=primesBetween(11,199);fillSel($('r11p'),ps,61);fillSel($('r11q'),ps,53);
+ function keys(){
+  const p=+$('r11p').value,q=+$('r11q').value;
+  if(p===q){$('r11err').textContent='两个质数要不一样，请换一个';return false}
+  $('r11err').textContent='';
+  const n=p*q,phi=(p-1)*(q-1);let e=[65537,17,7,5,3,11,13,19,23].find(x=>x<phi&&gcd(x,phi)===1);const d=invMod(e,phi);
+  Object.assign(R,{p,q,n,phi,e,d,c:null,m:null});
+  const k=(e*d-1)/phi;
+  $('r11keys').innerHTML='<b>第 1 步</b>　随机选两个质数：p = '+p+'，q = '+q+'　<span class="tag rand">每人随机</span>'+
+  '<br><b>第 2 步</b>　n = p × q = '+p+' × '+q+' = <b>'+fmtN(n)+'</b>　<span class="tag calc">算出来的</span>，公开'+
+  '<br><b>第 3 步</b>　φ = (p−1)(q−1) = '+(p-1)+' × '+(q-1)+' = <b>'+fmtN(phi)+'</b>　<span class="tag calc">算出来的</span>，保密'+
+  '<br><b>第 4 步</b>　e = <b>'+e+'</b>　<span class="tag fix">固定</span>'+(e===65537?'':'（真实世界用 65537，这里 φ 太小，换成符合条件的小一点的数）')+
+  '<br><b>第 5 步</b>　找 d，让 e × d 除以 φ 余 1：d = <b>'+fmtN(d)+'</b>　<span class="tag calc">算出来的</span>，这就是私钥'+
+  '<br>　　验算：'+e+' × '+fmtN(d)+' = '+fmtN(e*d)+' = '+fmtN(phi)+' × '+fmtN(k)+' + 1 ✓'+
+  '<br><b>公钥</b> = (n = '+fmtN(n)+', e = '+e+')　　<b>私钥</b> = d = '+fmtN(d);
+  $('r11log').innerHTML='输入消息 m（0 到 '+fmtN(n-1)+' 之间的整数），点“加密再解密”。';
+  $('r12log').innerHTML='点“开始破解”。';
+  return true;
+ }
+ function readM(){const v=$('r11m').value.trim();if(!/^\d+$/.test(v)){$('r11merr').textContent='请输入一个整数';return null}const m=parseInt(v,10);if(m>=R.n){$('r11merr').textContent='m 必须小于 n = '+fmtN(R.n);return null}$('r11merr').textContent='';return m}
+ $('r11p').onchange=$('r11q').onchange=keys;$('r11m').oninput=()=>$('r11merr').textContent='';
+ $('r11enc').onclick=()=>{if(!keys())return;const m=readM();if(m===null)return;
+  const A=mpow(m,R.e,R.n),c=Number(A.r),B=mpow(c,R.d,R.n);R.m=m;R.c=c;
+  $('r11log').innerHTML='<b>加密</b>：c = m<sup>e</sup> 除以 n 的余数 = '+m+'<sup>'+R.e+'</sup> mod '+fmtN(R.n)+' = <b>'+fmtN(c)+'</b><br>　　用了 '+A.sq+' 次平方 + '+A.mul+' 次乘法（傻傻地乘要 '+(R.e-1)+' 次）'+
+  '<br><b>解密</b>：c<sup>d</sup> 除以 n 的余数 = '+fmtN(c)+'<sup>'+fmtN(R.d)+'</sup> mod '+fmtN(R.n)+' = <b>'+B.r+'</b>　'+(Number(B.r)===m?'✓ 回到原来的消息':'')+'<br>　　用了 '+B.sq+' 次平方 + '+B.mul+' 次乘法（傻傻地乘要 '+fmtN(R.d-1)+' 次）'+
+  '<br>现在密文 c = '+fmtN(c)+' 已经公开了，可以去第 12 部分扮演攻击者。'};
+ $('r11sig').onclick=()=>{if(!keys())return;const m=readM();if(m===null)return;
+  const s=Number(mpow(m,R.d,R.n).r),v=Number(mpow(s,R.e,R.n).r);
+  $('r11log').innerHTML='<b>签名</b>（用私钥 d）：s = m<sup>d</sup> mod n = '+m+'<sup>'+fmtN(R.d)+'</sup> mod '+fmtN(R.n)+' = <b>'+fmtN(s)+'</b>'+
+  '<br><b>验证</b>（任何人用公开的 e）：s<sup>e</sup> mod n = '+fmtN(s)+'<sup>'+R.e+'</sup> mod '+fmtN(R.n)+' = <b>'+v+'</b>　'+(v===m?'✓ 等于原消息，签名有效':'✗')+
+  '<br>没有 d 的人造不出这个 s，所以能证明“是钥匙主人签的”。'};
+ keys();
+})();
+
+/* 12 attacker */
+(function(){
+ let timer=null;
+ $('r12go').onclick=()=>{if(timer){clearInterval(timer);timer=null}
+  if(R.c===null){const A=mpow(65,R.e,R.n);R.m=65;R.c=Number(A.r)}
+  const{n,e,c}=R;let t=2,tries=0;const head='攻击者看到：n = '+fmtN(n)+'，e = '+e+'，密文 c = '+fmtN(c)+'<br>';
+  timer=setInterval(()=>{for(let k=0;k<3;k++){tries++;if(n%t===0)break;t=t===2?3:t+2}
+   if(n%t!==0){$('r12log').innerHTML=head+'<b>第 1 步 拆开 n</b>：正在试除……试到 '+t+'（第 '+tries+' 次）';return}
+   clearInterval(timer);timer=null;const p=t,q=n/t,phi=(p-1)*(q-1),d=invMod(e,phi),m=Number(mpow(c,d,n).r);
+   $('r12log').innerHTML=head+'<b>第 1 步 拆开 n</b>：试了 '+tries+' 次，找到 '+fmtN(n)+' = <b>'+p+' × '+q+'</b>　← 唯一难的一步'+
+   '<br><b>第 2 步</b>：φ = ('+p+'−1) × ('+q+'−1) = '+fmtN(phi)+
+   '<br><b>第 3 步</b>：求 e 的“倒数”，得到私钥 d = <b>'+fmtN(d)+'</b>'+
+   '<br><b>第 4 步</b>：解密 c<sup>d</sup> mod n = <b>'+m+'</b>'+(m===R.m?'　✓ 就是原来的消息，被破解了':'')+
+   '<br>在这么小的 n 上一瞬间就完成了；真实的 n 有 617 位，第 1 步做不到。'},80)};
+})();
+
+/* 13 bars */
+(function(){
+ const rows=[['本页第 11 部分的 n（约 12 位）',12],['RSA-768，2009 年拆开',768],['RSA-250，2020 年拆开（目前挑战数纪录）',829],['RSA-2048，未被拆开',2048],['RSA-3072（128 位安全）',3072]];
+ rows.forEach(([l,b])=>{const d=document.createElement('div');d.className='barrow';d.innerHTML='<div class="bl">'+l+'</div><div class="bt"><div class="bf" style="width:'+Math.max(1.5,b/3072*100)+'%"></div></div><div class="bm">'+b+' 位二进制，约 '+Math.round(b*0.30103+1)+' 位十进制</div>';$('r13bars').appendChild(d)});
+})();
+
+/* hero clock + scrollspy */
+(function(){
+ const svg=$('heroClock');const pos=v=>{const a=(-90+(v-1)*36)*Math.PI/180;return[160+116*Math.cos(a),160+116*Math.sin(a)]};
+ let hist=[2],k=1;
+ function draw(){clear(svg);const val=hist[hist.length-1];
+  const o=S('circle',{cx:160,cy:160,r:116,fill:'none','stroke-width':1});o.setAttribute('style','stroke:var(--mute)');svg.appendChild(o);
+  const tr=hist.slice(-4);for(let i=1;i<tr.length;i++){const[a1,b1]=pos(tr[i-1]),[a2,b2]=pos(tr[i]);const l=S('line',{x1:a1,y1:b1,x2:a2,y2:b2,'stroke-width':i===tr.length-1?3:1.6,'stroke-linecap':'round'});l.setAttribute('style','stroke:var(--plum);opacity:'+(0.2+0.7*i/(tr.length-1)));svg.appendChild(l)}
+  for(let v=1;v<=10;v++){const[x,y]=pos(v),cur=v===val;const c=S('circle',{cx:x,cy:y,r:cur?19:15,'stroke-width':1.2});c.setAttribute('style',cur?'fill:var(--accent);stroke:var(--accent)':'fill:var(--card);stroke:var(--mute)');svg.appendChild(c);
+   const t=txt(x,y+5,String(v),cur?16:14,'','middle');t.setAttribute('style','fill:'+(cur?'#fff':'var(--ink2)')+';font-weight:600');svg.appendChild(t)}
+  const a=txt(160,152,'第 '+k+' 步',22,'svg-t','middle');a.setAttribute('font-weight','700');svg.appendChild(a);
+  svg.appendChild(txt(160,180,'停在 '+val,15,'svg-t2','middle'));
+ }
+ function step(){const v=hist[hist.length-1]*2%11;hist.push(v);if(hist.length>12)hist=hist.slice(-6);k=k%10+1;draw()}
+ draw();
+ if(!matchMedia('(prefers-reduced-motion: reduce)').matches){setInterval(()=>{if(!document.hidden)step()},1400)}else{step();step();step()}
+ const links=[...document.querySelectorAll('nav.bar .links a')],box=document.querySelector('nav.bar .links');
+ const map=new Map(links.map(l=>[l.getAttribute('href').slice(1),l]));
+ const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){const l=map.get(e.target.id);if(!l)return;links.forEach(x=>x.classList.remove('active'));l.classList.add('active');box.scrollTo({left:l.offsetLeft-box.clientWidth/2+l.offsetWidth/2,behavior:'smooth'})}})},{rootMargin:'-45% 0px -50% 0px'});
+ document.querySelectorAll('section[id]').forEach(s=>io.observe(s));
+})();
+</script>
+</body>
+</html>

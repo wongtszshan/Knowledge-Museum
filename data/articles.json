@@ -805,5 +805,29 @@
     "updated": "2026-12-08",
     "featured": false,
     "type": "html"
+  },
+  {
+    "id": "public-key-crypto-ecc-rsa",
+    "title": "公钥密码图解：椭圆曲线与 RSA",
+    "subtitle": "从 11 格时钟讲到比特币的椭圆曲线与 RSA｜附互动演示",
+    "file": "public-key-crypto-ecc-rsa.html",
+    "categories": [
+      "science"
+    ],
+    "tags": [
+      "密码学",
+      "椭圆曲线",
+      "离散对数",
+      "RSA",
+      "因式分解",
+      "私钥与公钥",
+      "比特币",
+      "互动演示"
+    ],
+    "summary": "用时钟取余、曲线点加法、折叠的曲线层和造一把 RSA 钥匙等互动演示，讲清私钥、公钥与“正着算快、反着推难”的原理。",
+    "created": "2026-12-10",
+    "updated": "2026-12-10",
+    "featured": false,
+    "type": "html"
   }
 ]
