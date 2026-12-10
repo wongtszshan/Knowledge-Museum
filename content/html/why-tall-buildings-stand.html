@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>高楼为什么不倒</title>
+<meta name="claude:search" content="一个关于超高层建筑结构的交互式 3D 科普页面。可以旋转一座带影棚光照的示意高楼，逐层显示地基剖面、桩、核心筒、巨型柱、伸臂桁架、幕墙和调谐质量阻尼器，并切换重力、风和地震三种情景观察受力与晃动。浅灰底、大圆角卡片、柠檬绿点缀的简洁版式，附哈利法塔、上海中心、台北101 的真实数据与来源。">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE 简洁、大气的产品发布页式科普：留白、克制、细节精致
+   IDEA 像一款高端产品的官网：主角是一件被影棚光照亮的建筑模型
+   PICTURE 带剖面地基和柔和投影的 3D 示意塔，叠加胶囊标注
+   COLOUR 浅灰底 + 白卡片 + 墨黑，柠檬绿 #d7f25c 作唯一亮色；受力用珊瑚红/靛蓝
+   TYPE Inter Tight 拉丁与数字 + 系统黑体中文
+   LAYOUT 桌面：左侧介绍卡与控制卡、右侧大模型卡；手机：介绍、模型、控制依次堆叠 */
+:root{--bg:#efefec;--card:#fff;--soft:#f5f5f2;--ink:#111112;--mute:#6f6f6b;--line:#e3e3de;--lime:#d7f25c;--lime-ink:#111112;--hot:#ff5a36;--ten:#5468ff;--r:28px}
+:root[data-theme=dark]{--bg:#0d0d0e;--card:#18181a;--soft:#202023;--ink:#f1f1ee;--mute:#9a9a95;--line:#2b2b2e;--lime:#d7f25c;--lime-ink:#111112;--hot:#ff7352;--ten:#8a97ff;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:84px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 clamp(16px,.25vw + 13.5px,18px)/1.7 "Inter Tight",-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-weight:600;line-height:1.08;letter-spacing:-.025em;margin:0;text-wrap:balance}
+a{color:inherit}
+button{font:inherit;color:inherit}
+.wrap{max-width:1320px;margin:0 auto;padding-left:max(14px,2.4vw,env(safe-area-inset-left));padding-right:max(14px,2.4vw,env(safe-area-inset-right))}
+.ui{font-size:clamp(14px,.35vw + 12px,17px);line-height:1.45}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.nav{position:sticky;top:0;z-index:30;padding-top:calc(10px + env(safe-area-inset-top));padding-bottom:10px;background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.nav .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px}
+.pills{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.pills::-webkit-scrollbar{display:none}
+.pill{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;border-radius:999px;background:var(--card);border:1px solid var(--line);text-decoration:none;font-size:14px;font-weight:500;white-space:nowrap;cursor:pointer}
+.pill:hover{border-color:var(--ink)}
+.pill.dark{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.pill.lime{background:var(--lime);color:var(--lime-ink);border-color:var(--lime)}
+.pill:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.logo{display:flex;align-items:center;gap:8px;font-weight:600;font-size:15px;white-space:nowrap}
+.logo svg{width:22px;height:22px}
+.navr{display:flex;justify-content:flex-end;gap:6px}
+@media(max-width:900px){.nav .wrap{grid-template-columns:auto minmax(0,1fr) auto}.nav .logo{order:-1}.pills{order:0}.navr .pill.dark{display:none}}
+@media(max-width:520px){.logo span{display:none}}
+</style>
+<nav class="nav" aria-label="页面导航"><div class="wrap">
+<div class="pills"><a class="pill" href="#model">● 模型</a><a class="pill" href="#forces">两种力</a><a class="pill" href="#parts">六个部件</a><a class="pill" href="#shape">外形与风</a><a class="pill" href="#cases">三座楼</a><a class="pill" href="#limits">安全底线</a></div>
+<div class="logo"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="20" rx="1.5" fill="currentColor"/><rect x="3" y="10" width="5" height="12" rx="1.5" fill="currentColor" opacity=".45"/><rect x="16" y="7" width="5" height="15" rx="1.5" fill="var(--lime)"/></svg><span>高楼结构课</span></div>
+<div class="navr"><button class="pill" id="theme" type="button" aria-pressed="false">深色</button><a class="pill dark" href="#sources">来源 ↗</a></div>
+</div></nav>
+
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);grid-template-areas:"intro view" "ctl view" "read view";gap:12px;padding-top:4px;padding-bottom:12px}
+.card{background:var(--card);border-radius:var(--r);padding:clamp(18px,1.8vw,32px)}
+.intro{grid-area:intro;background:var(--lime);color:var(--lime-ink);display:flex;flex-direction:column;gap:18px}
+.intro h1{font-size:clamp(30px,1.4vw + 16px,46px)}
+.intro p{margin:0;font-size:1em;max-width:34em;opacity:.82}
+.ctas{display:flex;flex-wrap:wrap;gap:8px}
+.ctas .pill{background:#fff;border-color:transparent;color:#111}
+.ctas .pill.dark{background:#111;color:#fff}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:auto}
+.stat{background:rgba(255,255,255,.55);border-radius:18px;padding:12px 14px}
+.stat b{display:block;font-size:clamp(20px,.8vw + 12px,28px);font-weight:600;letter-spacing:-.03em;line-height:1.1;white-space:nowrap}
+.stat span{font-size:13px;opacity:.75}
+.view{grid-area:view;position:relative;min-height:680px;border-radius:var(--r);overflow:hidden;background:radial-gradient(120% 90% at 50% 30%,#ffffff 0%,#f1f1ee 55%,#e4e4e0 100%)}
+:root[data-theme=dark] .view{background:radial-gradient(120% 90% at 50% 30%,#2a2a2d 0%,#18181a 60%,#0f0f10 100%)}
+.view canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab;display:block}
+.view canvas:active{cursor:grabbing}
+.load{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);font-size:15px;pointer-events:none}
+.labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.lb{position:absolute;left:0;top:0;display:flex;align-items:center;gap:7px;font-size:13px;font-weight:500;white-space:nowrap;transform:translate(-9999px,0);will-change:transform;background:color-mix(in srgb,var(--card) 90%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);padding:5px 11px 5px 6px;border-radius:999px;box-shadow:0 4px 18px rgba(0,0,0,.08)}
+.lb i{width:12px;height:12px;border-radius:50%;background:var(--lime);box-shadow:inset 0 0 0 3px var(--ink);flex:none}
+.vtop{position:absolute;left:14px;right:14px;top:14px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;pointer-events:none}
+.chipv{pointer-events:none;font-size:13px;font-weight:500;background:color-mix(in srgb,var(--card) 88%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);padding:7px 12px;border-radius:999px;display:inline-flex;gap:7px;align-items:center}
+.chipv i{width:8px;height:8px;border-radius:50%;background:var(--hot)}
+.vbar{position:absolute;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;pointer-events:none}
+.rb{pointer-events:auto;min-width:46px;height:46px;padding:0 14px;border-radius:999px;border:0;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 4px 18px rgba(0,0,0,.08);font-size:14px;font-weight:500;cursor:pointer}
+.rb[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.ctl{grid-area:ctl;display:grid;gap:16px}
+.read{grid-area:read;display:grid;gap:14px}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--soft);padding:5px;border-radius:999px;gap:4px}
+.seg button{min-height:46px;border:0;border-radius:999px;background:transparent;font-weight:600;font-size:15px;cursor:pointer;color:var(--mute)}
+.seg button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+.mtxt{margin:0;color:var(--mute)}
+.rl{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.rl b{white-space:nowrap;font-weight:600}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;background:transparent;margin:0}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:linear-gradient(90deg,var(--ink) var(--p,50%),var(--line) var(--p,50%))}
+input[type=range]::-moz-range-track{height:8px;border-radius:4px;background:var(--line)}
+input[type=range]::-moz-range-progress{height:8px;border-radius:4px;background:var(--ink)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;margin-top:-10px;border-radius:50%;background:var(--lime);border:3px solid var(--ink)}
+input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:var(--lime);border:3px solid var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tg{display:inline-flex;align-items:center;gap:10px;min-height:46px;padding:0 16px 0 8px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-size:15px;font-weight:500;cursor:pointer}
+.tg s{position:relative;width:38px;height:22px;border-radius:11px;background:var(--line);transition:background .2s}
+.tg s::after{content:"";position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .2s}
+.tg[aria-pressed=true] s{background:var(--ink)}
+.tg[aria-pressed=true] s::after{transform:translateX(16px);background:var(--lime)}
+.go{min-height:46px;padding:0 20px;border-radius:999px;border:0;background:var(--lime);color:var(--lime-ink);font-weight:600;font-size:15px;cursor:pointer}
+.go:disabled{opacity:.5;cursor:default}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px 0 10px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-size:14px;cursor:pointer}
+.chip i{width:12px;height:12px;border-radius:50%;flex:none}
+.chip[aria-pressed=false]{color:var(--mute);background:transparent}
+.chip[aria-pressed=false] i{background:transparent!important;box-shadow:inset 0 0 0 2px var(--mute)}
+.big{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.bigc{background:var(--soft);border-radius:20px;padding:14px 16px}
+.bigc b{display:block;font-size:clamp(26px,1vw + 14px,38px);font-weight:600;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums}
+.bigc span{font-size:13px;color:var(--mute)}
+.mb{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin-top:10px}
+.mb i{display:block;height:100%;width:0;background:var(--ink);border-radius:3px}
+.trace{position:relative;height:110px;border-radius:18px;background:var(--soft)}
+.trace canvas{position:absolute;inset:0;width:100%;height:100%}
+.tl{font-size:13px;color:var(--mute);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.tl span{display:inline-flex;align-items:center;gap:6px}
+.tl i{width:16px;height:3px;border-radius:2px;display:inline-block}
+.peaks{font-size:14px;color:var(--mute);margin:0}
+.peaks b{color:var(--ink)}
+.note{font-size:13px;color:var(--mute);margin:0}
+.lbl{font-size:13px;color:var(--mute);margin:0 0 -6px}
+@media(max-width:1080px){.hero{grid-template-columns:minmax(0,1fr);grid-template-areas:"intro" "view" "ctl" "read"}.view{min-height:0;height:66svh}}
+@media(max-width:600px){.view{height:60svh;min-height:380px}.stats{grid-template-columns:repeat(3,minmax(0,1fr))}.stat{padding:10px}.rb{min-width:44px;height:44px;padding:0 11px}}
+</style>
+<header class="wrap hero" id="model">
+<div class="card intro" id="top">
+<h1>高楼为什么不倒</h1>
+<p>一座 600 米的楼，其实是一根插在地里的巨型悬臂梁。转动右边的模型，切换重力、风和地震，看力从哪里来、往哪里去，每个部件又在扛什么。</p>
+<div class="ctas ui"><a class="pill dark" href="#parts">认识六个部件 →</a><a class="pill" href="#cases">三座真实高楼</a></div>
+<div class="stats">
+<div class="stat"><b>828 m</b><span>哈利法塔高度</span></div>
+<div class="stat"><b>660 t</b><span>台北101 阻尼器</span></div>
+<div class="stat"><b>−24%</b><span>上海中心扭转减风</span></div>
+</div>
+</div>
+
+<div class="view" id="view">
+<canvas id="cv" aria-label="可旋转的摩天楼结构 3D 模型。拖动旋转，按钮缩放。" role="img"></canvas>
+<div class="load" id="load">正在加载 3D 模型…</div>
+<div class="labels" id="labels"></div>
+<div class="vtop"><span class="chipv" id="hint">拖动旋转</span><span class="chipv"><i></i>变形已放大 · 示意模型</span></div>
+<div class="vbar">
+<button type="button" class="rb" id="zin" aria-label="放大">＋</button>
+<button type="button" class="rb" id="zout" aria-label="缩小">－</button>
+<button type="button" class="rb" id="spin" aria-pressed="true">自转</button>
+<button type="button" class="rb" id="lbl" aria-pressed="true">标注</button>
+<button type="button" class="rb" id="reset">复位</button>
+</div>
+</div>
+
+<div class="card ctl ui">
+<div class="seg" role="tablist" aria-label="情景">
+<button type="button" role="tab" id="t-grav" data-m="grav" aria-selected="false">重力</button>
+<button type="button" role="tab" id="t-wind" data-m="wind" aria-selected="true">风</button>
+<button type="button" role="tab" id="t-quake" data-m="quake" aria-selected="false">地震</button>
+</div>
+<p class="mtxt" id="mtxt"></p>
+<div id="windCtl"><div class="rl"><label for="wv">风力</label><b id="wvv">70%</b></div><input type="range" id="wv" min="0" max="100" value="70" step="1"></div>
+<div class="row">
+<button type="button" class="tg" id="tgOut" aria-pressed="true"><s></s>伸臂桁架</button>
+<button type="button" class="tg" id="tgTmd" aria-pressed="true"><s></s>阻尼器</button>
+<button type="button" class="go" id="quakeGo" hidden>触发地震</button>
+</div>
+<p class="lbl">显示部件</p>
+<div class="chips" id="chips"></div>
+</div>
+
+<div class="card read ui">
+<div class="big">
+<div class="bigc"><b id="rDisp">0%</b><span>楼顶平均偏移</span><div class="mb"><i id="bDisp"></i></div></div>
+<div class="bigc"><b id="rSw">0%</b><span>来回摆动幅度</span><div class="mb"><i id="bSw"></i></div></div>
+</div>
+<div class="trace"><canvas id="tc"></canvas></div>
+<div class="tl"><span>楼顶位移 · 最近 12 秒</span><span><i style="background:var(--ink)"></i>阻尼器开</span><span><i style="background:var(--mute);opacity:.5"></i>阻尼器关</span><span>周期 <b id="rT" style="color:var(--ink)">2.4 秒</b></span></div>
+<p class="peaks" id="peaks" hidden>上次地震峰值：阻尼器开 <b id="pOn">—</b>，关 <b id="pOff">—</b></p>
+<p class="note">100% = 最大风力且有伸臂桁架时的平均偏移。由简化的两自由度振动模型实时计算，周期已加快，只展示趋势。</p>
+</div>
+</header>
+
+<style>
+.sec{padding-top:clamp(48px,5vw,96px)}
+.shead{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px 48px;align-items:end;margin-bottom:clamp(22px,2.6vw,44px)}
+.kicker{display:inline-flex;align-items:center;gap:10px;font-size:14px;color:var(--mute);margin-bottom:14px}
+.kicker::after{content:"";width:40px;height:1px;background:var(--mute)}
+.shead h2{font-size:clamp(24px,1vw + 14px,36px)}
+.shead p{margin:0;color:var(--mute);font-size:1em;max-width:30em}
+@media(max-width:860px){.shead{grid-template-columns:minmax(0,1fr)}}
+.tag{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font-size:13px;font-weight:500;line-height:1;padding:7px 11px 7px 9px;border-radius:999px;background:var(--card);border:1px solid var(--line);color:var(--ink)}
+.tag::before{content:"";width:8px;height:8px;border-radius:50%}
+.tag.v::before{background:#3fae5a}.tag.i::before{background:#f0a500}.tag.o::before{background:#8a63ff}.tag.d::before{background:var(--hot)}
+.it{display:grid;grid-template-columns:108px minmax(0,1fr);gap:0 16px;align-items:start;margin:0 0 1em}
+.it>.tag{margin-top:.25em;justify-self:start}
+.it p{margin:0;max-width:40em}
+.src{display:inline-flex;align-items:center;justify-content:center;min-width:44px;height:44px;margin:-10px 0 -10px 4px;vertical-align:middle;text-decoration:none;font-size:13px;font-weight:600;border-radius:999px}
+.src span{display:inline-flex;align-items:center;gap:3px;padding:4px 9px;border-radius:999px;background:var(--soft);border:1px solid var(--line)}
+.src:hover span{background:var(--lime);border-color:var(--lime);color:#111}
+.legend{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px;color:var(--mute);margin-top:18px}
+@media(max-width:600px){.it{grid-template-columns:minmax(0,1fr)}.it>.tag{margin:0 0 8px}}
+.duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:stretch}
+.pimg img,.rimg img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
+.rimg{position:relative;width:100%;border-radius:20px;background:radial-gradient(110% 90% at 50% 25%,#ffffff 0%,#f2f2ef 60%,#e8e8e4 100%);overflow:hidden}
+:root[data-theme=dark] .rimg,:root[data-theme=dark] .pimg.r{background:radial-gradient(110% 90% at 50% 25%,#2a2a2d 0%,#1c1c1e 65%,#141415 100%)}
+.pimg.r{background:radial-gradient(110% 90% at 50% 25%,#ffffff 0%,#f2f2ef 60%,#e8e8e4 100%)}
+.r>svg,.rimg.r>svg{display:none}
+.ann{position:absolute;transform:translate(-8px,-50%);display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:500;white-space:nowrap;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);padding:4px 10px 4px 5px;border-radius:999px;box-shadow:0 3px 12px rgba(0,0,0,.08);pointer-events:none}
+.ann i{width:10px;height:10px;border-radius:50%;background:var(--lime);box-shadow:inset 0 0 0 2.5px var(--ink);flex:none}
+.ann.l{transform:translate(calc(-100% + 8px),-50%);flex-direction:row-reverse;padding:4px 5px 4px 10px}
+.fig .rimg{margin:-6px 0 0}
+.fig{background:var(--card);border-radius:var(--r);padding:clamp(18px,2vw,36px);display:flex;flex-direction:column;justify-content:center}
+.fig svg{width:100%;height:auto;display:block}
+.fig figcaption{font-size:13px;color:var(--mute);margin-top:12px}
+figure{margin:0}
+.txt{background:var(--card);border-radius:var(--r);padding:clamp(18px,2vw,36px)}
+@media(max-width:960px){.duo{grid-template-columns:minmax(0,1fr)}}
+svg .k{stroke:var(--ink);fill:none;stroke-width:2.5}
+svg .fill{fill:var(--soft)}
+svg .gr{fill:#d9d8d3}
+svg .gr2{fill:#bdbcb6}
+svg .hot{stroke:var(--hot);fill:none;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+svg .ink{fill:var(--ink)}
+svg .t{fill:var(--ink);font-size:20px;font-weight:600;font-family:inherit}
+svg .tm{fill:var(--mute);font-size:17px;font-family:inherit}
+:root[data-theme=dark] svg .gr{fill:#3a3a3d}
+:root[data-theme=dark] svg .gr2{fill:#55555a}
+</style>
+<section class="wrap sec" id="forces">
+<div class="shead"><div><div class="kicker">两种力</div><h2>楼要对付的，不只是重量</h2></div><p>竖向的重力把楼往下压，侧向的风和地震把楼往旁边推。楼越高，后者越难对付。</p></div>
+<div class="duo">
+<figure class="fig">
+<div class="rimg" data-thumb="forces" style="aspect-ratio:16/10"><svg viewBox="0 0 640 360" role="img" aria-label="左：重力沿柱子向下传到地基；右：风从侧面推楼，楼像悬臂梁一样弯曲，底部受力最大">
+<rect class="gr2" x="0" y="300" width="640" height="60" rx="14"/>
+<path class="gr" d="M100 300 L120 60 L180 60 L200 300Z"/>
+<g class="hot"><path d="M150 84 V270"/><path d="M137 254 L150 274 L163 254"/></g>
+<g stroke="var(--hot)" stroke-width="3" stroke-dasharray="2 7" stroke-linecap="round"><path d="M122 100 V290"/><path d="M178 100 V290"/><path d="M125 310 V352"/><path d="M150 310 V352"/><path d="M175 310 V352"/></g>
+<text class="t" x="150" y="36" text-anchor="middle">重力 · 往下压</text>
+<path class="gr" d="M420 300 Q 432 180 474 60 L534 60 Q 500 180 520 300Z"/>
+<path d="M420 300 L438 60 M520 300 L502 60" stroke="var(--mute)" stroke-width="1.5" stroke-dasharray="5 6" fill="none"/>
+<g class="hot"><path d="M316 112 H398"/><path d="M382 100 L402 112 L382 124"/><path d="M328 176 H408"/><path d="M392 164 L412 176 L392 188"/><path d="M340 238 H414"/><path d="M398 226 L418 238 L398 250"/></g>
+<rect x="250" y="276" width="146" height="34" rx="17" fill="var(--lime)"/><text x="323" y="299" text-anchor="middle" font-size="17" font-weight="600" fill="#111">楼底弯矩最大</text>
+<text class="t" x="470" y="36" text-anchor="middle">风 / 地震 · 往旁边推</text>
+</svg></div>
+<figcaption>右侧楼的弯曲幅度为放大示意；浅色轮廓是它原本的位置。</figcaption>
+</figure>
+<div class="txt">
+<div class="it"><span class="tag i">推论</span><p>重力好对付：柱和墙主要“受压”，而混凝土最擅长受压。侧向力难：风压随高度增大，作用点又离地面远，相当于用一根越来越长的杠杆在楼底“扳手腕”。</p></div>
+<div class="it"><span class="tag v">已核实</span><p>上海中心的结构分析论文指出，这座 632 米高楼的侧向变形由风荷载控制；风荷载组合下最大层间位移角约 1/505，出现在第 94 层。<a class="src" href="#s5" aria-label="来源 S5"><span>↗ S5</span></a></p></div>
+<div class="it"><span class="tag v">已核实</span><p>哈利法塔结构工程师 Bill Baker 把这座楼看作一根“从地里伸出来的巨梁”，工程上叫悬臂梁：一端固定，一端自由。<a class="src" href="#s3" aria-label="来源 S3"><span>↗ S3</span></a></p></div>
+<div class="legend"><span class="tag v">已核实</span><span class="tag i">推论</span><span class="tag o">观点</span><span class="tag d">进行中</span><span>本页暂无进行中的信息</span></div>
+</div>
+</div>
+</section>
+
+<style>
+.strip{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) minmax(0,.7fr) minmax(0,1.2fr);gap:10px;margin-top:12px}
+.sp{min-height:clamp(68px,5.5vw,96px);border-radius:999px;display:flex;align-items:center;justify-content:center;gap:12px;padding:0 24px;font-size:clamp(17px,.6vw + 11px,24px);font-weight:600;letter-spacing:-.02em;text-align:center;line-height:1.15}
+.sp small{display:block;font-size:13px;font-weight:500;letter-spacing:0;opacity:.7}
+.sp.a{background:var(--card)}
+.sp.b{background:linear-gradient(135deg,#2b2c2f,#4b4d52);color:#fff}
+.sp.c{background:var(--lime);color:#111}
+.sp.c svg{width:40%;max-width:52px}
+.sp.d{background:linear-gradient(135deg,#c9c7c0,#ecebe6);color:#111}
+@media(max-width:760px){.strip{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.sp{border-radius:40px}.sp.c{display:none}}
+</style>
+<div class="wrap">
+<div class="strip" aria-label="高楼不倒靠三件事">
+<div class="sp a"><div>根扎得深<small>地基与桩</small></div></div>
+<div class="sp b"><div>杆子够粗够硬<small>核心筒 · 巨柱 · 桁架</small></div></div>
+<div class="sp c" aria-hidden="true"><svg viewBox="0 0 60 30"><path d="M2 15h54M42 3l14 12-14 12" fill="none" stroke="#111" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+<div class="sp d"><div>晃了能停下<small>外形与阻尼器</small></div></div>
+</div>
+<p class="note" style="margin-top:10px"><span class="tag o" style="margin-right:6px">观点</span>把高楼想成一根插在地里的空心竹竿，它不倒靠这三件事。</p>
+</div>
+
+<style>
+.parts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.pc{background:var(--card);border-radius:var(--r);padding:12px 12px clamp(18px,1.6vw,28px);display:flex;flex-direction:column}
+.pimg{position:relative;aspect-ratio:16/10;border-radius:20px;background:var(--soft);display:grid;place-items:center;overflow:hidden;margin-bottom:18px}
+.pimg svg{width:70%;height:84%}
+.pimg{aspect-ratio:16/11}
+.pnum{position:absolute;left:12px;top:12px;font-size:13px;font-weight:600;background:var(--card);border-radius:999px;padding:5px 11px}
+.pc h3{font-size:clamp(18px,.4vw + 14px,22px);margin:0 8px 14px}
+.pc .it{grid-template-columns:minmax(0,1fr);margin:0 8px 1em;font-size:.95em}
+.pc .it>.tag{margin:0 0 8px}
+@media(max-width:1180px){.parts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.parts{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="wrap sec" id="parts">
+<div class="shead"><div><div class="kicker">结构部件</div><h2>六个关键部件</h2></div><p>模型里可以逐个开关它们。每张卡片说明这个部件扛什么，并给出真实楼宇的数据。</p></div>
+<div class="parts">
+
+<article class="pc">
+<div class="pimg" data-thumb="fnd"><span class="pnum">01</span><svg viewBox="0 0 200 130" aria-hidden="true"><path class="gr" d="M30 52 L170 52 L170 66 L30 66Z"/><g fill="var(--mute)" opacity=".75"><rect x="42" y="66" width="10" height="56" rx="3"/><rect x="72" y="66" width="10" height="60" rx="3"/><rect x="102" y="66" width="10" height="60" rx="3"/><rect x="132" y="66" width="10" height="56" rx="3"/><rect x="156" y="66" width="8" height="48" rx="3"/></g><rect x="78" y="10" width="44" height="42" rx="4" class="ink"/><rect x="30" y="50" width="140" height="4" fill="var(--lime)"/></svg></div>
+<h3>地基：筏板 + 桩</h3>
+<div class="it"><span class="tag v">已核实</span><p>哈利法塔坐在 3.7 米厚的钢筋混凝土筏板上，分四次浇筑共 12,500 立方米混凝土；下面是直径 1.5 米、长 43 米的钻孔灌注桩。<a class="src" href="#s1" aria-label="来源 S1"><span>↗ S1</span></a></p></div>
+<div class="it"><span class="tag i">推论</span><p>筏板把重量摊开，桩靠侧面摩擦和桩底顶住，把力送到深层土和岩层。刮大风时，迎风一侧的桩还要防止楼被“掀起”。</p></div>
+</article>
+
+<article class="pc">
+<div class="pimg" data-thumb="core"><span class="pnum">02</span><svg viewBox="0 0 200 130" aria-hidden="true"><path class="gr" d="M76 10 h48 v112 h-48Z"/><path d="M86 20 h28 v102 h-28Z" fill="var(--soft)"/><g stroke="var(--mute)" stroke-width="2"><path d="M92 36h16M92 58h16M92 80h16M92 102h16"/></g><path class="k" d="M76 10 h48 v112 h-48Z"/><rect x="124" y="10" width="4" height="112" fill="var(--lime)"/></svg></div>
+<h3>核心筒</h3>
+<div class="it"><span class="tag i">推论</span><p>楼中心一圈厚混凝土墙围成的“空心粗管”，里面放电梯、楼梯和管井。同样多的材料，做成空心管比实心柱抗弯、抗扭强得多，就像竹子。</p></div>
+<div class="it"><span class="tag v">已核实</span><p>哈利法塔的中央六边形核心筒负责抵抗扭转，三条翼互相支撑，共同抵抗风的剪力。<a class="src" href="#s1" aria-label="来源 S1"><span>↗ S1</span></a></p></div>
+<div class="it"><span class="tag v">已核实</span><p>上海中心的核心筒平面从低区方形过渡到高区十字形，地下室和 1–2 区的墙里夹了钢板。<a class="src" href="#s5" aria-label="来源 S5"><span>↗ S5</span></a></p></div>
+</article>
+
+<article class="pc">
+<div class="pimg" data-thumb="cols"><span class="pnum">03</span><svg viewBox="0 0 200 130" aria-hidden="true"><path class="gr" d="M86 12 h28 v110 h-28Z" opacity=".6"/><rect x="40" y="10" width="16" height="112" rx="3" class="ink"/><rect x="144" y="10" width="16" height="112" rx="3" class="ink"/><path d="M48 30 V100" stroke="var(--ten)" stroke-width="5" stroke-linecap="round"/><path d="M152 30 V100" stroke="var(--hot)" stroke-width="5" stroke-linecap="round"/></svg></div>
+<h3>巨型柱</h3>
+<div class="it"><span class="tag v">已核实</span><p>上海中心外圈有 8 根巨型柱和 4 根角柱，都是型钢混凝土柱（钢骨外包混凝土）。<a class="src" href="#s5" aria-label="来源 S5"><span>↗ S5</span></a></p></div>
+<div class="it"><span class="tag i">推论</span><p>柱子离中心越远，抵抗倾覆的力臂越长。楼被推向一边时，背风侧的柱被压紧（模型里是珊瑚红），迎风侧被拉长（靛蓝），一推一拉把楼拽住。</p></div>
+</article>
+
+<article class="pc">
+<div class="pimg" data-thumb="truss"><span class="pnum">04</span><svg viewBox="0 0 200 130" aria-hidden="true"><path class="gr" d="M88 8 h24 v116 h-24Z"/><rect x="30" y="8" width="12" height="116" rx="3" class="ink"/><rect x="158" y="8" width="12" height="116" rx="3" class="ink"/><g stroke="var(--ink)" stroke-width="3" fill="none"><path d="M42 50h46M42 74h46M42 50l46 24M42 74l46-24M112 50h46M112 74h46M112 50l46 24M112 74l46-24"/></g><rect x="42" y="48" width="116" height="4" fill="var(--lime)"/></svg></div>
+<h3>伸臂桁架 + 环带桁架</h3>
+<div class="it"><span class="tag v">已核实</span><p>上海中心采用“巨型框架—核心筒—伸臂桁架”体系：6 道伸臂桁架贯穿核心筒墙体、连接两侧巨型柱，提高巨型框架承担的倾覆力矩比例；8 道两层高的环带桁架把周边次框架柱的重量转给巨型柱。<a class="src" href="#s5" aria-label="来源 S5"><span>↗ S5</span></a></p></div>
+<div class="it"><span class="tag o">观点</span><p>伸臂桁架像核心筒张开的双臂，抓住外圈巨柱一起出力。在模型里关掉它，楼顶偏移会明显变大。</p></div>
+</article>
+
+<article class="pc">
+<div class="pimg" data-thumb="shape"><span class="pnum">05</span><svg viewBox="0 0 200 130" aria-hidden="true"><path class="gr" d="M100 14 112 52 150 72 108 68 100 116 92 68 50 72 88 52Z"/><path class="k" d="M100 14 112 52 150 72 108 68 100 116 92 68 50 72 88 52Z" stroke-width="2"/><path d="M30 30 Q60 14 84 26" fill="none" stroke="var(--ink)" stroke-width="2.5" stroke-linecap="round"/><path d="M76 20 l9 6 -8 7" fill="none" stroke="var(--ink)" stroke-width="2.5" stroke-linecap="round"/><circle cx="160" cy="28" r="10" fill="var(--lime)"/></svg></div>
+<h3>外形</h3>
+<div class="it"><span class="tag v">已核实</span><p>上海中心外立面自下而上旋转 120°，上海市国资委材料称其有效降低风荷载约 24%，减少投资约 3.5 亿元；Lonely Planet 也给出 24%。<a class="src" href="#s6" aria-label="来源 S6"><span>↗ S6</span></a><a class="src" href="#s7" aria-label="来源 S7"><span>↗ S7</span></a></p></div>
+<div class="it"><span class="tag v">已核实</span><p>哈利法塔的 Y 形平面与逐级退台，是为减小风力而专门塑造的形体。<a class="src" href="#s2" aria-label="来源 S2"><span>↗ S2</span></a><a class="src" href="#s1" aria-label="来源 S1"><span>↗ S1</span></a></p></div>
+</article>
+
+<article class="pc">
+<div class="pimg" data-thumb="tmd"><span class="pnum">06</span><svg viewBox="0 0 200 130" aria-hidden="true"><defs><radialGradient id="gold" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff3c4"/><stop offset=".45" stop-color="#e2b23a"/><stop offset="1" stop-color="#8a6410"/></radialGradient></defs><rect x="56" y="10" width="88" height="6" rx="3" class="ink"/><g stroke="var(--mute)" stroke-width="2"><path d="M72 16 86 72M128 16 114 72M100 16v54"/></g><circle cx="100" cy="86" r="28" fill="url(#gold)"/><ellipse cx="100" cy="122" rx="40" ry="4" fill="var(--ink)" opacity=".12"/></svg></div>
+<h3>调谐质量阻尼器</h3>
+<div class="it"><span class="tag v">已核实</span><p>台北101 在 91 层悬挂约 660 吨的阻尼器，87 到 91 层打通容纳它；重量不到楼重的 1%，按大楼约 7 秒的摆动周期“调谐”。<a class="src" href="#s8" aria-label="来源 S8"><span>↗ S8</span></a></p></div>
+<div class="it"><span class="tag v">已核实</span><p>风致振动加速度达 5 cm/s² 人就会不适；台北101 顶部办公层无台风时达 6.2 cm/s²，台风时 7.4 cm/s²，所以必须减振。<a class="src" href="#s9" aria-label="来源 S9"><span>↗ S9</span></a></p></div>
+<div class="it"><span class="tag i">推论</span><p>阻尼器管“来回晃”，不管“被推偏”。在模型里关掉它：平均偏移几乎不变，摆动明显变大。</p></div>
+</article>
+</div>
+</section>
+
+<section class="wrap sec" id="shape">
+<div class="shead"><div><div class="kicker">外形与风</div><h2>形状，是对付风的第一道防线</h2></div><p>风绕过楼体会在背后甩出左右交替的漩涡。截面处处一样，漩涡就“齐步走”；截面变化，节奏就被打乱。</p></div>
+<div class="duo">
+<figure class="fig">
+<svg viewBox="0 0 640 340" role="img" aria-label="俯视示意：上方截面一致的楼背后漩涡整齐排列；下方截面变化的楼背后漩涡大小节奏错开">
+<defs>
+<linearGradient id="vg" x1="0" x2="1"><stop offset="0" stop-color="var(--mute)" stop-opacity=".15"/><stop offset=".5" stop-color="var(--mute)" stop-opacity=".55"/><stop offset="1" stop-color="var(--mute)" stop-opacity=".15"/></linearGradient>
+<radialGradient id="vh" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ff5a36" stop-opacity=".35"/><stop offset="1" stop-color="#ff5a36" stop-opacity="0"/></radialGradient>
+<linearGradient id="bodyg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4a4c52"/><stop offset="1" stop-color="#16171a"/></linearGradient>
+</defs>
+<rect x="0" y="0" width="640" height="160" rx="22" class="fill"/>
+<rect x="0" y="180" width="640" height="160" rx="22" class="fill"/>
+<g fill="none" stroke="url(#vg)" stroke-width="1.6">
+<path d="M20 40 C120 40 140 40 170 46 S 250 30 330 36 S 480 50 620 40"/><path d="M20 60 C120 60 140 56 168 58 S 240 50 300 56 S 470 66 620 60"/><path d="M20 120 C120 120 140 124 168 122 S 240 130 300 124 S 470 114 620 120"/><path d="M20 140 C120 140 140 140 170 134 S 250 150 330 144 S 480 130 620 140"/>
+</g>
+<rect x="150" y="62" width="56" height="56" rx="10" fill="url(#bodyg)"/>
+<g>
+<circle cx="250" cy="70" r="26" fill="url(#vh)"/><circle cx="336" cy="110" r="26" fill="url(#vh)"/><circle cx="422" cy="70" r="26" fill="url(#vh)"/><circle cx="508" cy="110" r="26" fill="url(#vh)"/><circle cx="590" cy="70" r="22" fill="url(#vh)"/>
+</g>
+<g fill="none" stroke="#ff5a36" stroke-width="2.6" stroke-linecap="round">
+<path d="M228 70 a22 22 0 1 1 22 22 a14 14 0 1 1 -10 -18 a7 7 0 1 1 8 7"/><path d="M358 110 a22 22 0 1 0 -22 -22 a14 14 0 1 0 10 18 a7 7 0 1 0 -8 -7"/><path d="M400 70 a22 22 0 1 1 22 22 a14 14 0 1 1 -10 -18 a7 7 0 1 1 8 7"/><path d="M530 110 a22 22 0 1 0 -22 -22 a14 14 0 1 0 10 18 a7 7 0 1 0 -8 -7"/><path d="M572 70 a18 18 0 1 1 18 18 a11 11 0 1 1 -8 -14"/>
+</g>
+<text class="t" x="24" y="34">截面处处一样</text>
+<text class="tm" x="236" y="152">左右交替、节奏整齐 → 推拉叠加</text>
+<g fill="none" stroke="url(#vg)" stroke-width="1.6">
+<path d="M20 220 C120 220 140 222 160 228 S 250 214 330 218 S 480 230 620 220"/><path d="M20 300 C120 300 140 298 160 292 S 250 308 330 302 S 480 290 620 300"/>
+</g>
+<path d="M178 228 Q 210 262 206 292 Q 178 300 150 292 Q 146 262 178 228Z" fill="url(#bodyg)"/>
+<g>
+<circle cx="246" cy="246" r="16" fill="url(#vh)"/><circle cx="306" cy="290" r="22" fill="url(#vh)"/><circle cx="380" cy="244" r="12" fill="url(#vh)"/><circle cx="452" cy="292" r="26" fill="url(#vh)" opacity=".6"/><circle cx="536" cy="250" r="10" fill="url(#vh)" opacity=".7"/>
+</g>
+<g fill="none" stroke="#ff5a36" stroke-width="2.6" stroke-linecap="round">
+<path d="M232 246 a14 14 0 1 1 14 14 a8 8 0 1 1 -6 -11" opacity=".9"/><path d="M326 290 a20 20 0 1 0 -20 -20 a12 12 0 1 0 9 16" opacity=".75"/><path d="M370 244 a10 10 0 1 1 10 10 a5 5 0 1 1 -4 -7" opacity=".85"/><path d="M476 292 a24 24 0 1 0 -24 -24 a14 14 0 1 0 10 19" opacity=".5"/><path d="M528 250 a8 8 0 1 1 8 8" opacity=".6"/>
+</g>
+<text class="t" x="24" y="214">截面变化或扭转</text>
+<text class="tm" x="236" y="332">大小、节奏错开 → 合力变小</text>
+</svg>
+<figcaption>俯视示意，漩涡大小和间距不按比例。</figcaption>
+</figure>
+<div class="txt">
+<div class="it"><span class="tag v">已核实</span><p>Bill Baker 解释：风绕过物体会产生漩涡，漩涡会让楼摇摆。哈利法塔团队通过风洞试验，加入退台、改变楼形来减弱这一效应；他说这座楼晃得比许多只有它一半高的楼还少。<a class="src" href="#s4" aria-label="来源 S4"><span>↗ S4</span></a></p></div>
+<div class="it"><span class="tag i">推论</span><p>漩涡脱落的节奏由风速和楼宽决定。若它碰上楼自己的摆动周期，就会越晃越大，叫“涡激共振”。让截面随高度收窄、扭转，各高度的漩涡节奏不同步，合力就使不上劲。</p></div>
+<div class="it"><span class="tag v">已核实</span><p>哈利法塔的幕墙风压试验用 1:500 模型，每 10° 一个风向、共 36 个风向，还分别模拟了现有与未来的周边建筑；设计采用的 50 年一遇 3 秒阵风为 37.7 m/s。<a class="src" href="#s2" aria-label="来源 S2"><span>↗ S2</span></a></p></div>
+</div>
+</div>
+</section>
+
+<style>
+.towers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.tw{position:relative;border-radius:var(--r);overflow:hidden;color:#fff;min-height:clamp(400px,30vw,500px);display:flex;flex-direction:column;justify-content:flex-end;padding:clamp(18px,1.6vw,28px)}
+.tw svg.sil{position:absolute;inset:0;width:100%;height:100%}
+.tw .in{position:relative}
+.tw .h{font-size:clamp(42px,2vw + 18px,64px);font-weight:600;letter-spacing:-.05em;line-height:.95;color:var(--lime)}
+.tw .h small{font-size:.4em;letter-spacing:0;margin-left:4px;color:#fff}
+.tw h3{font-size:clamp(18px,.4vw + 14px,22px);margin:10px 0 6px}
+.tw p{margin:0 0 14px;font-size:15px;line-height:1.5;opacity:.82}
+.tw .bot{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#fff;color:#111;border-radius:999px;padding:6px 6px 6px 18px;font-size:14px;font-weight:600;text-decoration:none;min-height:50px}
+.tw .bot i{width:40px;height:40px;border-radius:50%;background:var(--lime);display:grid;place-items:center;font-style:normal}
+.tw .tags{position:absolute;left:clamp(18px,1.6vw,28px);top:clamp(18px,1.6vw,28px);display:flex;flex-wrap:wrap;gap:6px;z-index:1}
+.tw .tags span{font-size:12px;font-weight:500;padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);backdrop-filter:blur(6px)}
+@media(max-width:900px){.towers{grid-template-columns:minmax(0,1fr)}.tw{min-height:420px}}
+.tbl{overflow-x:auto;-webkit-overflow-scrolling:touch;margin-top:12px;background:var(--card);border-radius:var(--r);padding:8px clamp(10px,1.6vw,28px)}
+table{border-collapse:collapse;width:100%;font-size:clamp(14px,.4vw + 12px,18px);line-height:1.45}
+th,td{text-align:left;padding:16px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+thead th{font-weight:500;color:var(--mute);font-size:13px;white-space:nowrap}
+tbody th{font-weight:600;white-space:nowrap}
+tr:last-child td,tr:last-child th{border-bottom:0}
+td .src{margin:-12px 0 -12px 2px}
+.num{white-space:nowrap;font-variant-numeric:tabular-nums}
+.cases{min-width:760px}
+.swipe{font-size:13px;color:var(--mute);margin:8px 0 0;display:none}
+@media(max-width:820px){.swipe{display:block}}
+</style>
+<section class="wrap sec" id="cases">
+<div class="shead"><div><div class="kicker">真实案例</div><h2>三座高楼，三种思路</h2></div><p>哈利法塔靠形体和扶壁核心筒，上海中心靠巨型框架和伸臂桁架，台北101 用一颗大金球压住晃动。</p></div>
+<div class="towers">
+<article class="tw">
+<svg class="sil" viewBox="0 0 300 600" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="bg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6f8fa8"/><stop offset=".6" stop-color="#c7a27a"/><stop offset="1" stop-color="#2a2420"/></linearGradient><linearGradient id="tw1" x1="0" x2="1"><stop offset="0" stop-color="#e9edf0"/><stop offset="1" stop-color="#8b98a3"/></linearGradient><linearGradient id="fade" x1="0" y1="0" x2="0" y2="1"><stop offset=".35" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".78"/></linearGradient></defs><rect width="300" height="600" fill="url(#bg1)"/><path d="M150 20 L153 110 L158 110 L160 170 L168 170 L170 240 L180 240 L183 320 L194 320 L198 410 L212 410 L216 600 L84 600 L88 410 L102 410 L106 320 L117 320 L120 240 L130 240 L132 170 L140 170 L142 110 L147 110Z" fill="url(#tw1)"/><rect width="300" height="600" fill="url(#fade)"/></svg>
+<div class="tags"><span>迪拜</span><span>扶壁核心筒</span></div>
+<div class="in"><div class="h">828<small>米</small></div><h3>哈利法塔</h3><p>Y 形平面三翼互撑，六边形核心抗扭；筏板 3.7 米厚，桩 Ø1.5 m × 43 m。</p><a class="bot" href="#s1">看官方资料<i>↗</i></a></div>
+</article>
+<article class="tw">
+<svg class="sil" viewBox="0 0 300 600" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="bg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fb4c2"/><stop offset=".7" stop-color="#6d7d88"/><stop offset="1" stop-color="#1d2226"/></linearGradient><linearGradient id="tw2" x1="0" x2="1"><stop offset="0" stop-color="#dfe8ec"/><stop offset=".55" stop-color="#9fb1bb"/><stop offset="1" stop-color="#5c6d77"/></linearGradient></defs><rect width="300" height="600" fill="url(#bg2)"/><path d="M168 60 C 178 200, 206 380, 218 600 L 82 600 C 96 400, 118 220, 138 70 Q 152 52 168 60Z" fill="url(#tw2)"/><path d="M140 80 C 160 220, 196 380, 206 600" stroke="#fff" stroke-opacity=".45" stroke-width="2" fill="none"/><rect width="300" height="600" fill="url(#fade)"/></svg>
+<div class="tags"><span>上海</span><span>巨型框架 + 伸臂桁架</span></div>
+<div class="in"><div class="h">632<small>米</small></div><h3>上海中心</h3><p>8 根巨柱、6 道伸臂桁架、8 道环带桁架；外形扭转 120°，风荷载约降 24%。</p><a class="bot" href="#s5">看结构论文<i>↗</i></a></div>
+</article>
+<article class="tw">
+<svg class="sil" viewBox="0 0 300 600" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="bg3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fa39a"/><stop offset=".65" stop-color="#55665f"/><stop offset="1" stop-color="#151a18"/></linearGradient><linearGradient id="tw3" x1="0" x2="1"><stop offset="0" stop-color="#d7e6df"/><stop offset="1" stop-color="#6f8a80"/></linearGradient></defs><rect width="300" height="600" fill="url(#bg3)"/><path d="M150 30 L152 100 L148 100Z" fill="#d7e6df"/><g fill="url(#tw3)"><path d="M126 100 L174 100 L170 130 L130 130Z"/><path d="M116 130 L184 130 L178 175 L122 175Z"/><path d="M116 175 L184 175 L178 220 L122 220Z"/><path d="M116 220 L184 220 L178 265 L122 265Z"/><path d="M116 265 L184 265 L178 310 L122 310Z"/><path d="M116 310 L184 310 L178 355 L122 355Z"/><path d="M116 355 L184 355 L178 400 L122 400Z"/><path d="M116 400 L184 400 L178 445 L122 445Z"/><path d="M116 445 L184 445 L178 490 L122 490Z"/><path d="M108 490 L192 490 L196 600 L104 600Z"/></g><circle cx="150" cy="148" r="9" fill="#e2b23a"/><rect width="300" height="600" fill="url(#fade)"/></svg>
+<div class="tags"><span>台北</span><span>调谐质量阻尼器</span></div>
+<div class="in"><div class="h">508<small>米</small></div><h3>台北101</h3><p>91 层悬挂约 660 吨阻尼器，重量不到楼重 1%，按约 7 秒的摆动周期调谐。</p><a class="bot" href="#s8">看科博馆文章<i>↗</i></a></div>
+</article>
+</div>
+<p class="note" style="margin-top:10px">卡片中的楼形为风格化剪影，不是精确立面。</p>
+
+<div class="tbl" role="region" aria-label="三座楼对比表" tabindex="0">
+<table class="cases">
+<thead><tr><th scope="col">项目</th><th scope="col">哈利法塔</th><th scope="col">上海中心</th><th scope="col">台北101</th></tr></thead>
+<tbody>
+<tr><th scope="row">高度</th><td><span class="num">828 米</span><a class="src" href="#s3" aria-label="来源 S3"><span>↗</span></a></td><td><span class="num">632 米</span><a class="src" href="#s5" aria-label="来源 S5"><span>↗</span></a></td><td><span class="num">508 米</span><a class="src" href="#s9" aria-label="来源 S9"><span>↗</span></a></td></tr>
+<tr><th scope="row">抗侧体系</th><td>扶壁核心筒：六边形核心 + 三翼<a class="src" href="#s1" aria-label="来源 S1"><span>↗</span></a></td><td>巨型框架—核心筒—伸臂桁架<a class="src" href="#s5" aria-label="来源 S5"><span>↗</span></a></td><td>主体体系本页未核实；突出措施为阻尼器<a class="src" href="#s8" aria-label="来源 S8"><span>↗</span></a></td></tr>
+<tr><th scope="row">自振周期</th><td>来源未给出</td><td>第一周期 <span class="num">9.05 秒</span><a class="src" href="#s5" aria-label="来源 S5"><span>↗</span></a></td><td>约 <span class="num">7 秒</span><a class="src" href="#s8" aria-label="来源 S8"><span>↗</span></a></td></tr>
+<tr><th scope="row">对付风的外形</th><td>Y 形平面 + 螺旋退台<a class="src" href="#s2" aria-label="来源 S2"><span>↗</span></a></td><td>扭转 120°，风荷载约降 24%<a class="src" href="#s6" aria-label="来源 S6"><span>↗</span></a></td><td>—</td></tr>
+<tr><th scope="row">设计风速</th><td>50 年一遇 3 秒阵风 <span class="num">37.7 m/s</span><a class="src" href="#s2" aria-label="来源 S2"><span>↗</span></a></td><td>—</td><td>—</td></tr>
+</tbody></table>
+</div>
+<p class="swipe">表格可左右滑动查看</p>
+</section>
+
+<section class="wrap sec" id="limits">
+<div class="shead"><div><div class="kicker">安全底线</div><h2>“不倒”还不够</h2></div><p>工程师同时管三件事：不倒（强度）、不过分变形（刚度）、不让人难受（舒适度）。</p></div>
+<div class="duo">
+<figure class="fig">
+<div class="rimg" data-thumb="drift" style="aspect-ratio:16/10"><svg viewBox="0 0 640 300" role="img" aria-label="层间位移角示意：上下两块楼板错开一段距离，除以层高">
+<rect class="gr" x="160" y="56" width="300" height="16" rx="4"/>
+<rect class="gr" x="140" y="226" width="300" height="16" rx="4"/>
+<path class="k" d="M160 72 L140 226 M460 72 L440 226"/>
+<path d="M140 226 V72" stroke="var(--mute)" stroke-width="1.5" stroke-dasharray="5 6"/>
+<path d="M140 42 H160" stroke="var(--hot)" stroke-width="4" stroke-linecap="round"/>
+<text class="t" x="172" y="48">Δ 错开距离</text>
+<path d="M490 72 V226 M482 72 H498 M482 226 H498" stroke="var(--mute)" stroke-width="2"/>
+<text class="t" x="508" y="156">h 层高</text>
+<rect x="140" y="258" width="250" height="36" rx="18" fill="var(--lime)"/><text x="265" y="282" text-anchor="middle" font-size="18" font-weight="600" fill="#111">层间位移角 = Δ ÷ h</text>
+</svg></div>
+<figcaption><span class="pill lime" style="min-height:34px;font-size:14px;margin-right:8px">层间位移角 = Δ ÷ h</span>错开距离为夸张示意。</figcaption>
+</figure>
+<div class="txt">
+<div class="it"><span class="tag v">已核实</span><p>上海中心的限值：多遇地震层间位移角不超过 1/500（底层 1/2000），设防地震 1/250，罕遇地震 1/100；弹塑性分析得到的罕遇地震结果为 1/116 和 1/150，都在限值内。<a class="src" href="#s5" aria-label="来源 S5"><span>↗ S5</span></a></p></div>
+<div class="it"><span class="tag i">推论</span><p>1/500 有多小？按层高约 4.5 米算，上下楼板最多只能错开约 9 毫米。管住它，幕墙玻璃、隔墙和电梯导轨才不会被扭坏。</p></div>
+<div class="it"><span class="tag o">观点</span><p>关于 3D 模型：它是一座通用示意楼，晃动由“楼 + 阻尼器”两自由度振动模型实时计算，变形放大、周期加快，只用来看趋势。</p></div>
+</div>
+</div>
+</section>
+
+<style>
+.slist{background:var(--card);border-radius:var(--r);padding:6px clamp(12px,1.8vw,32px)}
+.sr{display:grid;grid-template-columns:52px minmax(0,1fr) minmax(0,.55fr) minmax(0,.6fr) 48px;gap:14px;align-items:center;padding:16px 0;border-bottom:1px solid var(--line);font-size:clamp(14px,.4vw + 12px,18px);line-height:1.45}
+.sr:last-child{border-bottom:0}
+.sr:target{background:color-mix(in srgb,var(--lime) 30%,transparent);border-radius:16px}
+.sr .id{font-weight:600;color:var(--mute)}
+.sr .ty{justify-self:start;font-size:12px;padding:5px 10px;border-radius:999px;border:1px solid var(--line);white-space:nowrap}
+.sr .us{color:var(--mute);font-size:.9em}
+.sr .go2{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;text-decoration:none;font-weight:600}
+.sr .go2:hover{background:var(--lime);border-color:var(--lime);color:#111}
+.sr a.tt{text-decoration:none;font-weight:500}
+.sr a.tt:hover{text-decoration:underline}
+.shead.thead{grid-template-columns:52px minmax(0,1fr) minmax(0,.55fr) minmax(0,.6fr) 48px}
+@media(max-width:860px){.sr{grid-template-columns:40px minmax(0,1fr) 44px;row-gap:6px}.sr .ty{grid-column:2;grid-row:2}.sr .us{grid-column:2;grid-row:3}.sr .go2{grid-column:3;grid-row:1}}
+footer{padding:48px 0 calc(48px + env(safe-area-inset-bottom));color:var(--mute);font-size:14px}
+.top{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:calc(18px + env(safe-area-inset-bottom));z-index:40;width:54px;height:54px;border-radius:50%;border:0;background:var(--lime);color:#111;font-size:22px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.18);cursor:pointer;opacity:0;pointer-events:none;transform:translateY(8px);transition:opacity .25s,transform .25s}
+.top.on{opacity:1;pointer-events:auto;transform:none}
+</style>
+<section class="wrap sec" id="sources">
+<div class="shead"><div><div class="kicker">来源汇总</div><h2>每个数字从哪里来</h2></div><p>中国项目优先用中文官方与学术来源，迪拜项目用官方与英文一手报道。每条链接都已打开核对过内容。</p></div>
+<div class="slist">
+<div class="sr" id="s1"><span class="id">S1</span><a class="tt" href="https://www.burjkhalifa.ae/the-tower/structures/" target="_blank" rel="noopener">Burj Khalifa 官方网站：Structure 页面</a><span class="ty">官方 · 英文</span><span class="us">筏板、桩、扶壁核心筒</span><a class="go2" href="https://www.burjkhalifa.ae/the-tower/structures/" target="_blank" rel="noopener" aria-label="打开 S1">↗</a></div>
+<div class="sr" id="s2"><span class="id">S2</span><a class="tt" href="https://structuremag.org/wp-content/uploads/2014/09/F-Burj-Dubai-Tower-Irwin-etal-Nov_061.pdf" target="_blank" rel="noopener">Irwin、Baker 等：Burj Dubai Tower 风洞试验，STRUCTURE 杂志 2006（PDF）</a><span class="ty">专业期刊 · 英文</span><span class="us">形体减风、风洞、设计风速</span><a class="go2" href="https://structuremag.org/wp-content/uploads/2014/09/F-Burj-Dubai-Tower-Irwin-etal-Nov_061.pdf" target="_blank" rel="noopener" aria-label="打开 S2">↗</a></div>
+<div class="sr" id="s3"><span class="id">S3</span><a class="tt" href="https://www.architecturalrecord.com/blogs/1-off-the-record/post/1852-innovation-2010-burj-khalifa-engineer-shares-his-secrets" target="_blank" rel="noopener">Architectural Record：Burj Khalifa Engineer Shares His Secrets，2010</a><span class="ty">专业媒体 · 英文</span><span class="us">“巨梁”比喻、828 米</span><a class="go2" href="https://www.architecturalrecord.com/blogs/1-off-the-record/post/1852-innovation-2010-burj-khalifa-engineer-shares-his-secrets" target="_blank" rel="noopener" aria-label="打开 S3">↗</a></div>
+<div class="sr" id="s4"><span class="id">S4</span><a class="tt" href="https://www.khaleejtimes.com/uae/burj-khalifa/burj-khalifa-structural-engineer-bill-baker-on-the-groundbreaking-systems-that-safeguard-the-buildin" target="_blank" rel="noopener">Khaleej Times：专访结构工程师 Bill Baker，2025</a><span class="ty">当地媒体 · 英文</span><span class="us">漩涡与摇摆、退台</span><a class="go2" href="https://www.khaleejtimes.com/uae/burj-khalifa/burj-khalifa-structural-engineer-bill-baker-on-the-groundbreaking-systems-that-safeguard-the-buildin" target="_blank" rel="noopener" aria-label="打开 S4">↗</a></div>
+<div class="sr" id="s5"><span class="id">S5</span><a class="tt" href="https://constructsteel.org/wp-content/uploads/2024/11/01-%E4%B8%8A%E6%B5%B7%E4%B8%AD%E5%BF%83%E5%A4%A7%E5%8E%A6%E7%BB%93%E6%9E%84%E5%88%86%E6%9E%90%E4%B8%AD%E8%8B%A5%E5%B9%B2%E5%85%B3%E9%94%AE%E9%97%AE%E9%A2%98_%E4%B8%81%E6%B4%81%E6%B0%91-ml-c.pdf" target="_blank" rel="noopener">丁洁民、巢斯、赵昕、吴宏磊：《上海中心大厦结构分析中若干关键问题》，建筑结构学报 2010（6）（PDF）</a><span class="ty">学术论文 · 中文</span><span class="us">体系、构件数量、周期、位移角</span><a class="go2" href="https://constructsteel.org/wp-content/uploads/2024/11/01-%E4%B8%8A%E6%B5%B7%E4%B8%AD%E5%BF%83%E5%A4%A7%E5%8E%A6%E7%BB%93%E6%9E%84%E5%88%86%E6%9E%90%E4%B8%AD%E8%8B%A5%E5%B9%B2%E5%85%B3%E9%94%AE%E9%97%AE%E9%A2%98_%E4%B8%81%E6%B4%81%E6%B0%91-ml-c.pdf" target="_blank" rel="noopener" aria-label="打开 S5">↗</a></div>
+<div class="sr" id="s6"><span class="id">S6</span><a class="tt" href="https://www.gzw.sh.gov.cn/resource/73/73001d89a5c042feae646950b8dd0ed6/a3c287582e1259690213e5a1493e1e65.doc" target="_blank" rel="noopener">上海市国资委《上海国资》增刊：“上海中心”登顶 632 米，2014（Word 文件，点击会下载）</a><span class="ty">政府官方 · 中文</span><span class="us">扭转 120°、风荷载约降 24%</span><a class="go2" href="https://www.gzw.sh.gov.cn/resource/73/73001d89a5c042feae646950b8dd0ed6/a3c287582e1259690213e5a1493e1e65.doc" target="_blank" rel="noopener" aria-label="打开 S6">↗</a></div>
+<div class="sr" id="s7"><span class="id">S7</span><a class="tt" href="https://www.lonelyplanet.com/pois/1419097" target="_blank" rel="noopener">Lonely Planet：Shanghai Tower</a><span class="ty">二手旅游资料 · 英文</span><span class="us">24%（仅作第二来源）</span><a class="go2" href="https://www.lonelyplanet.com/pois/1419097" target="_blank" rel="noopener" aria-label="打开 S7">↗</a></div>
+<div class="sr" id="s8"><span class="id">S8</span><a class="tt" href="https://libknowledge.nmns.edu.tw/nmns/lib/PDF/103/323/6.pdf" target="_blank" rel="noopener">台湾自然科学博物馆《科博馆讯》323 期，王哲夫：摩天大楼的制震“护身符”（PDF）</a><span class="ty">博物馆科普 · 中文</span><span class="us">101 阻尼器重量、位置、周期</span><a class="go2" href="https://libknowledge.nmns.edu.tw/nmns/lib/PDF/103/323/6.pdf" target="_blank" rel="noopener" aria-label="打开 S8">↗</a></div>
+<div class="sr" id="s9"><span class="id">S9</span><a class="tt" href="https://www.cw.com.tw/article/5119601" target="_blank" rel="noopener">天下杂志《未来城市》：台北101 为什么不会狂摇？</a><span class="ty">媒体 · 中文</span><span class="us">舒适度 5 cm/s²、508 米</span><a class="go2" href="https://www.cw.com.tw/article/5119601" target="_blank" rel="noopener" aria-label="打开 S9">↗</a></div>
+</div>
+</section>
+<footer><div class="wrap">数据核对日期：2026 年 12 月 10 日 · 3D 模型为示意，不对应任何真实建筑。</div></footer>
+<button class="top" id="toTop" type="button" aria-label="回到顶部">↑</button>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const root=document.documentElement;
+let sceneTheme=null;
+
+const tbtn=$('#theme');
+function setTheme(t){root.dataset.theme=t;try{localStorage.setItem('hb-theme',t)}catch(e){}tbtn.setAttribute('aria-pressed',String(t==='dark'));tbtn.textContent=t==='dark'?'浅色':'深色';if(sceneTheme)sceneTheme();}
+let saved=null;try{saved=localStorage.getItem('hb-theme')}catch(e){}
+setTheme(saved==='dark'?'dark':'light');
+tbtn.addEventListener('click',()=>setTheme(root.dataset.theme==='dark'?'light':'dark'));
+
+const toTop=$('#toTop');
+const onScroll=()=>toTop.classList.toggle('on',window.scrollY>300);
+window.addEventListener('scroll',onScroll,{passive:true});onScroll();
+toTop.addEventListener('click',()=>window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'}));
+
+const S={mode:'wind',wind:.7,out:true,tmd:true,labels:true};
+const TXT={
+grav:'每层楼板的重量交给柱子和核心筒，一路往下传到筏板和桩，再交给土和岩层。红点就是重量流动的路径；越往下的柱颜色越深，扛得越多。',
+wind:'风从左边吹来，楼像悬臂梁一样被推弯。伸臂桁架把外圈巨柱拉进来一起出力：背风侧受压（珊瑚红）、迎风侧受拉（靛蓝）。漩涡带来的来回摆动，由阻尼器吸收。',
+quake:'地面左右摇晃，节奏接近楼自己的摆动节奏时会越晃越大（共振）。点“触发地震”，结束后关掉阻尼器再试一次，比较两次峰值。'};
+const tabs=[...document.querySelectorAll('.seg button')];
+const wv=$('#wv'),wvv=$('#wvv'),tgOut=$('#tgOut'),tgTmd=$('#tgTmd'),qGo=$('#quakeGo');
+function setMode(m){S.mode=m;tabs.forEach(b=>b.setAttribute('aria-selected',String(b.dataset.m===m)));$('#mtxt').textContent=TXT[m];$('#windCtl').hidden=m!=='wind';qGo.hidden=m!=='quake';$('#peaks').hidden=m!=='quake';}
+tabs.forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.m)));
+const paintRange=()=>{wv.style.setProperty('--p',wv.value+'%');wvv.textContent=wv.value+'%';S.wind=wv.value/100;};
+wv.addEventListener('input',paintRange);paintRange();
+tgOut.addEventListener('click',()=>{S.out=!S.out;tgOut.setAttribute('aria-pressed',String(S.out));});
+tgTmd.addEventListener('click',()=>{S.tmd=!S.tmd;tgTmd.setAttribute('aria-pressed',String(S.tmd));});
+setMode('wind');
+
+if(!window.THREE){$('#load').textContent='3D 库没有加载成功，请刷新页面重试。';}
+else{try{init();}catch(err){$('#load').textContent='此设备无法显示 3D（'+String(err.message||err).slice(0,60)+'）';}}
+
+function init(){
+const T=THREE;
+const host=$('#view'),cv=$('#cv'),lblBox=$('#labels');
+const small=Math.min(window.innerWidth,window.innerHeight)<700;
+const renderer=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+renderer.outputEncoding=T.sRGBEncoding;
+renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
+const scene=new T.Scene();
+const cam=new T.PerspectiveCamera(32,1,.1,800);
+const L=h=>new T.Color(h).convertSRGBToLinear();
+
+/* studio environment for reflections */
+const pm=new T.PMREMGenerator(renderer);
+const env=new T.Scene();
+const sg=new T.SphereGeometry(60,32,16);const sc=[];const sp=sg.attributes.position;
+for(let i=0;i<sp.count;i++){const y=sp.getY(i)/60,k=Math.max(0,Math.min(1,(y+.25)/1.1));const c=new T.Color(0x5a5a58).lerp(new T.Color(0xffffff),k);sc.push(c.r,c.g,c.b);}
+sg.setAttribute('color',new T.Float32BufferAttribute(sc,3));
+env.add(new T.Mesh(sg,new T.MeshBasicMaterial({vertexColors:true,side:T.BackSide})));
+[[30,40,20,26],[-36,24,-10,18],[0,58,0,30],[10,10,-40,16]].forEach(([x,y,z,s])=>{const m=new T.Mesh(new T.PlaneGeometry(s,s),new T.MeshBasicMaterial({color:new T.Color(4,4,4),side:T.DoubleSide}));m.position.set(x,y,z);m.lookAt(0,0,0);env.add(m);});
+scene.environment=pm.fromScene(env,.03).texture;
+
+scene.add(new T.HemisphereLight(0xffffff,0xb8b4ac,.35));
+const key=new T.DirectionalLight(0xffffff,1.9);key.position.set(26,130,34);key.castShadow=true;
+key.shadow.mapSize.set(small?1024:2048,small?1024:2048);
+Object.assign(key.shadow.camera,{left:-50,right:50,top:50,bottom:-50,near:10,far:260});key.shadow.bias=-.0004;key.shadow.normalBias=.02;key.shadow.radius=4;
+scene.add(key);
+const rim=new T.DirectionalLight(0xffffff,.45);rim.position.set(-50,40,-40);scene.add(rim);
+
+const H=60,N=40,lh=H/N,MECH=[9,19,29,36];
+const W=y=>6.4-2.4*Math.min(y/H,1);
+const C=y=>2.5-.5*Math.min(y/H,1);
+const box=new T.BoxGeometry(1,1,1);
+const Y=new T.Vector3(0,1,0),Zax=new T.Vector3(0,0,1);
+
+const mats={
+core:new T.MeshStandardMaterial({color:0xffffff,roughness:.82,envMapIntensity:.6}),
+colm:new T.MeshStandardMaterial({color:0xffffff,roughness:.35,metalness:.55,envMapIntensity:1}),
+slab:new T.MeshStandardMaterial({color:0xffffff,roughness:.7,envMapIntensity:.6}),
+glass:new T.MeshPhysicalMaterial({color:L(0xdfe9ee),roughness:.05,metalness:.1,transparent:true,opacity:.2,depthWrite:false,envMapIntensity:1.6,clearcoat:1,clearcoatRoughness:.05}),
+truss:new T.MeshStandardMaterial({color:0xffffff,roughness:.4,metalness:.3,envMapIntensity:.9})};
+const groups={},instAll=[];
+function inst(key,mat,items,shadow){const m=new T.InstancedMesh(box,mat,items.length);m.userData.items=items;items.forEach((it,i)=>m.setColorAt(i,it.c));if(m.instanceColor)m.instanceColor.needsUpdate=true;m.castShadow=!!shadow;m.receiveShadow=!!shadow;scene.add(m);(groups[key]=groups[key]||[]).push(m);instAll.push(m);return m;}
+function it(x,y,z,sx,sy,sz,c,extra){return Object.assign({p:new T.Vector3(x,y,z),q:new T.Quaternion(),s:new T.Vector3(sx,sy,sz),c:c},extra||{});}
+function seg(a,b,th,c){const d=new T.Vector3().subVectors(b,a);const o=it((a.x+b.x)/2,(a.y+b.y)/2,(a.z+b.z)/2,th,d.length(),th,c);o.q.setFromUnitVectors(Y,d.normalize());return o;}
+
+const cCore=L(0xe9e6e0),cSlab=L(0xf6f5f2),cMech=L(0xd3d0c9),cCol=L(0x2c2e33),cOut=L(0xc9ec3f),cBelt=L(0x9fbf2a);
+const coreI=[],colI=[],slabI=[],glassI=[],outI=[],beltI=[];
+for(let i=0;i<N;i++){
+ const y=i*lh+lh/2,w=W(y),c=C(y),t=.42,cz=c*.82;
+ coreI.push(it(0,y,c,2*c+t,lh,t,cCore),it(0,y,-c,2*c+t,lh,t,cCore),it(c,y,0,t,lh,2*c,cCore),it(-c,y,0,t,lh,2*c,cCore));
+ const cs=1.05-.45*(y/H);
+ [[w,cz],[w,-cz],[-w,cz],[-w,-cz],[cz,w],[-cz,w],[cz,-w],[-cz,-w]].forEach(([x,z])=>colI.push(it(x,y,z,cs,lh*1.001,cs,cCol,{xn:x/w})));
+ const yt=(i+1)*lh,wt=W(yt),mech=MECH.includes(i)||MECH.includes(i-1);
+ slabI.push(it(0,yt,0,2*wt+.3,mech?.3:.11,2*wt+.3,mech?cMech:cSlab));
+ const g=lh*.985;
+ glassI.push(it(w+.35,y,0,.05,g,2*w+.7,L(0xffffff)),it(-w-.35,y,0,.05,g,2*w+.7,L(0xffffff)),it(0,y,w+.35,2*w+.7,g,.05,L(0xffffff)),it(0,y,-w-.35,2*w+.7,g,.05,L(0xffffff)));
+}
+MECH.forEach(Lv=>{
+ const yb=Lv*lh,yt=(Lv+2)*lh,ym=(yb+yt)/2,w=W(ym),c=C(ym),cz=c*.82;
+ const V=(x,y,z)=>new T.Vector3(x,y,z);const add=(a,b)=>outI.push(seg(a,b,.3,cOut));
+ [1,-1].forEach(sx=>[1,-1].forEach(sz=>{
+  add(V(sx*c,yb,sz*cz),V(sx*w,yb,sz*cz));add(V(sx*c,yt,sz*cz),V(sx*w,yt,sz*cz));add(V(sx*c,yb,sz*cz),V(sx*w,yt,sz*cz));add(V(sx*c,yt,sz*cz),V(sx*w,yb,sz*cz));
+  add(V(sz*cz,yb,sx*c),V(sz*cz,yb,sx*w));add(V(sz*cz,yt,sx*c),V(sz*cz,yt,sx*w));add(V(sz*cz,yb,sx*c),V(sz*cz,yt,sx*w));add(V(sz*cz,yt,sx*c),V(sz*cz,yb,sx*w));
+ }));
+ const bw=w+.05,P=4;
+ [[1,0],[-1,0],[0,1],[0,-1]].forEach(([fx,fz])=>{
+  const pt=(u,y)=>fx?V(fx*bw,y,u):V(u,y,fz*bw);
+  beltI.push(seg(pt(-bw,yb),pt(bw,yb),.24,cBelt),seg(pt(-bw,yt),pt(bw,yt),.24,cBelt));
+  for(let k=0;k<P;k++){const u0=-bw+2*bw*k/P,u1=-bw+2*bw*(k+1)/P;beltI.push(k%2?seg(pt(u0,yt),pt(u1,yb),.2,cBelt):seg(pt(u0,yb),pt(u1,yt),.2,cBelt));}
+ });
+});
+inst('core',mats.core,coreI,true);
+const mCol=inst('col',mats.colm,colI,true);
+inst('slab',mats.slab,slabI,true);
+const mGlass=inst('glass',mats.glass,glassI,false);mGlass.renderOrder=3;
+inst('truss',mats.truss,outI,true);inst('truss',mats.truss,beltI,true);
+
+const crown=new T.Mesh(new T.CylinderGeometry(.15,W(H)*1.15,6,4,1,true),new T.MeshPhysicalMaterial({color:L(0xdfe9ee),transparent:true,opacity:.28,depthWrite:false,side:T.DoubleSide,roughness:.05,clearcoat:1,envMapIntensity:1.6}));
+crown.rotation.y=Math.PI/4;scene.add(crown);groups.glass.push(crown);
+const crownFrame=new T.LineSegments(new T.EdgesGeometry(crown.geometry),new T.LineBasicMaterial({color:0x2c2e33}));crown.add(crownFrame);
+
+const yHang=H-1.2,yBall=H-5.2;
+const tmd=new T.Mesh(new T.SphereGeometry(1.3,48,32),new T.MeshStandardMaterial({color:L(0xd8a53a),metalness:1,roughness:.22,envMapIntensity:1.4}));tmd.castShadow=true;scene.add(tmd);
+const cabG=new T.BufferGeometry();cabG.setAttribute('position',new T.BufferAttribute(new Float32Array(8*3),3));
+const cab=new T.LineSegments(cabG,new T.LineBasicMaterial({color:0x2c2e33}));scene.add(cab);
+groups.tmd=[tmd,cab];
+
+/* foundation with section cut */
+const fnd=new T.Group();scene.add(fnd);
+const raft=new T.Mesh(new T.BoxGeometry(17,1.8,17),new T.MeshStandardMaterial({color:L(0xcfcbc3),roughness:.9}));raft.position.y=-.93;raft.castShadow=raft.receiveShadow=true;fnd.add(raft);
+const piles=new T.InstancedMesh(new T.CylinderGeometry(.38,.38,11,16),new T.MeshStandardMaterial({color:L(0x9c968c),roughness:.85}),49);let pi=0;const _m4=new T.Matrix4();
+for(let a=-3;a<=3;a++)for(let b=-3;b<=3;b++){_m4.makeTranslation(a*2.35,-7.3,b*2.35);piles.setMatrixAt(pi++,_m4);}piles.castShadow=piles.receiveShadow=true;fnd.add(piles);
+const soilMats=[];
+[[0,-3.2,0xe2dccf],[-3.2,-9,0xc9bfac],[-9,-16,0x9f9483]].forEach(([a,b,h])=>{const hh=a-b,yc=(a+b)/2;const m=new T.MeshStandardMaterial({color:L(h),roughness:1});soilMats.push(m);
+ const A=new T.Mesh(new T.BoxGeometry(34,hh,17),m);A.position.set(0,yc,-8.5);
+ const B=new T.Mesh(new T.BoxGeometry(17,hh,17),m);B.position.set(-8.5,yc,8.5);
+ [A,B].forEach(o=>{o.receiveShadow=true;fnd.add(o);});});
+const shape=new T.Shape();shape.moveTo(-200,-200);shape.lineTo(200,-200);shape.lineTo(200,200);shape.lineTo(-200,200);shape.lineTo(-200,-200);
+const hole=new T.Path();hole.moveTo(-17,-17);hole.lineTo(-17,17);hole.lineTo(17,17);hole.lineTo(17,-17);hole.lineTo(-17,-17);shape.holes.push(hole);
+const floor=new T.Mesh(new T.ShapeGeometry(shape),new T.ShadowMaterial({opacity:.16}));floor.rotation.x=-Math.PI/2;floor.position.y=-.001;floor.receiveShadow=true;scene.add(floor);
+groups.fnd=[raft,piles];
+
+/* gravity particles */
+const NP=260,pPos=new Float32Array(NP*3),pData=[];
+for(let i=0;i<NP;i++)pData.push({path:i%12,y:Math.random()*(H+12)-12,sp:5+Math.random()*3});
+const pG=new T.BufferGeometry();pG.setAttribute('position',new T.BufferAttribute(pPos,3));
+const pts=new T.Points(pG,new T.PointsMaterial({color:L(0xff5a36),size:.6,sizeAttenuation:true,transparent:true,opacity:.95,depthTest:false}));pts.renderOrder=5;scene.add(pts);
+function pathXZ(k,y){const yy=Math.max(y,0),w=W(yy),c=C(yy),cz=c*.82;
+ const P2=[[w,cz],[w,-cz],[-w,cz],[-w,-cz],[cz,w],[-cz,w],[cz,-w],[-cz,-w],[c,c],[c,-c],[-c,c],[-c,-c]][k];
+ if(y<-1.8){const a=Math.max(-3,Math.min(3,Math.round(P2[0]/2.35))),b=Math.max(-3,Math.min(3,Math.round(P2[1]/2.35)));return[a*2.35,b*2.35];}
+ return P2;}
+
+/* wind streaks */
+const NS=56,sPos=new Float32Array(NS*6),sData=[];
+for(let i=0;i<NS;i++)sData.push({x:-60+Math.random()*50,y:3+Math.random()*56,z:-7+Math.random()*14,sp:.7+Math.random()*.6});
+const sG=new T.BufferGeometry();sG.setAttribute('position',new T.BufferAttribute(sPos,3));
+const streaks=new T.LineSegments(sG,new T.LineBasicMaterial({color:0x2c2e33,transparent:true,opacity:.42}));scene.add(streaks);
+
+/* layer chips */
+const LAY=[['glass','幕墙','#cfe0e8'],['slab','楼板','#e9e6e0'],['core','核心筒','#d6d1c8'],['col','巨型柱','#2c2e33'],['truss','伸臂与环带桁架','#c9ec3f'],['tmd','阻尼器','#d8a53a'],['fnd','地基与桩','#9c968c']];
+const vis={};
+$('#chips').innerHTML=LAY.map(([k,n,c])=>'<button type="button" class="chip" data-k="'+k+'" aria-pressed="true"><i style="background:'+c+'"></i>'+n+'</button>').join('');
+document.querySelectorAll('.chip').forEach(b=>{const k=b.dataset.k;vis[k]=true;b.addEventListener('click',()=>{vis[k]=!vis[k];b.setAttribute('aria-pressed',String(vis[k]));(groups[k]||[]).forEach(o=>o.visible=vis[k]);});});
+
+const LBL=[['core','核心筒'],['col','巨型柱'],['truss','伸臂桁架'],['belt','环带桁架'],['tmd','调谐质量阻尼器'],['raft','筏板'],['pile','桩'],['glass','幕墙']];
+lblBox.innerHTML=LBL.map(([k,n])=>'<div class="lb" data-k="'+k+'"><i></i>'+n+'</div>').join('');
+const lbEls=[...lblBox.children];
+
+/* orbit */
+const O={th:.72,ph:1.3,r:165,tgt:new T.Vector3(0,23,0)};
+const O0={th:O.th,ph:O.ph,r0:0};
+let auto=!matchMedia('(prefers-reduced-motion:reduce)').matches;
+const spinB=$('#spin');
+function setAuto(v){auto=v;spinB.setAttribute('aria-pressed',String(v));}
+setAuto(auto);
+spinB.addEventListener('click',()=>setAuto(!auto));
+$('#zin').addEventListener('click',()=>{O.r=Math.max(45,O.r*.82);});
+$('#zout').addEventListener('click',()=>{O.r=Math.min(260,O.r/.82);});
+$('#reset').addEventListener('click',()=>{O.th=O0.th;O.ph=O0.ph;O.r=O0.r0;});
+const lblB=$('#lbl');lblB.addEventListener('click',()=>{S.labels=!S.labels;lblB.setAttribute('aria-pressed',String(S.labels));lblBox.style.display=S.labels?'':'none';});
+const ptrs=new Map();let pinch0=0,engaged=false;
+cv.addEventListener('pointerdown',e=>{ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY,t:e.pointerType});engaged=true;setAuto(false);$('#hint').style.display='none';if(e.pointerType!=='touch')cv.setPointerCapture(e.pointerId);if(ptrs.size===2){const [a,b]=[...ptrs.values()];pinch0=Math.hypot(a.x-b.x,a.y-b.y);}});
+cv.addEventListener('pointermove',e=>{const p=ptrs.get(e.pointerId);if(!p)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;
+ if(ptrs.size===2){p.x=e.clientX;p.y=e.clientY;const [a,b]=[...ptrs.values()];const d=Math.hypot(a.x-b.x,a.y-b.y);if(pinch0>0)O.r=Math.min(260,Math.max(45,O.r*pinch0/d));pinch0=d;return;}
+ O.th-=dx*.007;if(p.t!=='touch')O.ph=Math.min(1.68,Math.max(.32,O.ph-dy*.006));p.x=e.clientX;p.y=e.clientY;});
+const up=e=>{ptrs.delete(e.pointerId);if(ptrs.size<2)pinch0=0;};
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+cv.addEventListener('pointerleave',e=>{if(e.pointerType!=='touch'){engaged=false;up(e);}});
+cv.addEventListener('wheel',e=>{if(!engaged&&!e.ctrlKey)return;e.preventDefault();O.r=Math.min(260,Math.max(45,O.r*Math.exp(e.deltaY*.0012)));},{passive:false});
+
+/* ---------- 3D illustrations for cards & figures ---------- */
+function makeThumbs(){
+ const envTex=scene.environment;
+ const mat=(c,o)=>new T.MeshStandardMaterial(Object.assign({color:L(c),roughness:.75,envMapIntensity:.8},o||{}));
+ const M={con:mat(0xe9e6e0,{roughness:.85}),slab:mat(0xf7f6f3,{roughness:.6}),steel:mat(0x2c2e33,{roughness:.35,metalness:.55,envMapIntensity:1}),
+  lime:mat(0xc9ec3f,{roughness:.4,metalness:.25}),lime2:mat(0x9fbf2a,{roughness:.4,metalness:.25}),hot:mat(0xff5a36,{roughness:.45,metalness:.2}),ten:mat(0x5468ff,{roughness:.45,metalness:.2}),
+  raft:mat(0xd6d2cb,{roughness:.9}),pile:mat(0x9c968c,{roughness:.85}),ink:mat(0x2c2e33,{roughness:.5}),
+  gold:mat(0xd8a53a,{metalness:1,roughness:.22,envMapIntensity:1.5}),
+  glass:new T.MeshPhysicalMaterial({color:L(0xeef3f5),roughness:.12,metalness:.15,clearcoat:1,clearcoatRoughness:.08,envMapIntensity:1.5}),
+  ghost:new T.MeshStandardMaterial({color:L(0x2c2e33),transparent:true,opacity:.18,depthWrite:false}),
+  soil:[mat(0xe2dccf,{roughness:1}),mat(0xc9bfac,{roughness:1}),mat(0x9f9483,{roughness:1})]};
+ const add=(sc,m)=>{m.castShadow=m.receiveShadow=true;sc.add(m);return m;};
+ const bx=(sc,w,h,d,m,x,y,z)=>{const o=new T.Mesh(new T.BoxGeometry(w,h,d),m);o.position.set(x,y,z);return add(sc,o);};
+ const beam=(sc,a,b,th,m)=>{const d=new T.Vector3().subVectors(b,a);const o=new T.Mesh(new T.BoxGeometry(th,d.length(),th),m);o.position.copy(a).add(b).multiplyScalar(.5);o.quaternion.setFromUnitVectors(Y,d.normalize());return add(sc,o);};
+ const rod=(sc,a,b,r,m)=>{const d=new T.Vector3().subVectors(b,a);const o=new T.Mesh(new T.CylinderGeometry(r,r,d.length(),12),m);o.position.copy(a).add(b).multiplyScalar(.5);o.quaternion.setFromUnitVectors(Y,d.normalize());return add(sc,o);};
+ const arrow=(sc,from,dir,len,m,r)=>{r=r||.14;const d=dir.clone().normalize();const g=new T.Group();const head=Math.min(len*.4,r*7);
+  const sh=new T.Mesh(new T.CylinderGeometry(r,r,len-head,14),m);sh.position.y=(len-head)/2;const cn=new T.Mesh(new T.ConeGeometry(r*2.8,head,20),m);cn.position.y=len-head/2;g.add(sh,cn);
+  g.position.copy(from);g.quaternion.setFromUnitVectors(Y,d);g.traverse(o=>{o.castShadow=true;});sc.add(g);return g;};
+ const V=(x,y,z)=>new T.Vector3(x,y,z);
+ function studio(sc,ext){sc.environment=envTex;sc.add(new T.HemisphereLight(0xffffff,0xb8b4ac,.42));
+  const k=new T.DirectionalLight(0xffffff,1.75);k.position.set(ext*.9,ext*2.2,ext*.75);k.castShadow=true;k.shadow.mapSize.set(2048,2048);
+  Object.assign(k.shadow.camera,{left:-ext*1.6,right:ext*1.6,top:ext*1.6,bottom:-ext*1.6,near:.5,far:ext*8});k.shadow.radius=6;k.shadow.bias=-.0005;k.shadow.normalBias=.02;sc.add(k);
+  const r=new T.DirectionalLight(0xffffff,.5);r.position.set(-ext,ext*.6,-ext*.8);sc.add(r);}
+ function floor(sc,hole){const sh=new T.Shape();sh.moveTo(-300,-300);sh.lineTo(300,-300);sh.lineTo(300,300);sh.lineTo(-300,300);sh.lineTo(-300,-300);
+  if(hole){const h=new T.Path();h.moveTo(-hole,-hole);h.lineTo(-hole,hole);h.lineTo(hole,hole);h.lineTo(hole,-hole);h.lineTo(-hole,-hole);sh.holes.push(h);}
+  const f=new T.Mesh(new T.ShapeGeometry(sh),new T.ShadowMaterial({opacity:.18}));f.rotation.x=-Math.PI/2;f.receiveShadow=true;sc.add(f);}
+ function hollow(sc,c,t,y0,y1,m,skipFront){const h=y1-y0,yc=(y0+y1)/2;bx(sc,2*c+t,h,t,m,0,yc,-c);bx(sc,t,h,2*c,m,-c,yc,0);bx(sc,t,h,2*c,m,c,yc,0);if(!skipFront)bx(sc,2*c+t,h,t,m,0,yc,c);}
+ function cutSoil(sc,half,layers){layers.forEach(([a,b],i)=>{const h=a-b,yc=(a+b)/2;bx(sc,2*half,h,half,M.soil[i],0,yc,-half/2);bx(sc,half,h,half,M.soil[i],-half/2,yc,half/2);});}
+ const out={};
+ function shoot(key,sc,pos,tgt,fov,w,h,anns){const cam2=new T.PerspectiveCamera(fov,w/h,.1,600);cam2.position.copy(pos);cam2.lookAt(tgt);cam2.updateMatrixWorld();
+  renderer.setSize(w,h,false);renderer.setClearColor(0x000000,0);renderer.render(sc,cam2);const url=cv.toDataURL('image/png');
+  out[key]={url,anns:anns.map(([t,v,side])=>{const p=v.clone().project(cam2);return{t,x:(p.x*.5+.5)*100,y:(-p.y*.5+.5)*100,side};})};}
+
+ /* 1 foundation */
+ {const sc=new T.Scene();studio(sc,10);floor(sc,7);cutSoil(sc,7,[[0,-1.6],[-1.6,-4],[-4,-7.5]]);
+  bx(sc,9,1.1,9,M.raft,0,-.53,0);
+  for(let a=0;a<4;a++)for(let b=0;b<4;b++)rod(sc,V(-3.3+a*2.2,-1.08,-3.3+b*2.2),V(-3.3+a*2.2,-6.6,-3.3+b*2.2),.34,M.pile);
+  hollow(sc,1.3,.3,.02,4.6,M.con);
+  [[3.4,1.1],[3.4,-1.1],[-3.4,1.1],[-3.4,-1.1],[1.1,3.4],[-1.1,3.4],[1.1,-3.4],[-1.1,-3.4]].forEach(([x,z])=>bx(sc,.55,4.6,.55,M.steel,x,2.32,z));
+  [1.5,3.0,4.5].forEach(y=>bx(sc,7.8,.14,7.8,M.slab,0,y,0));
+  shoot('fnd',sc,V(22,11,25),V(0,-1.6,0),30,1000,690,[['筏板',V(4.5,-.5,4.5)],['桩',V(3.3,-4.6,3.3)],['岩层',V(-3.5,-6,7),'l'],['上部结构',V(3.9,4.5,3.9)]]);}
+
+ /* 2 core */
+ {const sc=new T.Scene();studio(sc,9);floor(sc);const c=2.1,t=.4;
+  hollow(sc,c,t,0,11,M.con,true);bx(sc,2*c+t,3.6,t,M.con,0,1.8,c);
+  bx(sc,.2,11,2*c,M.con,0,5.5,0);bx(sc,2*c,11,.2,M.con,0,5.5,0);
+  bx(sc,1.5,1.7,1.5,M.lime,1.05,6.4,1.05);bx(sc,1.5,1.7,1.5,M.lime,-1.05,8.7,1.05);
+  rod(sc,V(1.05,7.25,1.05),V(1.05,11,1.05),.04,M.ink);rod(sc,V(-1.05,9.55,1.05),V(-1.05,11,1.05),.04,M.ink);
+  const R=4.4;for(let y=1.4;y<11;y+=1.4){const o=c+t/2,w=R-o;bx(sc,2*R,.12,w,M.slab,0,y,o+w/2);bx(sc,2*R,.12,w,M.slab,0,y,-o-w/2);bx(sc,w,.12,2*o,M.slab,o+w/2,y,0);bx(sc,w,.12,2*o,M.slab,-o-w/2,y,0);}
+  shoot('core',sc,V(19.5,13,22),V(0,5.2,0),30,1000,690,[['剪力墙',V(c+.2,9.6,-1)],['电梯井',V(1.05,6.4,1.8)],['楼板',V(-3.6,4.2,3.6),'l']]);}
+
+ /* 3 columns under wind */
+ {const sc=new T.Scene();studio(sc,10);floor(sc);hollow(sc,1.6,.35,0,10,M.con);
+  for(let y=1;y<=10;y++)bx(sc,9,.14,9,M.slab,0,y,0);
+  [[4,1.4,'h'],[4,-1.4,'h'],[-4,1.4,'t'],[-4,-1.4,'t'],[1.4,4,0],[-1.4,4,0],[1.4,-4,0],[-1.4,-4,0]].forEach(([x,z,k])=>bx(sc,.6,10,.6,k==='h'?M.hot:k==='t'?M.ten:M.steel,x,5,z));
+  [[3,3],[6,3.8],[9,4.6]].forEach(([y,l])=>arrow(sc,V(-6.2-l,y,0),V(1,0,0),l,M.ink,.13));
+  shoot('cols',sc,V(6,9.5,33),V(0,5,0),30,1000,690,[['受压',V(4,7.5,1.4)],['受拉',V(-4,7.5,1.4),'l'],['风',V(-10.5,9.6,0),'l']]);}
+
+ /* 4 outrigger + belt */
+ {const sc=new T.Scene();studio(sc,10);floor(sc);const c=1.7,w=4.2,cz=1.4;hollow(sc,c,.35,0,7,M.con);
+  for(let y=1;y<=7;y++)bx(sc,9,(y===2||y===4)?.3:.14,9,(y===2||y===4)?M.raft:M.slab,0,y,0);
+  [[w,cz],[w,-cz],[-w,cz],[-w,-cz],[cz,w],[-cz,w],[cz,-w],[-cz,-w]].forEach(([x,z])=>bx(sc,.6,7,.6,M.steel,x,3.5,z));
+  const yb=2.15,yt=3.85;
+  [1,-1].forEach(sx=>[1,-1].forEach(sz=>{[[V(sx*c,yb,sz*cz),V(sx*w,yb,sz*cz)],[V(sx*c,yt,sz*cz),V(sx*w,yt,sz*cz)],[V(sx*c,yb,sz*cz),V(sx*w,yt,sz*cz)],[V(sx*c,yt,sz*cz),V(sx*w,yb,sz*cz)],
+   [V(sz*cz,yb,sx*c),V(sz*cz,yb,sx*w)],[V(sz*cz,yt,sx*c),V(sz*cz,yt,sx*w)],[V(sz*cz,yb,sx*c),V(sz*cz,yt,sx*w)],[V(sz*cz,yt,sx*c),V(sz*cz,yb,sx*w)]].forEach(([a,b])=>beam(sc,a,b,.24,M.lime));}));
+  const bw=4.55;[[1,0],[-1,0],[0,1],[0,-1]].forEach(([fx,fz])=>{const pt=(u,y)=>fx?V(fx*bw,y,u):V(u,y,fz*bw);beam(sc,pt(-bw,yb),pt(bw,yb),.2,M.lime2);beam(sc,pt(-bw,yt),pt(bw,yt),.2,M.lime2);
+   for(let k=0;k<4;k++){const u0=-bw+2*bw*k/4,u1=-bw+2*bw*(k+1)/4;k%2?beam(sc,pt(u0,yt),pt(u1,yb),.16,M.lime2):beam(sc,pt(u0,yb),pt(u1,yt),.16,M.lime2);}});
+  shoot('truss',sc,V(18.5,11.5,21),V(0,3.2,0),30,1000,690,[['伸臂桁架',V((c+w)/2,3.4,cz)],['环带桁架',V(-1.2,2.4,bw),'l'],['巨型柱',V(w,6.2,-cz)],['核心筒',V(-c,6.4,-.4),'l']]);}
+
+ /* 5 shape: twisted vs Y */
+ {const sc=new T.Scene();studio(sc,12);floor(sc);const NS2=56,hs=.28;
+  for(let i=0;i<NS2;i++){const t=i/(NS2-1),R=2.7-1.15*t;const sh=new T.Shape();for(let j=0;j<=72;j++){const th=j/72*Math.PI*2,r=R*(1+.13*Math.cos(3*th));const x=r*Math.cos(th),y=r*Math.sin(th);j?sh.lineTo(x,y):sh.moveTo(x,y);}
+   const g=new T.ExtrudeGeometry(sh,{depth:hs*.92,bevelEnabled:false,curveSegments:4});const m=new T.Mesh(g,i%7===6?M.raft:M.glass);m.rotation.x=-Math.PI/2;m.rotation.z=t*Math.PI*2/3;m.position.set(-5,i*hs,0);add(sc,m);}
+  const tiers=[[3.6,3.2],[3.1,2.6],[2.6,2.4],[2.1,2.2],[1.6,2],[1.1,1.6]];let y0=0;
+  tiers.forEach(([Lw,h],ti)=>{for(let k=0;k<3;k++){const a=k*Math.PI*2/3+ti*.18;const m=new T.Mesh(new T.BoxGeometry(Lw,h,1.4),M.glass);m.position.set(5+Math.cos(a)*Lw/2,y0+h/2,-Math.sin(a)*Lw/2);m.rotation.y=a;add(sc,m);}y0+=h;});
+  const core5=new T.Mesh(new T.CylinderGeometry(.75,.9,y0+1.4,6),M.con);core5.position.set(5,(y0+1.4)/2,0);add(sc,core5);rod(sc,V(5,y0+1.4,0),V(5,y0+4,0),.12,M.steel);
+  shoot('shape',sc,V(0,10,41),V(0,7.6,0),30,1000,690,[['外形扭转',V(-3.4,12.5,0)],['Y 形平面 + 退台',V(3.6,9.6,0),'l']]);}
+
+ /* 6 TMD */
+ {const sc=new T.Scene();studio(sc,8);floor(sc);const q=3.2;
+  [[q,q],[q,-q],[-q,q],[-q,-q]].forEach(([x,z])=>bx(sc,.6,8.2,.6,M.steel,x,4.1,z));
+  bx(sc,7.6,.14,7.6,M.slab,0,.07,0);
+  [2.7,5.4].forEach(y=>{const o=2.4,w=3.8-o;bx(sc,7.6,.14,w,M.slab,0,y,o+w/2);bx(sc,7.6,.14,w,M.slab,0,y,-o-w/2);bx(sc,w,.14,2*o,M.slab,o+w/2,y,0);bx(sc,w,.14,2*o,M.slab,-o-w/2,y,0);});
+  bx(sc,7.6,.4,1,M.steel,0,8.2,q);bx(sc,7.6,.4,1,M.steel,0,8.2,-q);bx(sc,1,.4,7.6,M.steel,q,8.2,0);bx(sc,1,.4,7.6,M.steel,-q,8.2,0);
+  const sy=3.3,sr=1.7;const ball=new T.Mesh(new T.SphereGeometry(sr,64,40),M.gold);ball.position.set(0,sy,0);add(sc,ball);
+  [[1,1],[1,-1],[-1,1],[-1,-1]].forEach(([a,b])=>rod(sc,V(a*2.9,8,b*2.9),V(a*.55,sy+sr*.85,b*.55),.05,M.ink));
+  [[1,1],[1,-1],[-1,1],[-1,-1]].forEach(([a,b])=>{const p0=V(a*.9,sy-sr*.6,b*.9),p1=V(a*2.6,.3,b*2.6);rod(sc,p0,p1,.09,M.steel);const mid=p0.clone().lerp(p1,.55);rod(sc,p0.clone().lerp(p1,.4),mid.clone().lerp(p1,.25),.2,M.lime);});
+  shoot('tmd',sc,V(16,8,18.5),V(0,3.9,0),30,1000,690,[['质量块',V(sr*.7,sy+.6,sr*.7)],['钢索',V(1.7,6.2,1.7)],['阻尼装置（示意）',V(-1.8,1.2,1.8),'l']]);}
+
+ /* forces */
+ {const sc=new T.Scene();studio(sc,14);floor(sc);const Hh=16,n=26;
+  for(let i=0;i<n;i++){const y=i*Hh/n,t=i/n,w=3.2-1.2*t;bx(sc,w,Hh/n*.9,w,i%5===4?M.raft:M.con,-7,y+Hh/n*.45,0);}
+  [-7.7,-7,-6.3].forEach((x,k)=>arrow(sc,V(x,Hh-1-k*1.5,1.9),V(0,-1,0),9-k,M.hot,.13));
+  [-8.1,-7,-5.9].forEach(x=>arrow(sc,V(x,-.05,2.4),V(0,-1,0),.01,M.hot,.01));
+  const sp=r=>r*r*(3-r)/2;
+  for(let i=0;i<n;i++){const y=i*Hh/n,t=i/n,w=3.2-1.2*t,dx=2.4*sp(t+.5/n);const m=bx(sc,w,Hh/n*.9,w,i%5===4?M.raft:M.con,7+dx,y+Hh/n*.45,0);m.rotation.z=-2.4*((6*t-3*t*t)/2)/Hh;}
+  const gh=new T.Mesh(new T.BoxGeometry(2.6,Hh,2.6),M.ghost);gh.position.set(7,Hh/2,0);sc.add(gh);
+  [[3,2],[7,2.8],[11,3.6],[14.5,4.2]].forEach(([y,l])=>arrow(sc,V(4.6-l,y,0),V(1,0,0),l,M.ink,.13));
+  const ring=new T.Mesh(new T.TorusGeometry(2.5,.12,12,64),M.lime);ring.rotation.x=Math.PI/2;ring.position.set(7,.12,0);add(sc,ring);
+  shoot('forces',sc,V(0,8.5,40),V(0,7.6,0),30,1400,875,[['重力：往下压',V(-7,Hh+1.4,0)],['风 / 地震：往旁边推',V(8.4,Hh+1.4,0)],['楼底弯矩最大',V(9.4,.3,1.6)]]);}
+
+ /* drift */
+ {const sc=new T.Scene();studio(sc,9);floor(sc);const dx=1.5;
+  bx(sc,8.4,.4,6,M.slab,0,.2,0);bx(sc,8.4,.4,6,M.slab,dx,5.2,0);
+  [[-3.6,-2.4],[3.6,-2.4],[-3.6,2.4],[3.6,2.4]].forEach(([x,z])=>{beam(sc,V(x,.4,z),V(x+dx,5,z),.55,M.steel);const g=new T.Mesh(new T.BoxGeometry(.55,4.6,.55),M.ghost);g.position.set(x,2.7,z);sc.add(g);});
+  bx(sc,dx,.16,.16,M.hot,3.6+dx/2,5.85,3.05);
+  rod(sc,V(6.4,.4,3),V(6.4,5,3),.05,M.ink);bx(sc,.6,.06,.06,M.ink,6.4,.4,3);bx(sc,.6,.06,.06,M.ink,6.4,5,3);
+  shoot('drift',sc,V(4,6.5,21),V(.9,2.7,0),30,1400,875,[['Δ 错开距离',V(3.6+dx,6.1,3.05)],['h 层高',V(6.6,2.7,3)],['原本竖直的位置',V(-3.6,2.7,2.4),'l']]);}
+
+ document.querySelectorAll('[data-thumb]').forEach(el=>{const d=out[el.dataset.thumb];if(!d)return;
+  const img=new Image();img.alt='';img.src=d.url;el.appendChild(img);el.classList.add('r');
+  d.anns.forEach(a=>{const s=document.createElement('span');s.className='ann'+(a.side==='l'?' l':'');s.style.left=a.x.toFixed(1)+'%';s.style.top=a.y.toFixed(1)+'%';const i=document.createElement('i');s.appendChild(i);s.appendChild(document.createTextNode(a.t));el.appendChild(s);});});
+}
+try{makeThumbs();}catch(e){console.warn('thumbs',e);}
+
+let VW=1,VH=1;
+function resize(){VW=host.clientWidth;VH=host.clientHeight;renderer.setSize(VW,VH,false);cam.aspect=VW/VH;cam.updateProjectionMatrix();
+ const fit=VW/VH<.8?205:168;if(!O0.r0||O.r===O0.r0)O.r=fit;O0.r0=fit;}
+const roV=new ResizeObserver(resize);roV.observe(host);resize();
+
+sceneTheme=()=>{const dark=root.dataset.theme==='dark';
+ floor.material.opacity=dark?.45:.16;
+ streaks.material.color.set(dark?0xd8d8d2:0x2c2e33);
+ cab.material.color.set(dark?0xb0b0aa:0x2c2e33);crownFrame.material.color.set(dark?0x9a9a95:0x2c2e33);
+ renderer.toneMappingExposure=dark?.9:1.05;};
+sceneTheme();
+
+/* physics */
+const P={x1:0,v1:0,x2:0,v2:0,t:0,eq:-1,peak:0,eqTmd:true};
+const mu=.05,z1=.015,base=2*Math.PI/2.4;
+const peaks={on:null,off:null};
+qGo.addEventListener('click',()=>{P.eq=0;P.peak=0;P.eqTmd=S.tmd;qGo.disabled=true;});
+const env1=t=>t<1?t:t>9?Math.max(0,10-t):1;
+function ag(t){return P.eq<0?0:1.05*env1(t)*Math.sin(base*.97*t);}
+function step(dt){
+ const w1=S.out?base:base*Math.sqrt(.5),k1=w1*w1,c1=2*z1*w1;
+ const w2=base/(1+mu),k2=mu*w2*w2,z2=Math.sqrt(3*mu/(8*Math.pow(1+mu,3))),c2=2*z2*mu*w2;
+ let F=0;
+ if(S.mode==='wind')F=base*base*S.wind*S.wind*(1+.022*Math.sin(w1*P.t)+.012*Math.sin(1.7*P.t+1));
+ const a_g=S.mode==='quake'?ag(P.eq):0;
+ const n=8,h=dt/n;
+ for(let i=0;i<n;i++){let a1,a2;
+  if(S.tmd){const fr=k2*(P.x2-P.x1)+c2*(P.v2-P.v1);a1=-k1*P.x1-c1*P.v1+fr+F-a_g;a2=-fr/mu-a_g;}
+  else{a1=(-k1*P.x1-c1*P.v1+F)/(1+mu)-a_g;a2=a1;}
+  P.v1+=a1*h;P.x1+=P.v1*h;
+  if(S.tmd){P.v2+=a2*h;P.x2+=P.v2*h;}else{P.x2=P.x1;P.v2=P.v1;}}
+ P.t+=dt;
+ if(S.mode!=='quake'&&P.eq>=0){P.eq=-1;qGo.disabled=false;}
+ if(P.eq>=0){P.eq+=dt;P.peak=Math.max(P.peak,Math.abs(P.x1));if(P.eq>13){peaks[P.eqTmd?'on':'off']=P.peak;P.eq=-1;qGo.disabled=false;
+  $('#pOn').textContent=peaks.on==null?'—':Math.round(peaks.on*100)+'%';$('#pOff').textContent=peaks.off==null?'—':Math.round(peaks.off*100)+'%';}}
+ return w1;}
+function gx(){if(S.mode!=='quake'||P.eq<0)return 0;return -.9*env1(P.eq)*Math.sin(base*.97*P.eq);}
+
+const VIS=1.5;
+const shp=r=>r*r*(3-r)/2,dshp=r=>(6*r-3*r*r)/2;
+let D=0,XG=0;
+const _p=new T.Vector3(),_q=new T.Quaternion(),_r=new T.Quaternion(),_mm=new T.Matrix4();
+function off(y){if(y<=0)return XG;return XG+D*shp(Math.min(y/H,1.08));}
+function tilt(y){if(y<=0)return 0;return D*dshp(Math.min(y/H,1.08))/H;}
+function place(m){const its=m.userData.items;for(let i=0;i<its.length;i++){const o=its[i],y=o.p.y;_p.set(o.p.x+off(y),y,o.p.z);_r.setFromAxisAngle(Zax,-tilt(y));_q.copy(_r).multiply(o.q);_mm.compose(_p,_q,o.s);m.setMatrixAt(i,_mm);}m.instanceMatrix.needsUpdate=true;}
+const _c=new T.Color(),cRed=L(0xff5a36),cTen=L(0x5468ff);
+function colorCols(){const its=mCol.userData.items,eng=S.out?1:.28;
+ for(let i=0;i<its.length;i++){const o=its[i];let v=S.mode==='grav'?.85*(1-o.p.y/H):o.xn*(D/VIS)*eng*.9*(1-o.p.y/H*.6);
+  v=Math.max(-1,Math.min(1,v));_c.copy(cCol);if(v>0)_c.lerp(cRed,v);else _c.lerp(cTen,-v);mCol.setColorAt(i,_c);}
+ mCol.instanceColor.needsUpdate=true;}
+
+const tc=$('#tc'),tx=tc.getContext('2d');const buf=[];let TW=1,TH=1;
+const roT=new ResizeObserver(()=>{const r=tc.getBoundingClientRect(),d=Math.min(window.devicePixelRatio||1,2);TW=r.width;TH=r.height;tc.width=Math.max(1,TW*d);tc.height=Math.max(1,TH*d);tx.setTransform(d,0,0,d,0,0);});roT.observe(tc);
+let cInk='#111',cMute='#999',cLine='#ddd';
+const readCols=()=>{const cs=getComputedStyle(root);cInk=cs.getPropertyValue('--ink').trim();cMute=cs.getPropertyValue('--mute').trim();cLine=cs.getPropertyValue('--line').trim();};
+readCols();const oldTheme=sceneTheme;sceneTheme=()=>{oldTheme();readCols();};
+function drawTrace(){tx.clearRect(0,0,TW,TH);tx.strokeStyle=cLine;tx.lineWidth=1;tx.beginPath();tx.moveTo(12,TH/2);tx.lineTo(TW-12,TH/2);tx.stroke();
+ if(buf.length<2)return;const t1=buf[buf.length-1].t,span=12,sc2=(TH/2-10)/2.2,X=t=>TW-12-(t1-t)/span*(TW-24),Yv=x=>TH/2-Math.max(-2.2,Math.min(2.2,x))*sc2;tx.lineWidth=2.2;tx.lineCap='round';
+ for(let i=1;i<buf.length;i++){const a=buf[i-1],b=buf[i];tx.strokeStyle=b.on?cInk:cMute;tx.globalAlpha=b.on?1:.55;tx.beginPath();tx.moveTo(X(a.t),Yv(a.x));tx.lineTo(X(b.t),Yv(b.x));tx.stroke();}
+ tx.globalAlpha=1;const l=buf[buf.length-1];tx.fillStyle='#d7f25c';tx.strokeStyle=cInk;tx.lineWidth=2;tx.beginPath();tx.arc(X(l.t),Yv(l.x),5,0,7);tx.fill();tx.stroke();}
+
+const rDisp=$('#rDisp'),bDisp=$('#bDisp'),rSw=$('#rSw'),bSw=$('#bSw'),rT=$('#rT');
+let lastUI=0;
+function ui(w1){const now=buf.length?buf[buf.length-1].t:0;let mn=1e9,mx=-1e9,sum=0,n=0;
+ for(let i=buf.length-1;i>=0&&now-buf[i].t<4;i--){const x=buf[i].x;mn=Math.min(mn,x);mx=Math.max(mx,x);sum+=x;n++;}
+ const mean=n?Math.abs(sum/n):0,sw=n?(mx-mn)/2:0;
+ rDisp.textContent=Math.round(mean*100)+'%';bDisp.style.width=Math.min(100,mean*50)+'%';
+ rSw.textContent=Math.round(sw*100)+'%';bSw.style.width=Math.min(100,sw*50)+'%';
+ rT.textContent=(2*Math.PI/w1).toFixed(1)+' 秒';}
+
+const _v=new T.Vector3();
+function anchor(k){const yc=H*.62,yo=MECH[2]*lh+lh;
+ switch(k){case'core':return _v.set(off(yc),yc,C(yc)+.3);
+ case'col':{const y=H*.14,w=W(y);return _v.set(w+off(y),y,C(y)*.82);}
+ case'truss':{const w=W(yo),c=C(yo);return _v.set((c+w)/2+off(yo),yo+lh*.6,C(yo)*.82);}
+ case'belt':{const y=MECH[1]*lh+lh;return _v.set(off(y),y,W(y)+.1);}
+ case'tmd':return _v.copy(tmd.position);
+ case'raft':return _v.set(8.5+XG,-.9,8.5);
+ case'pile':return _v.set(7.05+XG,-8,7.05);
+ case'glass':{const y=H*.2;return _v.set(-W(y)-.4+off(y),y,-W(y)*.5);}}}
+const LV={core:'core',col:'col',truss:'truss',belt:'truss',tmd:'tmd',raft:'fnd',pile:'fnd',glass:'glass'};
+function placeLabels(){if(!S.labels)return;const narrow=VW<520;
+ lbEls.forEach(el=>{const k=el.dataset.k;if(!vis[LV[k]]||(narrow&&(k==='glass'||k==='belt'))){el.style.transform='translate(-9999px,0)';return;}
+  const p=anchor(k).project(cam);if(p.z>1){el.style.transform='translate(-9999px,0)';return;}
+  let x=(p.x*.5+.5)*VW,y=(-p.y*.5+.5)*VH;const wEl=el.offsetWidth||100;
+  if(x+wEl>VW-8)x=Math.max(8,VW-wEl-8);if(y<56||y>VH-70){el.style.transform='translate(-9999px,0)';return;}
+  el.style.transform='translate('+(x-12)+'px,'+(y-15)+'px)';});}
+
+let running=true,looping=false,lt=performance.now();
+const startLoop=()=>{if(looping)return;looping=true;lt=performance.now();requestAnimationFrame(frame);};
+const io=new IntersectionObserver(es=>{running=es[0].isIntersecting;if(running)startLoop();});io.observe(host);
+$('#load').style.display='none';
+function frame(now){if(!running){looping=false;return;}let dt=Math.min(.05,(now-lt)/1000);lt=now;
+ const w1=step(dt);D=P.x1*VIS;XG=gx();
+ if(auto)O.th+=dt*.1;
+ const s1=Math.sin(O.ph);cam.position.set(O.tgt.x+O.r*s1*Math.sin(O.th),O.tgt.y+O.r*Math.cos(O.ph),O.tgt.z+O.r*s1*Math.cos(O.th));cam.lookAt(O.tgt);
+ instAll.forEach(place);colorCols();
+ const yc=H+3;crown.position.set(off(yc),yc,0);crown.rotation.z=-tilt(H);
+ const tx2=off(yBall)+(P.x2-P.x1)*VIS*1.6;tmd.position.set(tx2,yBall-.15*Math.abs(P.x2-P.x1),0);
+ const ca=cabG.attributes.position.array,hx=off(yHang);[[-.9,-.9],[.9,-.9],[-.9,.9],[.9,.9]].forEach(([a,b],i)=>ca.set([hx+a,yHang,b,tx2+a*.45,yBall+.95,b*.45],i*6));cabG.attributes.position.needsUpdate=true;
+ fnd.position.x=XG;
+ const g=S.mode==='grav';pts.visible=g;
+ if(g){for(let i=0;i<NP;i++){const d=pData[i];d.y-=d.sp*dt;if(d.y<-12.5)d.y=H+Math.random()*2;const xz=pathXZ(d.path,d.y);pPos[i*3]=xz[0]+off(d.y);pPos[i*3+1]=d.y;pPos[i*3+2]=xz[1];}pG.attributes.position.needsUpdate=true;}
+ const wOn=S.mode==='wind'&&S.wind>.02;streaks.visible=wOn;
+ if(wOn){const len=1.5+6*S.wind,spd=10+26*S.wind;for(let i=0;i<NS;i++){const d=sData[i];const face=-W(d.y)-.8+off(d.y);d.x+=spd*d.sp*dt;if(d.x>face){d.x=-62+Math.random()*12;d.y=3+Math.random()*56;d.z=-7+Math.random()*14;}
+  const prof=Math.pow(d.y/H,.22);const x2=Math.min(face,d.x),x1=x2-len*prof*d.sp;sPos.set([x1,d.y,d.z,x2,d.y,d.z],i*6);}sG.attributes.position.needsUpdate=true;}
+ buf.push({t:P.t,x:P.x1,on:S.tmd});while(buf.length&&P.t-buf[0].t>12.5)buf.shift();
+ renderer.render(scene,cam);placeLabels();drawTrace();
+ if(now-lastUI>120){ui(w1);lastUI=now;}
+ requestAnimationFrame(frame);}
+startLoop();
+}
+}
+</script>
+</body>
+</html>

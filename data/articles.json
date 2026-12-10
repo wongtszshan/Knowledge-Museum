@@ -829,5 +829,29 @@
     "updated": "2026-12-10",
     "featured": false,
     "type": "html"
+  },
+  {
+    "id": "why-tall-buildings-stand",
+    "title": "高楼为什么不倒",
+    "subtitle": "3D 互动模型解剖摩天楼结构：重力、风与地震",
+    "file": "why-tall-buildings-stand.html",
+    "type": "html",
+    "categories": [
+      "science"
+    ],
+    "tags": [
+      "建筑结构",
+      "摩天楼",
+      "风荷载",
+      "调谐质量阻尼器",
+      "3D模型",
+      "互动演示",
+      "上海中心",
+      "台北101"
+    ],
+    "summary": "用可旋转的 3D 模型和图解，讲清超高层建筑靠地基、核心筒、巨型柱、伸臂桁架、外形与阻尼器抵抗重力、风和地震，附哈利法塔、上海中心、台北101 实例数据。",
+    "created": "2026-12-10",
+    "updated": "2026-12-10",
+    "featured": true
   }
 ]
